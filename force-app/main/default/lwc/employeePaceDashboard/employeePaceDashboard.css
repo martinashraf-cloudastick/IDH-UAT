@@ -391,8 +391,10 @@
 }
 
 .pace-hero__employee {
-    font-size: 1.1rem;
-    font-weight: 700;
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
     margin: 0 0 0.25rem;
 }
 
@@ -671,11 +673,11 @@
 }
 
 .pace-metric-card__bar {
-    height: 6px;
+    height: 14px;
     background: var(--pace-surface-2);
     border-radius: 999px;
     overflow: hidden;
-    margin-bottom: 0.35rem;
+    margin: 0.45rem 0 0.55rem;
 }
 
 .pace-metric-card__fill {
@@ -1324,7 +1326,7 @@
     }
 
     .pace-hero__employee {
-        font-size: 1.35rem;
+        font-size: 1.85rem;
     }
 
     .pace-hero__rings {

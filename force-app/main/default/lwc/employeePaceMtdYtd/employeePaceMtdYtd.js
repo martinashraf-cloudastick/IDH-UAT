@@ -118,14 +118,14 @@ export default class EmployeePaceMtdYtd extends LightningElement {
             const pct =
                 wd.ytdWdPercent != null ? ` (${this.formatPercent(wd.ytdWdPercent)} elapsed)` : '';
             const remPart = rem != null ? ` · ${rem} remaining` : '';
-            return `WD ${ytd} of ${year}${pct}${remPart}`;
+            return `Working Days ${ytd} of ${year}${pct}${remPart}`;
         }
         const mtd = wd.mtdWd ?? 0;
         const month = wd.monthWd ?? 0;
         const rem = wd.remainingWd;
         const pct = wd.mtdWdPercent != null ? ` (${this.formatPercent(wd.mtdWdPercent)} elapsed)` : '';
         const remPart = rem != null ? ` · ${rem} remaining` : '';
-        return `WD ${mtd} of ${month}${pct}${remPart}`;
+        return `Working Days ${mtd} of ${month}${pct}${remPart}`;
     }
 
     get activeBrand() {
@@ -145,30 +145,26 @@ export default class EmployeePaceMtdYtd extends LightningElement {
         const revPct = mtd.achPercent ?? 0;
         const visPct = mtd.visitAchPercent ?? 0;
         return [
-            {
+            this.buildMoneyMetricCard({
                 key: 'rev',
-                label: 'Revenue',
-                pctLabel: this.formatPercent(revPct),
-                barStyle: this.barStyle(revPct),
-                primaryLabel: 'MTD',
-                primaryLine: `${this.formatCurrency(mtd.revenue)} / ${this.formatCurrency(mtd.target)}`,
-                secondaryLabel: 'Remaining',
-                secondaryLine:
-                    mtd.remainingRevenue != null
-                        ? this.formatCurrency(mtd.remainingRevenue)
-                        : null
-            },
-            {
+                label: 'Walk-in Revenue',
+                periodLabel: 'MTD',
+                metricLabel: 'Revenue',
+                pct: revPct,
+                actual: mtd.revenue,
+                target: mtd.target,
+                remaining: mtd.remainingRevenue
+            }),
+            this.buildCountMetricCard({
                 key: 'vis',
-                label: 'Visits',
-                pctLabel: this.formatPercent(visPct),
-                barStyle: this.barStyle(visPct),
-                primaryLabel: 'MTD',
-                primaryLine: `${this.formatNumber(mtd.visits)} / ${this.formatNumber(mtd.visitTarget)}`,
-                secondaryLabel: 'Remaining',
-                secondaryLine:
-                    mtd.remainingVisits != null ? this.formatNumber(mtd.remainingVisits) : null
-            }
+                label: 'Walk-in Visits',
+                periodLabel: 'MTD',
+                metricLabel: 'Visits',
+                pct: visPct,
+                actual: mtd.visits,
+                target: mtd.visitTarget,
+                remaining: mtd.remainingVisits
+            })
         ];
     }
 
@@ -184,29 +180,82 @@ export default class EmployeePaceMtdYtd extends LightningElement {
         const achPct = ytd.ytdAchPercent ?? 0;
         const closePct = ytd.expectedClosingPercent ?? 0;
         return [
-            {
+            this.buildMoneyMetricCard({
                 key: 'rev',
                 label: 'YTD Revenue',
-                pctLabel: this.formatPercent(achPct),
-                barStyle: this.barStyle(achPct),
-                primaryLabel: 'YTD',
-                primaryLine: `${this.formatCurrency(ytd.ytdRevenue)} / ${this.formatCurrency(ytd.ytdTarget)}`,
-                secondaryLabel: 'Remaining',
-                secondaryLine:
-                    ytd.ytdRemaining != null ? this.formatCurrency(ytd.ytdRemaining) : null
-            },
-            {
+                periodLabel: 'YTD',
+                metricLabel: 'Revenue',
+                pct: achPct,
+                actual: ytd.ytdRevenue,
+                target: ytd.ytdTarget,
+                remaining: ytd.ytdRemaining
+            }),
+            this.buildMoneyMetricCard({
                 key: 'closing',
                 label: 'Expected Closing',
-                pctLabel: this.formatPercent(closePct),
-                barStyle: this.barStyle(closePct),
-                primaryLabel: 'Closing',
-                primaryLine: `${this.formatCurrency(ytd.expectedClosing)} / ${this.formatCurrency(ytd.fyTarget)}`,
-                secondaryLabel: 'FY Remaining',
-                secondaryLine:
-                    ytd.fyRemaining != null ? this.formatCurrency(ytd.fyRemaining) : null
-            }
+                periodLabel: 'Closing',
+                metricLabel: 'Closing',
+                pct: closePct,
+                actual: ytd.expectedClosing,
+                target: ytd.fyTarget,
+                remaining: ytd.fyRemaining,
+                remainingLabel: 'FY Remaining'
+            })
         ];
+    }
+
+    buildMoneyMetricCard({
+        key,
+        label,
+        periodLabel,
+        metricLabel,
+        pct,
+        actual,
+        target,
+        remaining,
+        remainingLabel
+    }) {
+        return {
+            key,
+            label,
+            pctLabel: this.formatPercent(pct),
+            barStyle: this.barStyle(pct),
+            periodLabel,
+            metricLabel,
+            isCurrency: true,
+            actualLabel: this.formatCurrencyAmount(actual),
+            targetLabel: this.formatCurrencyAmount(target),
+            remainingLabel: remainingLabel || 'Remaining',
+            remainingValue:
+                remaining != null ? this.formatCurrencyAmount(remaining) : null,
+            showRemaining: remaining != null
+        };
+    }
+
+    buildCountMetricCard({
+        key,
+        label,
+        periodLabel,
+        metricLabel,
+        pct,
+        actual,
+        target,
+        remaining
+    }) {
+        return {
+            key,
+            label,
+            pctLabel: this.formatPercent(pct),
+            barStyle: this.barStyle(pct),
+            periodLabel,
+            metricLabel,
+            isCurrency: false,
+            actualLabel: this.formatNumber(actual),
+            targetLabel: this.formatNumber(target),
+            remainingLabel: 'Remaining',
+            remainingValue: remaining != null ? this.formatNumber(remaining) : null,
+            showRemaining: remaining != null
+        };
     }
 
     get metricCards() {
@@ -228,6 +277,32 @@ export default class EmployeePaceMtdYtd extends LightningElement {
     get expectedFinalLabel() {
         const v = this.result?.commissionStrip?.expectedFinal;
         return v != null ? this.formatCurrency(v) : '';
+    }
+
+    get expectedFinalPayrollLine() {
+        if (!this.expectedFinalLabel) {
+            return '';
+        }
+        const payrollMonth = this.payrollMonthName;
+        if (!payrollMonth) {
+            return `Expected final ${this.expectedFinalLabel}`;
+        }
+        return `Expected final ${this.expectedFinalLabel} in ${payrollMonth}'s Payroll`;
+    }
+
+    get payrollMonthName() {
+        if (!this.year || !this.month) {
+            return null;
+        }
+        let payrollYear = Number(this.year);
+        let payrollMonth = Number(this.month) + 1;
+        if (payrollMonth > 12) {
+            payrollMonth = 1;
+            payrollYear += 1;
+        }
+        return new Intl.DateTimeFormat('en-US', { month: 'long' }).format(
+            new Date(payrollYear, payrollMonth - 1, 1)
+        );
     }
 
     get payrollNote() {
@@ -458,6 +533,10 @@ export default class EmployeePaceMtdYtd extends LightningElement {
             currency: CURRENCY_CODE,
             maximumFractionDigits: 0
         }).format(value ?? 0);
+    }
+
+    formatCurrencyAmount(value) {
+        return this.formatCurrency(value);
     }
 
     reduceError(error) {

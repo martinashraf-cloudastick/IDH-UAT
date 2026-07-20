@@ -110,61 +110,96 @@
 .pace-metric-card {
     background: var(--pace-surface);
     border-radius: 12px;
-    padding: 0.75rem;
+    padding: 0.85rem 0.9rem 1rem;
 }
 
 .pace-metric-card__head {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
+    align-items: flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.55rem;
 }
 
 .pace-metric-card__title {
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.pace-metric-card__head-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+    flex-shrink: 0;
+}
+
+.pace-metric-card__remaining {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--pace-muted);
+    text-align: right;
+    line-height: 1.25;
+}
+
+.pace-metric-card__remaining-value {
+    display: block;
+    margin-top: 0.1rem;
+    color: #fde68a;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
 }
 
 .pace-metric-card__bar {
-    height: 6px;
+    height: 14px;
     background: var(--pace-surface-2);
     border-radius: 999px;
     overflow: hidden;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.65rem;
 }
 
 .pace-metric-card__fill {
     height: 100%;
-    background: var(--pace-accent);
+    background: linear-gradient(90deg, #22d3ee, #38bdf8);
     border-radius: 999px;
+    min-width: 2px;
 }
 
-.pace-metric-card__nums {
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-}
-
-.pace-metric-card__line {
+.pace-metric-card__headline {
     margin: 0;
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--pace-text);
     display: flex;
-    flex-direction: column;
-    gap: 0.1rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.28rem 0.35rem;
 }
 
-.pace-metric-card__line-label {
-    font-size: 0.62rem;
+.pace-metric-card__period,
+.pace-metric-card__metric-name {
+    font-weight: 800;
+    color: var(--pace-text);
+}
+
+.pace-metric-card__actual {
+    color: #4ade80;
+    font-weight: 800;
+}
+
+.pace-metric-card__target {
+    color: #f87171;
+    font-weight: 800;
+}
+
+.pace-metric-card__sep {
+    color: var(--pace-muted);
     font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: #94a3b8;
-}
-
-.pace-metric-card__line-value {
-    font-size: 0.76rem;
-    line-height: 1.4;
-    color: #e2e8f0;
 }
 
 .pace-pill {

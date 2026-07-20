@@ -59,23 +59,30 @@
                             <article key={metric.key} class="pace-metric-card">
                                 <div class="pace-metric-card__head">
                                     <span class="pace-metric-card__title">{metric.label}</span>
-                                    <span class="pace-pill pace-pill_pct">{metric.pctLabel}</span>
+                                    <div class="pace-metric-card__head-right">
+                                        <span class="pace-pill pace-pill_pct">{metric.pctLabel}</span>
+                                        <template if:true={metric.showRemaining}>
+                                            <span class="pace-metric-card__remaining">
+                                                {metric.remainingLabel}
+                                                <span class="pace-metric-card__remaining-value"
+                                                    >{metric.remainingValue}</span
+                                                >
+                                            </span>
+                                        </template>
+                                    </div>
                                 </div>
                                 <div class="pace-metric-card__bar">
                                     <div class="pace-metric-card__fill" style={metric.barStyle}></div>
                                 </div>
-                                <div class="pace-metric-card__nums">
-                                    <p class="pace-metric-card__line">
-                                        <span class="pace-metric-card__line-label">{metric.primaryLabel}</span>
-                                        <span class="pace-metric-card__line-value">{metric.primaryLine}</span>
-                                    </p>
-                                    <template if:true={metric.secondaryLine}>
-                                        <p class="pace-metric-card__line">
-                                            <span class="pace-metric-card__line-label">{metric.secondaryLabel}</span>
-                                            <span class="pace-metric-card__line-value">{metric.secondaryLine}</span>
-                                        </p>
-                                    </template>
-                                </div>
+                                <p class="pace-metric-card__headline">
+                                    <span class="pace-metric-card__period">{metric.periodLabel}</span>
+                                    <span class="pace-metric-card__metric-name">{metric.metricLabel}</span>
+                                    <span class="pace-metric-card__actual">{metric.actualLabel}</span>
+                                    <span class="pace-metric-card__sep">/</span>
+                                    <span class="pace-metric-card__period">{metric.periodLabel}</span>
+                                    <span class="pace-metric-card__metric-name">Target</span>
+                                    <span class="pace-metric-card__target">{metric.targetLabel}</span>
+                                </p>
                             </article>
                         </template>
                     </div>
@@ -86,8 +93,8 @@
                             <div class="pace-projection__commission">
                                 <span class="pace-projection__commission-label">MTD commission</span>
                                 <span class="pace-projection__commission-value">{mtdCommissionLabel}</span>
-                                <template if:true={expectedFinalLabel}>
-                                    <p class="pace-projection__line">Expected final: {expectedFinalLabel}</p>
+                                <template if:true={expectedFinalPayrollLine}>
+                                    <p class="pace-projection__line">{expectedFinalPayrollLine}</p>
                                 </template>
                                 <template if:true={scoreCommissionLine}>
                                     <span class="pace-projection__commission-equation">{scoreCommissionLine}</span>

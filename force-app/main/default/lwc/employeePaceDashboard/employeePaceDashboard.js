@@ -365,7 +365,7 @@ export default class EmployeePaceDashboard extends LightningElement {
         if (!wd) {
             return '';
         }
-        return `Day ${wd.elapsedWorkingDays} of ${wd.totalWorkingDays} working days`;
+        return `Working Days ${wd.elapsedWorkingDays} of ${wd.totalWorkingDays}`;
     }
 
     get heroRevenueMetric() {
