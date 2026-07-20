@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Block_Branch_Planning_Without_Confirming</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    ISPICKVAL(Stage__c, &quot;Branch &amp; Product Planning&quot;),
+    Confirm__c = FALSE
+)</errorConditionFormula>
+    <errorMessage>Cannot go to branch and product without Confirming target</errorMessage>
+</ValidationRule>

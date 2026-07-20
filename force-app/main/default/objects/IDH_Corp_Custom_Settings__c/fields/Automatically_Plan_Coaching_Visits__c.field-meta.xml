@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Automatically_Plan_Coaching_Visits__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Enable Flows to set Coaching visits as Planned in case other visits exist (Same Rep/Account/Day)</description>
+    <inlineHelpText>Enable Flows to set Coaching visits as Planned in case other visits exist (Same Rep/Account/Day)</inlineHelpText>
+    <label>Automatically Plan Coaching Visits</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

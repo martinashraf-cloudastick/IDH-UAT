@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Target_Agg_Pass_Count__c</fullName>
+    <defaultValue>0</defaultValue>
+    <description>Number of async aggregation passes for the current pending run.</description>
+    <externalId>false</externalId>
+    <label>Target Agg Pass Count</label>
+    <precision>6</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

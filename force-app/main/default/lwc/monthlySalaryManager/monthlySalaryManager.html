@@ -1,0 +1,234 @@
+<template>
+    <div class="salary-root">
+        <template if:false={isAuthorized}>
+            <section class="salary-panel salary-panel_alert" role="alert">
+                <p>
+                    You are not authorized to manage monthly salaries. Ask an administrator to assign the
+                    Employee Time Card Salary Admin permission set.
+                </p>
+            </section>
+        </template>
+
+        <template if:true={isAuthorized}>
+            <section class="salary-panel">
+                <div class="salary-filters">
+                    <div class="salary-field">
+                        <label class="salary-label">Year</label>
+                        <lightning-combobox
+                            variant="label-hidden"
+                            value={selectedYear}
+                            options={yearOptions}
+                            onchange={handleYearChange}
+                        ></lightning-combobox>
+                    </div>
+                    <div class="salary-field">
+                        <label class="salary-label">Month</label>
+                        <lightning-combobox
+                            variant="label-hidden"
+                            value={selectedMonth}
+                            options={monthOptions}
+                            onchange={handleMonthChange}
+                        ></lightning-combobox>
+                    </div>
+                </div>
+
+                <div class="salary-toolbar">
+                    <button type="button" class="salary-btn salary-btn_primary" onclick={handleSave} disabled={isLoading}>
+                        Save changes
+                    </button>
+                    <button type="button" class="salary-btn salary-btn_secondary" onclick={handleExport} disabled={isLoading}>
+                        Export CSV
+                    </button>
+                    <button type="button" class="salary-btn salary-btn_secondary" onclick={toggleCsvPanel}>
+                        Import CSV
+                    </button>
+                    <button type="button" class="salary-btn salary-btn_secondary" onclick={toggleCopyPanel}>
+                        Copy from month
+                    </button>
+                </div>
+
+                <p class="salary-hint">
+                    Import format: <strong>EmployeeId</strong>, <strong>Salary</strong> (month from filters above).
+                    Export includes TimeCardId, EmployeeId, EmployeeName, Company, MonthStart, Salary, Locked.
+                    Copy salaries from a source month into <strong>{targetMonthLabel}</strong> (target month from filters above).
+                </p>
+
+                <template if:true={showCopyPanel}>
+                    <div class="salary-copy">
+                        <p class="salary-copy__intro">
+                            Copy salaries into the target month selected above: <strong>{targetMonthLabel}</strong>.
+                        </p>
+                        <div class="salary-copy__filters">
+                            <div class="salary-field">
+                                <label class="salary-label">Source year</label>
+                                <lightning-combobox
+                                    variant="label-hidden"
+                                    value={sourceYear}
+                                    options={yearOptions}
+                                    onchange={handleSourceYearChange}
+                                ></lightning-combobox>
+                            </div>
+                            <div class="salary-field">
+                                <label class="salary-label">Source month</label>
+                                <lightning-combobox
+                                    variant="label-hidden"
+                                    value={sourceMonth}
+                                    options={monthOptions}
+                                    onchange={handleSourceMonthChange}
+                                ></lightning-combobox>
+                            </div>
+                            <div class="salary-field">
+                                <label class="salary-label">Copy mode</label>
+                                <lightning-combobox
+                                    variant="label-hidden"
+                                    value={copyMode}
+                                    options={copyModeOptions}
+                                    onchange={handleCopyModeChange}
+                                ></lightning-combobox>
+                            </div>
+                        </div>
+                        <div class="salary-copy__actions">
+                            <button
+                                type="button"
+                                class="salary-btn salary-btn_secondary"
+                                onclick={handleCopyPreview}
+                                disabled={showSpinner}
+                            >
+                                Preview copy
+                            </button>
+                            <button
+                                type="button"
+                                class="salary-btn salary-btn_primary"
+                                onclick={handleCopyApply}
+                                disabled={copyApplyDisabled}
+                            >
+                                Apply copy
+                            </button>
+                        </div>
+                        <template if:true={hasCopyPreview}>
+                            <p class="salary-copy__summary">{copySummaryMessage}</p>
+                            <template if:true={hasCopyWarnings}>
+                                <ul class="salary-copy__warnings">
+                                    <template for:each={copyWarnings} for:item="warning">
+                                        <li key={warning}>{warning}</li>
+                                    </template>
+                                </ul>
+                            </template>
+                            <div class="salary-copy__table-wrap">
+                                <table class="salary-copy__table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Employee</th>
+                                            <th scope="col">Source</th>
+                                            <th scope="col">Current target</th>
+                                            <th scope="col">New</th>
+                                            <th scope="col">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={displayCopyPreviewRows} for:item="row">
+                                            <tr key={row.key}>
+                                                <td>{row.employeeName}</td>
+                                                <td>{row.sourceSalaryDisplay}</td>
+                                                <td>{row.targetSalaryDisplay}</td>
+                                                <td>{row.newSalaryDisplay}</td>
+                                                <td>
+                                                    <span class={row.statusClass}>{row.status}</span>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template if:true={showCsvPanel}>
+                    <div class="salary-csv">
+                        <lightning-input type="file" label="Select CSV file" accept=".csv" onchange={handleCsvFile}>
+                        </lightning-input>
+                        <template if:true={showPreview}>
+                            <p class="salary-csv__summary">{summaryMessage}</p>
+                            <template if:true={hasValidationErrors}>
+                                <ul class="salary-csv__errors">
+                                    <template for:each={validationErrors} for:item="err">
+                                        <li key={err}>{err}</li>
+                                    </template>
+                                </ul>
+                            </template>
+                            <button
+                                type="button"
+                                class="salary-btn salary-btn_primary"
+                                onclick={handleCsvImport}
+                                disabled={showSpinner}
+                            >
+                                Apply import
+                            </button>
+                        </template>
+                    </div>
+                </template>
+
+                <template if:true={isLoading}>
+                    <div class="salary-spinner">
+                        <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                    </div>
+                </template>
+
+                <template if:true={statusMessage}>
+                    <div class={statusBannerClass} role="alert">{statusMessage}</div>
+                </template>
+
+                <template if:true={hasRows}>
+                    <ul class="salary-card-list" role="list">
+                        <template for:each={displayRows} for:item="row">
+                            <li key={row.key} class="salary-card-list__item" role="listitem">
+                                <article class={row.cardClass}>
+                                    <div class="salary-card__head">
+                                        <h3 class="salary-card__name">{row.employeeName}</h3>
+                                        <template if:true={row.locked}>
+                                            <span class="salary-badge">Locked for commissions</span>
+                                        </template>
+                                    </div>
+                                    <p class="salary-card__meta">
+                                        <template if:true={row.company}>{row.company}</template>
+                                        <template if:true={row.segment}> · {row.segment}</template>
+                                    </p>
+                                    <div class="salary-card__amount">
+                                        <label class="salary-label">Salary this month</label>
+                                        <template if:true={row.isEditable}>
+                                            <input
+                                                type="number"
+                                                class="salary-input"
+                                                data-id={row.timeCardId}
+                                                value={row.salaryInput}
+                                                step="0.01"
+                                                min="0"
+                                                onchange={handleSalaryInput}
+                                            />
+                                        </template>
+                                        <template if:false={row.isEditable}>
+                                            <span class="salary-card__readonly">{row.salaryDisplay}</span>
+                                        </template>
+                                    </div>
+                                </article>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+
+                <template if:false={hasRows}>
+                    <template if:false={isLoading}>
+                        <p class="salary-empty">No employee time cards found for this month.</p>
+                    </template>
+                </template>
+            </section>
+
+            <template if:true={showSpinner}>
+                <div class="salary-spinner salary-spinner_overlay">
+                    <lightning-spinner alternative-text="Processing" size="medium"></lightning-spinner>
+                </div>
+            </template>
+        </template>
+    </div>
+</template>

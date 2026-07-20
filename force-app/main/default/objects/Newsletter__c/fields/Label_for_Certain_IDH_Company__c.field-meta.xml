@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Label_for_Certain_IDH_Company__c</fullName>
+    <label>Label for Certain IDH Company</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Borg</fullName>
+                <default>false</default>
+                <label>Borg</label>
+            </value>
+            <value>
+                <fullName>BorgSvcan</fullName>
+                <default>false</default>
+                <label>BorgSvcan</label>
+            </value>
+            <value>
+                <fullName>ALL IDH Companies</fullName>
+                <default>false</default>
+                <label>ALL IDH Companies</label>
+            </value>
+            <value>
+                <fullName>AlMokhtaber</fullName>
+                <default>false</default>
+                <label>AlMokhtaber</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>4</visibleLines>
+</CustomField>

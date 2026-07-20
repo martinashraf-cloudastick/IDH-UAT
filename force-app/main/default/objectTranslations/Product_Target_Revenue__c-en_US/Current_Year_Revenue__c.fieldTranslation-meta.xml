@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Current Year Revenue --></label>
+    <name>Current_Year_Revenue__c</name>
+    <relationshipLabel><!-- Product Target Revenues --></relationshipLabel>
+</CustomFieldTranslation>

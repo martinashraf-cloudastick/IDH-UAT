@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BorgscanCommission_Total__c</fullName>
+    <label>Borgscan Commission Total</label>
+    <summarizedField>AssignedUserTargetRevenue__c.Borgscan_Commission__c</summarizedField>
+    <summaryForeignKey>AssignedUserTargetRevenue__c.Assigned_User__c</summaryForeignKey>
+    <summaryOperation>sum</summaryOperation>
+    <trackTrending>false</trackTrending>
+    <type>Summary</type>
+</CustomField>

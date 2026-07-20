@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Country --></label>
+    <name>Country__c</name>
+    <picklistValues>
+        <masterLabel>Bahrain</masterLabel>
+        <translation><!-- Bahrain --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Egypt</masterLabel>
+        <translation><!-- Egypt --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Jordan</masterLabel>
+        <translation><!-- Jordan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Kuwait</masterLabel>
+        <translation><!-- Kuwait --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Lebanon</masterLabel>
+        <translation><!-- Lebanon --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Oman</masterLabel>
+        <translation><!-- Oman --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Qatar</masterLabel>
+        <translation><!-- Qatar --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Saudi Arabia</masterLabel>
+        <translation><!-- Saudi Arabia --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>United Arab Emirates</masterLabel>
+        <translation><!-- United Arab Emirates --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>United States</masterLabel>
+        <translation><!-- United States --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

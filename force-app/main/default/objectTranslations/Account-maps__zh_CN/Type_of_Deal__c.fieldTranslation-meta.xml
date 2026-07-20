@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Type of Deal --></label>
+    <name>Type_of_Deal__c</name>
+    <picklistValues>
+        <masterLabel>Full Lab</masterLabel>
+        <translation><!-- Full Lab --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Lab to lab</masterLabel>
+        <translation><!-- Lab to lab --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Outpatient Clinic booth</masterLabel>
+        <translation><!-- Outpatient Clinic booth --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

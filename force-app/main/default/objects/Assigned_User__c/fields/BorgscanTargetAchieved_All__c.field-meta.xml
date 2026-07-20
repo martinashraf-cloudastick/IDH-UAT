@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>BorgscanTargetAchieved_All__c</fullName>
+    <formula>IF((BorgscanWalkInTarget_Total__c + BorgscanCorporateTarget_Total__c) &gt; 0, (BorgscanWalkInRevenue_Total__c + BorgscanCorporateRevenue_Total__c) / (BorgscanWalkInTarget_Total__c + BorgscanCorporateTarget_Total__c) * 100, 0)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Borgscan Target Achieved (All Accounts)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>4</scale>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

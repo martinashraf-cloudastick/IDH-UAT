@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- AM + PM + Coaching (Planned Visits) --></help>
+    <label><!-- # Total Planned Monthly Visits --></label>
+    <name>Total_Planned_Monthly_Visits__c</name>
+</CustomFieldTranslation>

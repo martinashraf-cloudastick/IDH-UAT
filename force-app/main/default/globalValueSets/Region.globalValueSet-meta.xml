@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Cairo</fullName>
+        <default>false</default>
+        <label>Cairo</label>
+    </customValue>
+    <customValue>
+        <fullName>Alex</fullName>
+        <default>false</default>
+        <label>Alex</label>
+    </customValue>
+    <customValue>
+        <fullName>Middle Delta</fullName>
+        <default>false</default>
+        <label>Middle Delta</label>
+    </customValue>
+    <customValue>
+        <fullName>East Delta</fullName>
+        <default>false</default>
+        <label>East Delta</label>
+    </customValue>
+    <customValue>
+        <fullName>Upper Egypt</fullName>
+        <default>false</default>
+        <label>Upper Egypt</label>
+    </customValue>
+    <customValue>
+        <fullName>Gharbeya</fullName>
+        <default>false</default>
+        <label>Gharbeya</label>
+    </customValue>
+    <customValue>
+        <fullName>Canal</fullName>
+        <default>false</default>
+        <label>Canal</label>
+    </customValue>
+    <customValue>
+        <fullName>Dakahlya</fullName>
+        <default>false</default>
+        <label>Dakahlya</label>
+    </customValue>
+    <customValue>
+        <fullName>Sharkya</fullName>
+        <default>false</default>
+        <label>Sharkya</label>
+    </customValue>
+    <customValue>
+        <fullName>Assiut</fullName>
+        <default>false</default>
+        <label>Assiut</label>
+    </customValue>
+    <customValue>
+        <fullName>Aswan</fullName>
+        <default>false</default>
+        <label>Aswan</label>
+    </customValue>
+    <customValue>
+        <fullName>Bahira</fullName>
+        <default>false</default>
+        <label>Bahira</label>
+    </customValue>
+    <masterLabel>Region</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

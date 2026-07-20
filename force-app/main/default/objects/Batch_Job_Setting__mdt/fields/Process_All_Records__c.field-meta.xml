@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Process_All_Records__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>When false, only the record in Scope Record Id is processed (meaning depends on the batch).</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Process All Records</label>
+    <type>Checkbox</type>
+</CustomField>

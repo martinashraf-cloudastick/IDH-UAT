@@ -1,0 +1,81 @@
+<template>
+  <div class="simple-container">
+    <!-- Spinner -->
+    <div if:true={showSpinner} class="spinner-overlay">
+      <lightning-spinner variant="brand" alternative-text="Processing..." size="medium">
+      </lightning-spinner>
+    </div>
+
+    <!-- File Upload -->
+    <lightning-card title="Upload Assigned Users CSV File" class="upload-card">
+      <div class="slds-m-around_small">
+        <lightning-input type="file" label="Select CSV File" accept=".csv" onchange={handleCSV} class="file-input">
+        </lightning-input>
+
+        <div class="example-link slds-m-top_x-small" style="font-size: x-small;">
+          <lightning-icon icon-name="utility:download" size="xx-small" class="slds-m-right_xx-small"></lightning-icon>
+          <a href="/resource/Assigned_Users_Example_CSV" target="_blank" download>
+            Download Example CSV
+          </a>
+        </div>
+
+        <div if:true={file} class="file-info">
+          <lightning-icon icon-name="utility:file" size="x-small"></lightning-icon>
+          <span class="file-name">{file.name}</span>
+        </div>
+      </div>
+    </lightning-card>
+
+    <!-- Validation Errors -->
+    <lightning-card if:true={hasValidationErrors} title="Validation Errors" class="error-card">
+      <div class="slds-m-around_small">
+        <div class="error-list">
+          <template for:each={validationErrors} for:item="error">
+            <div key={error} class="error-item">
+              <lightning-icon icon-name="utility:error" size="xx-small"></lightning-icon>
+              <span class="error-text">{error}</span>
+            </div>
+          </template>
+        </div>
+      </div>
+    </lightning-card>
+
+    <!-- Preview Section-->
+    <lightning-card if:true={showPreview} title="File Validation Summary" class="preview-card">
+      <div class="slds-m-around_small">
+        <!-- Summary Information -->
+        <div class="summary-section slds-m-bottom_small">
+          <div class="slds-box slds-theme_shade slds-p-around_small">
+            <p class="summary-text">{summaryMessage}</p>
+          </div>
+        </div>
+
+        <!-- Import Section -->
+        <div class="import-section">
+          <div class="slds-grid slds-gutters">
+            <div class="slds-col slds-size_1-of-2">
+              <lightning-button label="Insert Records" onclick={handleSave} variant="brand"
+                disabled={disabledInsertButton} class="import-button">
+              </lightning-button>
+            </div>
+            <div class="slds-col slds-size_1-of-2 slds-text-align_right">
+              <p if:true={hasErrors} class="error-warning">
+                ⚠️ Please fix all validation errors before proceeding
+              </p>
+              <p if:true={canProceed} class="success-message">
+                ✅ Ready to import {validRowsCount} records
+              </p>
+              <template if:true={isSuccessfullyInserted}>
+                <div class="thank-you-message slds-text-color_success slds-m-top_small">
+                  <lightning-icon icon-name="utility:email" size="small" class="slds-m-right_x-small"></lightning-icon>
+                  <span>Thank you! We will send you an email with the import details. Please check your inbox and spam
+                    folder.</span>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </lightning-card>
+  </div>
+</template>

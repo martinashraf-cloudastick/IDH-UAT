@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Product Target Revenue</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Product Target Revenues</value>
+    </caseValues>
+    <layouts>
+        <layout>Product Target Revenue Layout</layout>
+        <sections>
+            <label><!-- Custom Links --></label>
+            <section>Custom Links</section>
+        </sections>
+        <sections>
+            <label><!-- Revenue &amp; Target Overview --></label>
+            <section>Revenue &amp; Target Overview</section>
+        </sections>
+    </layouts>
+    <startsWith>Consonant</startsWith>
+</CustomObjectTranslation>

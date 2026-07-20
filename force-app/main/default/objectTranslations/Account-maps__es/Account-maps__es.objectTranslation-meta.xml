@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fieldSets>
+        <label><!-- Visited Account --></label>
+        <name>Visited_Account</name>
+    </fieldSets>
+    <layouts>
+        <layout>Account Layout</layout>
+        <sections>
+            <label><!-- Account Summary --></label>
+            <section>Account Summary</section>
+        </sections>
+    </layouts>
+    <quickActions>
+        <label><!-- Approve Doctor --></label>
+        <name>Approve_Doctor</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Assign Regions &amp; Areas --></label>
+        <name>Assign_Regions_Areas</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Child Account --></label>
+        <name>Child_Account</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Create Visit --></label>
+        <name>Create_Visit</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Link Clinic --></label>
+        <name>Link_Clinic</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Submit Doctor For Approval --></label>
+        <name>Submit_Doctor_For_Approval</name>
+    </quickActions>
+    <recordTypes>
+        <label><!-- Account --></label>
+        <name>Account</name>
+    </recordTypes>
+    <recordTypes>
+        <label><!-- Branch --></label>
+        <name>Branch</name>
+    </recordTypes>
+    <validationRules>
+        <errorMessage><!-- Account Name cannot be modified after creation. --></errorMessage>
+        <name>Prevent_edit_account_name</name>
+    </validationRules>
+    <webLinks>
+        <label><!-- Create_Account --></label>
+        <name>Create_Account</name>
+    </webLinks>
+    <webLinks>
+        <label><!-- GoogleMaps --></label>
+        <name>GoogleMaps</name>
+    </webLinks>
+    <webLinks>
+        <label><!-- GoogleNews --></label>
+        <name>GoogleNews</name>
+    </webLinks>
+    <webLinks>
+        <label><!-- GoogleSearch --></label>
+        <name>GoogleSearch</name>
+    </webLinks>
+    <webLinks>
+        <label><!-- Set_Route_Visit_Window --></label>
+        <name>Set_Route_Visit_Window</name>
+    </webLinks>
+</CustomObjectTranslation>

@@ -1,0 +1,181 @@
+<template>
+    <section class="mtd-ytd-root">
+        <h2 class="pace-section-title">{sectionTitle}</h2>
+
+        <div class="pace-chip-row" role="group" aria-label="Period">
+            <button type="button" class={mtdChipClass} data-mode="mtd" onclick={handleModeChip}>
+                MTD
+            </button>
+            <button
+                type="button"
+                class={ytdChipClass}
+                data-mode="ytd"
+                onclick={handleModeChip}
+                disabled={ytdChipDisabled}
+            >
+                YTD
+            </button>
+        </div>
+
+        <template if:true={errorMessage}>
+            <div class="pace-alert pace-alert_error" role="alert">{errorMessage}</div>
+        </template>
+
+        <template if:true={isLoading}>
+            <div class="pace-loading">
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </div>
+        </template>
+
+        <template if:false={isLoading}>
+            <template if:true={showContent}>
+                <div class="pace-brand-tabs" role="tablist" aria-label="Brand">
+                    <template for:each={brandTabs} for:item="tab">
+                        <button
+                            key={tab.key}
+                            type="button"
+                            class={tab.className}
+                            data-key={tab.key}
+                            onclick={handleBrandTab}
+                            role="tab"
+                            aria-selected={tab.active}
+                        >
+                            {tab.label}
+                        </button>
+                    </template>
+                </div>
+
+                <p class="pace-wd-meta">{workingDaysLabel}</p>
+
+                <template if:true={showYtdEmpty}>
+                    <div class="pace-empty">
+                        <p class="pace-hint">No YTD data for this employee and year.</p>
+                    </div>
+                </template>
+
+                <template if:false={showYtdEmpty}>
+                    <div class="pace-brand-metrics">
+                        <template for:each={metricCards} for:item="metric">
+                            <article key={metric.key} class="pace-metric-card">
+                                <div class="pace-metric-card__head">
+                                    <span class="pace-metric-card__title">{metric.label}</span>
+                                    <span class="pace-pill pace-pill_pct">{metric.pctLabel}</span>
+                                </div>
+                                <div class="pace-metric-card__bar">
+                                    <div class="pace-metric-card__fill" style={metric.barStyle}></div>
+                                </div>
+                                <div class="pace-metric-card__nums">
+                                    <p class="pace-metric-card__line">
+                                        <span class="pace-metric-card__line-label">{metric.primaryLabel}</span>
+                                        <span class="pace-metric-card__line-value">{metric.primaryLine}</span>
+                                    </p>
+                                    <template if:true={metric.secondaryLine}>
+                                        <p class="pace-metric-card__line">
+                                            <span class="pace-metric-card__line-label">{metric.secondaryLabel}</span>
+                                            <span class="pace-metric-card__line-value">{metric.secondaryLine}</span>
+                                        </p>
+                                    </template>
+                                </div>
+                            </article>
+                        </template>
+                    </div>
+
+                    <template if:true={showCommissionStrip}>
+                        <section class="pace-projection" aria-label="MTD commission">
+                            <h3 class="pace-section-title">Commission</h3>
+                            <div class="pace-projection__commission">
+                                <span class="pace-projection__commission-label">MTD commission</span>
+                                <span class="pace-projection__commission-value">{mtdCommissionLabel}</span>
+                                <template if:true={expectedFinalLabel}>
+                                    <p class="pace-projection__line">Expected final: {expectedFinalLabel}</p>
+                                </template>
+                                <template if:true={scoreCommissionLine}>
+                                    <span class="pace-projection__commission-equation">{scoreCommissionLine}</span>
+                                </template>
+                                <template if:true={payrollNote}>
+                                    <p class="pace-projection__line">{payrollNote}</p>
+                                </template>
+                            </div>
+                        </section>
+                    </template>
+
+                    <template if:true={showAccountTable}>
+                        <section class="autr-section" aria-label="Account targets">
+                            <h3 class="pace-section-title">Accounts</h3>
+                            <div class="autr-table-wrap">
+                                <table class="autr-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" class="autr-th">Employee</th>
+                                            <th scope="col" class="autr-th">Profile</th>
+                                            <th scope="col" class="autr-th">Account Ext ID</th>
+                                            <th scope="col" class="autr-th">Account</th>
+                                            <th scope="col" class="autr-th">Specialty</th>
+                                            <th scope="col" class="autr-th">Category</th>
+                                            <th scope="col" class="autr-th autr-th_num">Revenue</th>
+                                            <th scope="col" class="autr-th autr-th_num">Target</th>
+                                            <th scope="col" class={achSortHeaderClass}>
+                                                <button
+                                                    type="button"
+                                                    class="autr-sort-btn"
+                                                    data-sort-key="achPercent"
+                                                    onclick={handleAccountSort}
+                                                >
+                                                    {achPercentColumnLabel}
+                                                </button>
+                                            </th>
+                                            <th scope="col" class="autr-th autr-th_num">Visits</th>
+                                            <th scope="col" class="autr-th autr-th_num">Visit Target</th>
+                                            <th scope="col" class={visitAchSortHeaderClass}>
+                                                <button
+                                                    type="button"
+                                                    class="autr-sort-btn"
+                                                    data-sort-key="visitAchPercent"
+                                                    onclick={handleAccountSort}
+                                                >
+                                                    Visits Ach%
+                                                </button>
+                                            </th>
+                                            <th scope="col" class="autr-th autr-th_num">Test / visit</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={accountTableRows} for:item="row">
+                                            <tr key={row.key}>
+                                                <td class="autr-td">{row.employeeName}</td>
+                                                <td class="autr-td">{row.profileName}</td>
+                                                <td class="autr-td">{row.accountExtId}</td>
+                                                <td class="autr-td">{row.accountName}</td>
+                                                <td class="autr-td">{row.specialty}</td>
+                                                <td class="autr-td">{row.category}</td>
+                                                <td class="autr-td autr-td_num">{row.revenueLabel}</td>
+                                                <td class="autr-td autr-td_num">{row.targetLabel}</td>
+                                                <td class="autr-td autr-td_num">
+                                                    <span class={row.achClass}>{row.achPercentLabel}</span>
+                                                </td>
+                                                <td class="autr-td autr-td_num">{row.visitsLabel}</td>
+                                                <td class="autr-td autr-td_num">{row.visitTargetLabel}</td>
+                                                <td class="autr-td autr-td_num">
+                                                    <span class={row.visitAchClass}>{row.visitAchPercentLabel}</span>
+                                                </td>
+                                                <td class="autr-td autr-td_num">{row.testPerVisitLabel}</td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </template>
+                </template>
+            </template>
+
+            <template if:false={showContent}>
+                <template if:false={errorMessage}>
+                    <div class="pace-empty">
+                        <p>No MTD data for this employee and month.</p>
+                    </div>
+                </template>
+            </template>
+        </template>
+    </section>
+</template>

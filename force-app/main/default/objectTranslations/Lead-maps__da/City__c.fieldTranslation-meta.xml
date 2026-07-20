@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- City --></label>
+    <name>City__c</name>
+    <picklistValues>
+        <masterLabel>Abnūb</masterLabel>
+        <translation><!-- Abnūb --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Abū Qīr</masterLabel>
+        <translation><!-- Abū Qīr --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Abū Za‘bal</masterLabel>
+        <translation><!-- Abū Za‘bal --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Akhmīm</masterLabel>
+        <translation><!-- Akhmīm --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Badrashayn</masterLabel>
+        <translation><!-- Al Badrashayn --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Badārī</masterLabel>
+        <translation><!-- Al Badārī --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Balyanā</masterLabel>
+        <translation><!-- Al Balyanā --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Fayyūm</masterLabel>
+        <translation><!-- Al Fayyūm --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Karnak</masterLabel>
+        <translation><!-- Al Karnak --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Khānkah</masterLabel>
+        <translation><!-- Al Khānkah --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Madāmūd</masterLabel>
+        <translation><!-- Al Madāmūd --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Manşūrah</masterLabel>
+        <translation><!-- Al Manşūrah --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Marāghah</masterLabel>
+        <translation><!-- Al Marāghah --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Maḩallah al Kubrá</masterLabel>
+        <translation><!-- Al Maḩallah al Kubrá --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Minshāh</masterLabel>
+        <translation><!-- Al Minshāh --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Minyā</masterLabel>
+        <translation><!-- Al Minyā --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Qurayn</masterLabel>
+        <translation><!-- Al Qurayn --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al ‘Ajamī</masterLabel>
+        <translation><!-- Al ‘Ajamī --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al ‘Ayyāţ</masterLabel>
+        <translation><!-- Al ‘Ayyāţ --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al ‘Āshir min Ramaḑān</masterLabel>
+        <translation><!-- Al ‘Āshir min Ramaḑān --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Alexandria</masterLabel>
+        <translation><!-- Alexandria --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Asyūţ</masterLabel>
+        <translation><!-- Asyūţ --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Awsīm</masterLabel>
+        <translation><!-- Awsīm --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Az Zaqāzīq</masterLabel>
+        <translation><!-- Az Zaqāzīq --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Banhā</masterLabel>
+        <translation><!-- Banhā --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Banī Murr</masterLabel>
+        <translation><!-- Banī Murr --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Banī Suwayf</masterLabel>
+        <translation><!-- Banī Suwayf --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Birqāsh</masterLabel>
+        <translation><!-- Birqāsh --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Cairo</masterLabel>
+        <translation><!-- Cairo --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Damanhūr</masterLabel>
+        <translation><!-- Damanhūr --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Damietta</masterLabel>
+        <translation><!-- Damietta --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Disūq</masterLabel>
+        <translation><!-- Disūq --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Fāqūs</masterLabel>
+        <translation><!-- Fāqūs --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Giza</masterLabel>
+        <translation><!-- Giza --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Ibshawāy</masterLabel>
+        <translation><!-- Ibshawāy --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Jirjā</masterLabel>
+        <translation><!-- Jirjā --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Kafr Shukr</masterLabel>
+        <translation><!-- Kafr Shukr --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Kafr al Kurdī</masterLabel>
+        <translation><!-- Kafr al Kurdī --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Kafr ash Shaykh</masterLabel>
+        <translation><!-- Kafr ash Shaykh --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Kafr Ţaḩlah</masterLabel>
+        <translation><!-- Kafr Ţaḩlah --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Kirdāsah</masterLabel>
+        <translation><!-- Kirdāsah --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Mallawī</masterLabel>
+        <translation><!-- Mallawī --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Munūf</masterLabel>
+        <translation><!-- Munūf --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Mīt Ghamr</masterLabel>
+        <translation><!-- Mīt Ghamr --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Mīt Namā</masterLabel>
+        <translation><!-- Mīt Namā --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Qahā</masterLabel>
+        <translation><!-- Qahā --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Qalyūb</masterLabel>
+        <translation><!-- Qalyūb --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Qinā</masterLabel>
+        <translation><!-- Qinā --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Râs el-Barr</masterLabel>
+        <translation><!-- Râs el-Barr --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Shibīn al Kawm</masterLabel>
+        <translation><!-- Shibīn al Kawm --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Shibīn al Qanāţir</masterLabel>
+        <translation><!-- Shibīn al Qanāţir --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Shubrā al Khaymah</masterLabel>
+        <translation><!-- Shubrā al Khaymah --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sinnūris</masterLabel>
+        <translation><!-- Sinnūris --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Ţanţā</masterLabel>
+        <translation><!-- Ţanţā --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Ḩalwān</masterLabel>
+        <translation><!-- Ḩalwān --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>‘Izbat al Burj</masterLabel>
+        <translation><!-- ‘Izbat al Burj --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

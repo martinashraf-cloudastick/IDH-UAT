@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Branches --></label>
+    <name>Branches__c</name>
+    <picklistValues>
+        <masterLabel>B1</masterLabel>
+        <translation><!-- B1 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>B2</masterLabel>
+        <translation><!-- B2 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>B3</masterLabel>
+        <translation><!-- B3 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>B4</masterLabel>
+        <translation><!-- B4 --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

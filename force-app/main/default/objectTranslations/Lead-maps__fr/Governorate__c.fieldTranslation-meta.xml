@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Governorate --></label>
+    <name>Governorate__c</name>
+    <picklistValues>
+        <masterLabel>Al-Sharqia</masterLabel>
+        <translation><!-- Al-Sharqia --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Alexandria</masterLabel>
+        <translation><!-- Alexandria --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Assiut</masterLabel>
+        <translation><!-- Assiut --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Aswan</masterLabel>
+        <translation><!-- Aswan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Beheira</masterLabel>
+        <translation><!-- Beheira --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Beni Suef</masterLabel>
+        <translation><!-- Beni Suef --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Cairo</masterLabel>
+        <translation><!-- Cairo --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Dakahlia</masterLabel>
+        <translation><!-- Dakahlia --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Damietta</masterLabel>
+        <translation><!-- Damietta --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Fayoum</masterLabel>
+        <translation><!-- Fayoum --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Gharbia</masterLabel>
+        <translation><!-- Gharbia --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Giza</masterLabel>
+        <translation><!-- Giza --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Ismailia</masterLabel>
+        <translation><!-- Ismailia --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Kafr el-Sheikh</masterLabel>
+        <translation><!-- Kafr el-Sheikh --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Luxor</masterLabel>
+        <translation><!-- Luxor --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Matrouh</masterLabel>
+        <translation><!-- Matrouh --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Menofia</masterLabel>
+        <translation><!-- Menofia --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Minya</masterLabel>
+        <translation><!-- Minya --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>New Valley</masterLabel>
+        <translation><!-- New Valley --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>North Sinai</masterLabel>
+        <translation><!-- North Sinai --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Port Said</masterLabel>
+        <translation><!-- Port Said --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Qena</masterLabel>
+        <translation><!-- Qena --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Qualyubia</masterLabel>
+        <translation><!-- Qualyubia --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Red Sea</masterLabel>
+        <translation><!-- Red Sea --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sohag</masterLabel>
+        <translation><!-- Sohag --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>South Sinai</masterLabel>
+        <translation><!-- South Sinai --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Suez</masterLabel>
+        <translation><!-- Suez --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -1,0 +1,15 @@
+<template>
+    <template if:true={showResumeBanner}>
+        <div class="resume-banner">
+            <div class="resume-text">
+                <div class="resume-title">Newsletter session in progress</div>
+                <div class="resume-sub">Session: {sessionElapsedLabel} — tap Resume to return to the document list</div>
+            </div>
+            <lightning-button
+                variant="brand"
+                label="Resume Newsletter"
+                onclick={handleResumeClick}
+            ></lightning-button>
+        </div>
+    </template>
+</template>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Applies_To_Product_Allocation__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>If true, line items with this Product_Type_Code__c are skipped by BatchUpdateProductTargetRevenue and deAllocateProductTargetRevenue.</description>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Applies To Product Allocation</label>
+    <type>Checkbox</type>
+</CustomField>

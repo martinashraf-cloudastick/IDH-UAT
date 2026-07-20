@@ -1,0 +1,113 @@
+<template>
+    <lightning-quick-action-panel header="Newsletter Documents">
+        <div class="panel-body">
+            <p class="slds-text-body_small slds-m-bottom_x-small visit-total">
+                Visit total view time:
+                <span class="slds-text-title_bold">{visitTotalMinutes}</span>
+            </p>
+            <template if:true={showSessionTimer}>
+                <p class="slds-text-body_small slds-m-bottom_small session-total">
+                    Current session:
+                    <span class="slds-text-title_bold">{sessionElapsedMinutes}</span>
+                </p>
+            </template>
+
+            <template if:true={showTimerStopped}>
+                <div class="slds-notify slds-notify_alert slds-theme_success slds-m-bottom_small" role="status">
+                    Timer has been stopped. View time saved. Press Close to return to the Visit.
+                </div>
+            </template>
+
+            <template if:true={documentOpenedHint}>
+                <div class="slds-notify slds-notify_alert slds-theme_info slds-m-bottom_small" role="status">
+                    Document opened in another tab. Close it to return here, then press Save when finished.
+                </div>
+            </template>
+
+            <template if:true={showOpenFallback}>
+                <div class="slds-box slds-theme_shade slds-m-bottom_small">
+                    <p class="slds-text-body_small slds-m-bottom_x-small">
+                        If the document did not open automatically, tap below (timer keeps running):
+                    </p>
+                    <a
+                        href={pendingDocumentUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="slds-button slds-button_brand"
+                    >
+                        Open document
+                    </a>
+                </div>
+            </template>
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading newsletters" size="small"></lightning-spinner>
+            </template>
+
+            <template if:true={isOpeningDocument}>
+                <lightning-spinner alternative-text="Opening document" size="small"></lightning-spinner>
+            </template>
+
+            <template if:true={errorMessage}>
+                <div class="slds-text-color_error slds-m-bottom_small">{errorMessage}</div>
+            </template>
+
+            <template if:false={isLoading}>
+                <template if:false={hasNewsletters}>
+                    <p class="slds-text-color_weak">No newsletters are linked to this visit.</p>
+                </template>
+
+                <template if:true={hasNewsletters}>
+                    <ul class="slds-has-dividers_bottom-space">
+                        <template for:each={newsletters} for:item="item">
+                            <li
+                                key={item.documentKey}
+                                class={item.rowClass}
+                                data-key={item.documentKey}
+                                data-has-document={item.hasDocument}
+                                onclick={handleDocumentTap}
+                            >
+                                <div class="newsletter-row-inner">
+                                    <div class="thumbnail-wrap">
+                                        <template if:true={item.thumbnailSrc}>
+                                            <img
+                                                src={item.thumbnailSrc}
+                                                alt={item.thumbnailAlt}
+                                                class="thumbnail"
+                                                loading="lazy"
+                                                data-key={item.documentKey}
+                                                onerror={handleThumbnailError}
+                                            />
+                                        </template>
+                                        <template if:false={item.thumbnailSrc}>
+                                            <div class="thumbnail thumbnail-fallback">PDF</div>
+                                        </template>
+                                    </div>
+
+                                    <div class="newsletter-info">
+                                        <div class="slds-text-title_bold document-title">{item.documentTitle}</div>
+                                        <div class="slds-text-body_small slds-text-color_weak">{item.newsletterName}</div>
+                                    </div>
+                                </div>
+                                <template if:false={item.hasDocument}>
+                                    <div class="slds-text-color_error slds-text-body_small no-doc">
+                                        No document available
+                                    </div>
+                                </template>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+            </template>
+        </div>
+
+        <div slot="footer">
+            <lightning-button
+                variant="brand"
+                label={saveButtonLabel}
+                disabled={isClosing}
+                onclick={handleDone}
+            ></lightning-button>
+        </div>
+    </lightning-quick-action-panel>
+</template>

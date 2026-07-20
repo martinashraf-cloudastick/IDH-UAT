@@ -1,0 +1,13 @@
+<template>
+    <lightning-modal-header label="Upload Document"></lightning-modal-header>
+
+    <lightning-modal-body>
+        <lightning-file-upload
+            label="Upload Document"
+            name="fileUploader"
+            record-id={relatedRecordId}
+            onuploadfinished={handleUploadFinished}
+        >
+        </lightning-file-upload>
+    </lightning-modal-body>
+</template>

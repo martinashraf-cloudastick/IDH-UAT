@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowTest xmlns="http://soap.sforce.com/2006/04/metadata">
+    <flowApiName>Update_Planned_VisitDate_based_on_StartDate</flowApiName>
+    <flowTestFlowVersions>
+        <flowVersionNumber>1</flowVersionNumber>
+    </flowTestFlowVersions>
+    <flowTestFlowVersions>
+        <flowVersionNumber>2</flowVersionNumber>
+    </flowTestFlowVersions>
+    <flowTestFlowVersions>
+        <flowVersionNumber>3</flowVersionNumber>
+    </flowTestFlowVersions>
+    <label>Test_Replace_VisitDate_by_StartDate</label>
+    <testPoints>
+        <elementApiName>Start</elementApiName>
+        <parameters>
+            <leftValueReference>$Record</leftValueReference>
+            <type>InputTriggeringRecordInitial</type>
+            <value>
+                <sobjectValue>{&quot;Account__c&quot;:&quot;001a3000004eQN5AAM&quot;,&quot;Activity_Type__c&quot;:&quot;None&quot;,&quot;Assigned_To__c&quot;:&quot;005a3000000XbAsAAK&quot;,&quot;Bypass_Visit_Validation__c&quot;:false,&quot;Checked_In__c&quot;:true,&quot;Coaching_Visit__c&quot;:false,&quot;CurrencyIsoCode&quot;:&quot;EGP&quot;,&quot;Distributed_gift__c&quot;:false,&quot;Doctor_Name__c&quot;:&quot;L&quot;,&quot;Duration__c&quot;:30,&quot;End_Time__c&quot;:&quot;08:08:52.000Z&quot;,&quot;FaultyVisit__c&quot;:false,&quot;Gift_Type__c&quot;:&quot;No Gift&quot;,&quot;Has_Gift__c&quot;:false,&quot;Interested__c&quot;:false,&quot;Met_head_of_medical_department__c&quot;:false,&quot;OwnerId&quot;:&quot;005a3000000XbAsAAK&quot;,&quot;Questionnaire_Filled__c&quot;:true,&quot;Sales_rep_reasons__c&quot;:&quot;Regular follow up&quot;,&quot;Start_Date__c&quot;:&quot;2026-05-06T08:00:00.000Z&quot;,&quot;Status__c&quot;:&quot;Completed&quot;,&quot;Visit_Date__c&quot;:&quot;2026-05-05T14:00:00.000Z&quot;,&quot;Visit_Type__c&quot;:&quot;Planned (Automatically)&quot;}</sobjectValue>
+            </value>
+        </parameters>
+    </testPoints>
+    <testPoints>
+        <assertions>
+            <conditions>
+                <leftValueReference>Set_Visit_Date_to_Start_Date</leftValueReference>
+                <operator>WasVisited</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <errorMessage>Visit date is not equal to Start Date</errorMessage>
+        </assertions>
+        <elementApiName>Finish</elementApiName>
+    </testPoints>
+</FlowTest>

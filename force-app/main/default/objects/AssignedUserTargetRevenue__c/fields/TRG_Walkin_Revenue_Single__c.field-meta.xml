@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TRG_Walkin_Revenue_Single__c</fullName>
+    <externalId>false</externalId>
+    <formula>AlMokhtabarWalkInRevenueTarget__c+AlBorgWalkInRevenueTarget__c+AlBorgScanWalkInRevenueTarget__c</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>TRG Walkin Revenue Single</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

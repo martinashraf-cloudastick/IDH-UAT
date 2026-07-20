@@ -1,0 +1,13 @@
+<template>
+    <template if:true={hasMarkers}>
+        <lightning-map
+            map-markers={mapMarkers}
+            zoom-level={zoomLevel}
+        ></lightning-map>
+    </template>
+    <template if:false={hasMarkers}>
+        <div class="slds-align_absolute-center slds-p-around_medium">
+            <p class="slds-text-color_weak">No location data available.</p>
+        </div>
+    </template>
+</template>

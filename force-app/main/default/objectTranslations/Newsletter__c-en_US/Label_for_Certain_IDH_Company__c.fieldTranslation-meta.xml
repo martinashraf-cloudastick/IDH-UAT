@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Label for Certain IDH Company --></label>
+    <name>Label_for_Certain_IDH_Company__c</name>
+    <picklistValues>
+        <masterLabel>ALL IDH Companies</masterLabel>
+        <translation><!--  ALL IDH Companies --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Borg</masterLabel>
+        <translation><!--  Borg --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>AlMokhtaber</masterLabel>
+        <translation><!-- AlMokhtaber --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>BorgSvcan</masterLabel>
+        <translation><!-- BorgSvcan --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

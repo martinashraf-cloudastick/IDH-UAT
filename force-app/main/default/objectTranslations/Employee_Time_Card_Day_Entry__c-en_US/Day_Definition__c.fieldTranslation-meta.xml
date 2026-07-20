@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Day Definition --></label>
+    <name>Day_Definition__c</name>
+    <picklistValues>
+        <masterLabel>Weekday</masterLabel>
+        <translation><!-- Weekday --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Weekend Day</masterLabel>
+        <translation><!-- Weekend Day --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

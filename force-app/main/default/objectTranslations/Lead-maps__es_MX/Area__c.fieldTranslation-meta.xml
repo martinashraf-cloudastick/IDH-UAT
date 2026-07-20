@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Area --></label>
+    <name>Area__c</name>
+    <picklistValues>
+        <masterLabel>10th of Ramadan</masterLabel>
+        <translation><!-- 10th of Ramadan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>15th of May</masterLabel>
+        <translation><!-- 15th of May --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>6th of October</masterLabel>
+        <translation><!-- 6th of October --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Al Rehab</masterLabel>
+        <translation><!-- Al Rehab --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Alex 1</masterLabel>
+        <translation><!-- Alex 1 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Alex 2</masterLabel>
+        <translation><!-- Alex 2 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Behiera</masterLabel>
+        <translation><!-- Behiera --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Canal</masterLabel>
+        <translation><!-- Canal --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Dakahlia</masterLabel>
+        <translation><!-- Dakahlia --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Damitta</masterLabel>
+        <translation><!-- Damitta --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Down Town</masterLabel>
+        <translation><!-- Down Town --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Downtown Cairo</masterLabel>
+        <translation><!-- Downtown Cairo --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>East Cairo</masterLabel>
+        <translation><!-- East Cairo --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Gharbya</masterLabel>
+        <translation><!-- Gharbya --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Giza 1</masterLabel>
+        <translation><!-- Giza 1 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Giza 2</masterLabel>
+        <translation><!-- Giza 2 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Heliopolis</masterLabel>
+        <translation><!-- Heliopolis --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Maadi</masterLabel>
+        <translation><!-- Maadi --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Masr El Gdida</masterLabel>
+        <translation><!-- Masr El Gdida --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Menofia</masterLabel>
+        <translation><!-- Menofia --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Middle UE 1</masterLabel>
+        <translation><!-- Middle UE 1 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Middle UE 2</masterLabel>
+        <translation><!-- Middle UE 2 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Mohandseen 1</masterLabel>
+        <translation><!-- Mohandseen 1 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Mohandseen 2</masterLabel>
+        <translation><!-- Mohandseen 2 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Nasr City</masterLabel>
+        <translation><!-- Nasr City --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>New Administrative Capital</masterLabel>
+        <translation><!-- New Administrative Capital --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>New Cairo</masterLabel>
+        <translation><!-- New Cairo --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>New Cairo 1</masterLabel>
+        <translation><!-- New Cairo 1 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>New Cairo 2</masterLabel>
+        <translation><!-- New Cairo 2 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>North UE 1</masterLabel>
+        <translation><!-- North UE 1 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>North UE 2</masterLabel>
+        <translation><!-- North UE 2 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Obour</masterLabel>
+        <translation><!-- Obour --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>October</masterLabel>
+        <translation><!-- October --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Qalyobya</masterLabel>
+        <translation><!-- Qalyobya --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sharqia</masterLabel>
+        <translation><!-- Sharqia --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sheikh Zayed</masterLabel>
+        <translation><!-- Sheikh Zayed --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Shubra</masterLabel>
+        <translation><!-- Shubra --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>South UE</masterLabel>
+        <translation><!-- South UE --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Zamalek</masterLabel>
+        <translation><!-- Zamalek --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

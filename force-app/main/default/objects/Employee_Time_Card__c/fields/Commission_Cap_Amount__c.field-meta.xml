@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Commission_Cap_Amount__c</fullName>
+    <description>Maximum allowed commission for this role (cap months x salary). Cap months mirror Commission_Salary_Cap__mdt.</description>
+    <formula>Salary_This_Month__c * CASE(
+  Employee_Profile__c,
+  &quot;Territory Manager&quot;, $CustomMetadata.Commission_Salary_Cap__mdt.Territory_Manager.Cap_Months__c,
+  &quot;Sales Director&quot;,  $CustomMetadata.Commission_Salary_Cap__mdt.Sales_Director.Cap_Months__c ,
+  &quot;Sales Manager&quot;,  $CustomMetadata.Commission_Salary_Cap__mdt.Sales_Manager.Cap_Months__c ,
+  &quot;Chief Corporate Sales Officer&quot;,  $CustomMetadata.Commission_Salary_Cap__mdt.Chief_Corporate_Sales_Officer.Cap_Months__c ,
+  &quot;Account Manager&quot;,  $CustomMetadata.Commission_Salary_Cap__mdt.Account_Manager.Cap_Months__c ,
+  &quot;Head Client Relationship&quot;,  $CustomMetadata.Commission_Salary_Cap__mdt.Head_Client_Relationship.Cap_Months__c ,
+  0
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Commission Cap Amount</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>2</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Currency</type>
+</CustomField>

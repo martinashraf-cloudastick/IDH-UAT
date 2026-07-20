@@ -1,0 +1,101 @@
+<template>
+    <div class="map-wrapper">
+
+        <!-- Search & Actions Bar -->
+        <div class="toolbar">
+            <div class="search-row">
+                <div class="search-input-wrap">
+                    <input
+                        type="text"
+                        class="search-input"
+                        placeholder="Search for a location..."
+                        value={searchQuery}
+                        onkeyup={handleSearchKeyup}
+                        oninput={handleSearchInput}
+                    />
+                    <template lwc:if={showSuggestions}>
+                        <ul class="suggestions-list">
+                            <template for:each={suggestions} for:item="s">
+                                <li key={s.place_id} class="suggestion-item" data-id={s.place_id} onclick={handleSuggestionClick}>
+                                    {s.display_name}
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                </div>
+                <button class="btn btn-search" onclick={handleSearch} title="Search">
+                    <span class="icon-search">&#128269;</span> Search
+                </button>
+                <button class="btn btn-locate" onclick={handleDetectLocation} title="Use my current location">
+                    &#128205; My Location
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading overlay -->
+        <template lwc:if={isLoading}>
+            <div class="loading-overlay">
+                <div class="spinner"></div>
+                <span>{loadingMessage}</span>
+            </div>
+        </template>
+
+        <!-- Error message -->
+        <template lwc:if={errorMessage}>
+            <div class="error-bar">
+                <span>&#9888; {errorMessage}</span>
+                <button class="btn-close-error" onclick={clearError}>&#10005;</button>
+            </div>
+        </template>
+
+        <!-- Map -->
+        <div class="map-container" lwc:ref="mapEl"></div>
+
+        <!-- Selected Location Info Panel -->
+        <template lwc:if={hasLocation}>
+            <div class="info-panel">
+                <div class="info-header">
+                    <span class="info-icon">&#128205;</span>
+                    <strong>Selected Location</strong>
+                    <button class="btn-clear" onclick={clearLocation} title="Clear selection">&#10005; Clear</button>
+                </div>
+                <div class="info-grid">
+                    <div class="info-row">
+                        <span class="info-label">Address</span>
+                        <span class="info-value">{address}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">City</span>
+                        <span class="info-value">{city}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Area</span>
+                        <span class="info-value">{area}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Latitude</span>
+                        <span class="info-value mono">{latitude}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Longitude</span>
+                        <span class="info-value mono">{longitude}</span>
+                    </div>
+                    <template lwc:if={accuracy}>
+                        <div class="info-row">
+                            <span class="info-label">Accuracy</span>
+                            <span class="info-value mono">{accuracy} m</span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+
+        <!-- Hint when no location -->
+        <template lwc:if={showHint}>
+            <div class="hint-bar">
+                &#128161; Click anywhere on the map to drop a pin, or use Search / My Location above.
+            </div>
+        </template>
+
+    </div>
+</template>

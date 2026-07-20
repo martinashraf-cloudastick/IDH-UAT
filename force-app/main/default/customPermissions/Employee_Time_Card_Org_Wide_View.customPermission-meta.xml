@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>See all employee time cards in filtered reports and bypass manager-only visibility.</description>
+    <isLicensed>false</isLicensed>
+    <label>Employee Time Card Org Wide View</label>
+</CustomPermission>

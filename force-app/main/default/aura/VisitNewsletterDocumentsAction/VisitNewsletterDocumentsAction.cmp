@@ -1,0 +1,7 @@
+<aura:component implements="force:lightningQuickActionWithoutHeader,force:hasRecordId" access="global">
+    <c:visitNewsletterDocuments
+        recordId="{!v.recordId}"
+        onrequestclose="{!c.handleDone}"
+        onopenurl="{!c.handleOpenUrl}"
+    />
+</aura:component>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Number of Employees --></label>
+    <name>Number_of_Employees_credit__c</name>
+    <picklistValues>
+        <masterLabel>Range (0-50)</masterLabel>
+        <translation><!-- Range (0-50) --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Range (1000-5000)</masterLabel>
+        <translation><!-- Range (1000-5000) --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Range (200-500)</masterLabel>
+        <translation><!-- Range (200-500) --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Range (500-1000)</masterLabel>
+        <translation><!-- Range (500-1000) --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Range (5000-10000)</masterLabel>
+        <translation><!-- Range (5000-10000) --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

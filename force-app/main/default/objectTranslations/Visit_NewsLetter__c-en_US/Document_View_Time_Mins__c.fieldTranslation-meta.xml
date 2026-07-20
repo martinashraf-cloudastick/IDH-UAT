@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Document View Time (min) --></label>
+    <name>Document_View_Time_Mins__c</name>
+</CustomFieldTranslation>

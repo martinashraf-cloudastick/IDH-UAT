@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Add to Team --></label>
+    <name>Add_to_Team__c</name>
+    <picklistValues>
+        <masterLabel>Dr Teams</masterLabel>
+        <translation><!--  Dr Teams --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Partnership Team</masterLabel>
+        <translation><!--  Partnership Team --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>All</masterLabel>
+        <translation><!-- All --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Corporate Team</masterLabel>
+        <translation><!-- Corporate Team --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Hospitals Clinic Team</masterLabel>
+        <translation><!-- Hospitals Clinic Team --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

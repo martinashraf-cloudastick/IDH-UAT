@@ -1,0 +1,20 @@
+<template>
+ 
+    <template lwc:if={currentLocation}>
+        <div>
+           
+        </div>
+    </template>
+  
+    <!-- While request is processing, show spinner -->
+    <div class="slds-m-around_large">
+        <template lwc:if={requestInProgress}>
+            <div class="slds-is-relative">
+                <lightning-spinner
+                    alternative-text="Getting location...">
+                </lightning-spinner>
+            </div>
+        </template>
+    </div>
+  
+ </template>

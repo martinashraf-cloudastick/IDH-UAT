@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+        <target>lightning__FlowScreen</target>
+
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <property name="latitudeField" type="String" label="Latitude Field API Name"
+                description="API name of the latitude field (e.g. Lead_Location__Latitude__s)"/>
+            <property name="longitudeField" type="String" label="Longitude Field API Name"
+                description="API name of the longitude field (e.g. Lead_Location__Longitude__s)"/>
+            <property name="zoomLevel" type="Integer" label="Zoom Level"
+                description="Map zoom level between 1 and 22" default="14"/>
+        </targetConfig>
+        <targetConfig targets="lightning__AppPage,lightning__HomePage,lightningCommunity__Default,lightning__FlowScreen">
+            <property name="objectApiName" type="String" label="Object API Name"
+                description="API name of the Salesforce object (e.g. Lead__c)"/>
+            <property name="recordId" type="String" label="RecordId"
+                description="Id of the Salesforce Record"/>
+            <property name="latitudeField" type="String" label="Latitude Field API Name"
+                description="API name of the latitude field (e.g. Lead_Location__Latitude__s)"/>
+            <property name="longitudeField" type="String" label="Longitude Field API Name"
+                description="API name of the longitude field (e.g. Lead_Location__Longitude__s)"/>
+            <property name="zoomLevel" type="Integer" label="Zoom Level"
+                description="Map zoom level between 1 and 22" default="14"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

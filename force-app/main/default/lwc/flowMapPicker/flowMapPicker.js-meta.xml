@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <isExposed>true</isExposed>
+    <description>Interactive map picker for Flows — detect location, search, drop pin. Outputs: latitude, longitude, address, area, city, accuracy.</description>
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <!-- Output attributes passed back to the Flow -->
+            <property
+                name="latitude"
+                type="String"
+                role="outputOnly"
+                label="Latitude"
+                description="Decimal latitude of the selected location (e.g. 25.204800)"
+            />
+            <property
+                name="longitude"
+                type="String"
+                role="outputOnly"
+                label="Longitude"
+                description="Decimal longitude of the selected location (e.g. 55.270800)"
+            />
+            <property
+                name="address"
+                type="String"
+                role="outputOnly"
+                label="Full Address"
+                description="Full human-readable address returned by reverse geocoding"
+            />
+            <property
+                name="area"
+                type="String"
+                role="outputOnly"
+                label="Area / Neighbourhood"
+                description="Suburb, neighbourhood, or district of the selected location"
+            />
+            <property
+                name="city"
+                type="String"
+                role="outputOnly"
+                label="City"
+                description="City, town, or village of the selected location"
+            />
+            <property
+                name="accuracy"
+                type="String"
+                role="outputOnly"
+                label="GPS Accuracy (metres)"
+                description="Accuracy in metres — only populated when using My Location"
+            />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Category --></label>
+    <name>Category__c</name>
+    <picklistValues>
+        <masterLabel>B2B</masterLabel>
+        <translation><!-- B2B --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>B2B Clinics</masterLabel>
+        <translation><!-- B2B Clinics --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>B2B Company</masterLabel>
+        <translation><!-- B2B Company --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>B2B Hospitals</masterLabel>
+        <translation><!-- B2B Hospitals --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>B2B Lab to Lab</masterLabel>
+        <translation><!-- B2B Lab to Lab --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Bank Card Holder</masterLabel>
+        <translation><!-- Bank Card Holder --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Banks</masterLabel>
+        <translation><!-- Banks --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Clinics</masterLabel>
+        <translation><!-- Clinics --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Companies</masterLabel>
+        <translation><!-- Companies --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Diverse Organizations</masterLabel>
+        <translation><!-- Diverse Organizations --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Electricity Companies</masterLabel>
+        <translation><!-- Electricity Companies --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Expatriate Workers</masterLabel>
+        <translation><!-- Expatriate Workers --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Governmental Hospitals</masterLabel>
+        <translation><!-- Governmental Hospitals --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>LKC</masterLabel>
+        <translation><!-- LKC --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Ministries</masterLabel>
+        <translation><!-- Ministries --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>NP_Bank Card Holder</masterLabel>
+        <translation><!-- NP_Bank Card Holder --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>NP_اتصالات</masterLabel>
+        <translation><!-- NP_اتصالات --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>NP_الجمعيات</masterLabel>
+        <translation><!-- NP_الجمعيات --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>NP_جامعات و مدارس</masterLabel>
+        <translation><!-- NP_جامعات و مدارس --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>NP_سفارات</masterLabel>
+        <translation><!-- NP_سفارات --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>NP_فنادق</masterLabel>
+        <translation><!-- NP_فنادق --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>NP_كروت خصم</masterLabel>
+        <translation><!-- NP_كروت خصم --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>NP_نوادى و مراكز شباب</masterLabel>
+        <translation><!-- NP_نوادى و مراكز شباب --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>National Insurance</masterLabel>
+        <translation><!-- National Insurance --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Normal Patient</masterLabel>
+        <translation><!-- Normal Patient --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Partnerships</masterLabel>
+        <translation><!-- Partnerships --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Petroleum Companies</masterLabel>
+        <translation><!-- Petroleum Companies --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Private Insurance</masterLabel>
+        <translation><!-- Private Insurance --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sister Company</masterLabel>
+        <translation><!-- Sister Company --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Tax and Customs Administration</masterLabel>
+        <translation><!-- Tax and Customs Administration --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Vet</masterLabel>
+        <translation><!-- Vet --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>أحزاب - NP</masterLabel>
+        <translation><!-- أحزاب - NP --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>اتصالات</masterLabel>
+        <translation><!-- اتصالات --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>احزاب</masterLabel>
+        <translation><!-- احزاب --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>اسمنت و اسمده و كيماويات</masterLabel>
+        <translation><!-- اسمنت و اسمده و كيماويات --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>الجمعيات</masterLabel>
+        <translation><!-- الجمعيات --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>المستشفيات - المعاهد</masterLabel>
+        <translation><!-- المستشفيات - المعاهد --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>النقابات</masterLabel>
+        <translation><!-- النقابات --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>بحث العماله الوافده</masterLabel>
+        <translation><!-- بحث العماله الوافده --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>بنوك</masterLabel>
+        <translation><!-- بنوك --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>تامين صحى</masterLabel>
+        <translation><!-- تامين صحى --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>تجاره</masterLabel>
+        <translation><!-- تجاره --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>جامعات و مدارس</masterLabel>
+        <translation><!-- جامعات و مدارس --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>جمارك و ضرائب</masterLabel>
+        <translation><!-- جمارك و ضرائب --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>سفارات</masterLabel>
+        <translation><!-- سفارات --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>شركات ادويه</masterLabel>
+        <translation><!-- شركات ادويه --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>شركات انشائيه</masterLabel>
+        <translation><!-- شركات انشائيه --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>شركات حديد</masterLabel>
+        <translation><!-- شركات حديد --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>شركات رعايه صحيه</masterLabel>
+        <translation><!-- شركات رعايه صحيه --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>شركات رعايه طبيه</masterLabel>
+        <translation><!-- شركات رعايه طبيه --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>شركات سكر و تغذيه</masterLabel>
+        <translation><!-- شركات سكر و تغذيه --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>شركات غزل</masterLabel>
+        <translation><!-- شركات غزل --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>صحافه و اعلام و سياحه</masterLabel>
+        <translation><!-- صحافه و اعلام و سياحه --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>صناعات مختلفه</masterLabel>
+        <translation><!-- صناعات مختلفه --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>صيدليات</masterLabel>
+        <translation><!-- صيدليات --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>عيادات - أطباء - مراكز</masterLabel>
+        <translation><!-- عيادات - أطباء - مراكز --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>فنادق</masterLabel>
+        <translation><!-- فنادق --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>قطاع البترول</masterLabel>
+        <translation><!-- قطاع البترول --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>قطاع النقل</masterLabel>
+        <translation><!-- قطاع النقل --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>كروت خصم</masterLabel>
+        <translation><!-- كروت خصم --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>كهرباء</masterLabel>
+        <translation><!-- كهرباء --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>مجالس</masterLabel>
+        <translation><!-- مجالس --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>مطاحن</masterLabel>
+        <translation><!-- مطاحن --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>مياه</masterLabel>
+        <translation><!-- مياه --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>نوادى و مراكز شباب</masterLabel>
+        <translation><!-- نوادى و مراكز شباب --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>هيئات</masterLabel>
+        <translation><!-- هيئات --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>وزارات</masterLabel>
+        <translation><!-- وزارات --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

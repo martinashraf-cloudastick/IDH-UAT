@@ -1,0 +1,192 @@
+<template>
+    <lightning-card title="Annual Planning" icon-name="standard:forecasts">
+        <div class="slds-p-around_medium">
+            <!-- Filter Section -->
+            <template if:false={showPlanningPhase}>
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                        <lightning-combobox name="accountType" label="Account Type" value={accountTypeValue}
+                            options={accountTypeOptions} onchange={handleFilterChange} placeholder="Select Account Type"
+                            required>
+                        </lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                        <lightning-combobox name="subCompany" label="Sub Company" value={subCompanyValue}
+                            options={subCompanyOptions} onchange={handleFilterChange} placeholder="Select Sub Company"
+                            required field-level-help={subCompanyFieldHelp}>
+                        </lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                        <lightning-combobox name="targetType" label="Target Type" value={targetTypeValue}
+                            options={targetTypeOptions} onchange={handleFilterChange}
+                            placeholder="Select Target Type: Revenue/Visits/Tests" required>
+                        </lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                        <lightning-combobox name="classType" label="Class" value={classTypeValue}
+                            options={classTypeOptions} onchange={handleFilterChange} placeholder="Select Class"
+                            field-level-help={classTypeHelp} disabled={isClassTypeDisabled}>
+                        </lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                        <lightning-combobox name="category" label="Category" value={categoryValue}
+                            options={categoryOptions} onchange={handleFilterChange} placeholder="Select Category"
+                            field-level-help={categoryFieldHelp} disabled={isCategoryDisabled}>
+                        </lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                        <lightning-combobox name="revenueType" label="Revenue Type" value={revenueTypeValue}
+                            options={revenueTypeOptions} onchange={handleFilterChange}
+                            placeholder="Select Revenue Type: Walkin/Corporate" required
+                            field-level-help={revenueTypeFieldHelp}>
+                        </lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4 slds-align-bottom">
+                        <lightning-button variant="brand" label="Find" onclick={handleFind}
+                            class="slds-m-bottom_x-small">
+                        </lightning-button>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <template if:true={showResults}>
+                    <div class="slds-m-top_large">
+                        <h3 class="slds-text-heading_medium slds-m-bottom_medium">
+                            Results ({accountData.length} of 200 max records)
+                        </h3>
+                        <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+                            <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                                <lightning-input type="number" label="Factor Increase (%)" value={factorIncrease}
+                                    onchange={handleFactorChange} step="0.01" min="100"
+                                    placeholder="Enter percent, e.g. 130 for +30%"
+                                    disabled={isFactorDisabled}>
+                                </lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                                <lightning-input type="number" label="Total Manual Increase" value={manualIncrease}
+                                    onchange={handleManualIncreaseChange} step="1"
+                                    placeholder="Total amount distributed by contribution"
+                                    disabled={isManualDisabled}>
+                                </lightning-input>
+                            </div>
+                        </div>
+
+                        <lightning-datatable key-field="Id" data={accountData} columns={columns} hide-checkbox-column
+                            show-row-number-column>
+                        </lightning-datatable>
+                        <div class="slds-box slds-box_xx-small slds-m-top_small slds-theme_shade">
+                            <div class="slds-grid slds-wrap slds-gutters_small">
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                    <span class="slds-text-title">Total Last Year Revenue</span><br />
+                                    <lightning-formatted-number class="slds-text-color_success"
+                                        value={totalLastYearRevenue} format-style="currency"
+                                        maximum-fraction-digits="0"></lightning-formatted-number>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                    <span class="slds-text-title">Growth</span><br />
+                                    <lightning-formatted-number class="slds-text-color_success" value={growth}
+                                        format-style="decimal"
+                                        maximum-fraction-digits="2"></lightning-formatted-number>%
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                    <span class="slds-text-title">Total IDH Target</span><br />
+                                    <lightning-formatted-number class="slds-text-color_success" value={totalIDHTarget}
+                                        format-style="currency"
+                                        maximum-fraction-digits="0"></lightning-formatted-number>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                    <span class="slds-text-title">Avg Last Year Revenue</span><br />
+                                    <lightning-formatted-number class="slds-text-color_success"
+                                        value={avgLastYearRevenue} format-style="currency"
+                                        maximum-fraction-digits="0"></lightning-formatted-number>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                    <span class="slds-text-title">Total Target</span><br />
+                                    <lightning-formatted-number class="slds-text-color_success" value={totalTarget}
+                                        format-style="currency"
+                                        maximum-fraction-digits="0"></lightning-formatted-number>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                    <span class="slds-text-title">Avg Target</span><br />
+                                    <lightning-formatted-number class="slds-text-color_success" value={avgTarget}
+                                        format-style="currency"
+                                        maximum-fraction-digits="0"></lightning-formatted-number>
+                                </div>
+                                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                                    <span class="slds-text-title">Number of Accounts</span><br />
+                                    <lightning-formatted-number class="slds-text-color_success" value={numberOfAccounts}
+                                        format-style="decimal" maximum-fraction-digits="0"></lightning-formatted-number>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="slds-m-top_medium">
+                            <lightning-button variant="success" label="Plan" onclick={handlePlan}>
+                            </lightning-button>
+                        </div>
+                    </div>
+                </template>
+            </template>
+
+            <!-- Planning Phase - Monthly Percentage Distribution -->
+            <template if:true={showPlanningPhase}>
+                <div class="slds-m-top_medium">
+                    <div class="slds-text-heading_medium slds-m-bottom_medium">
+                        Monthly Distribution - Total: {totalPercentage}%
+                        <template if:false={isPercentageValid}>
+                            <span class="slds-text-color_error"> (Must equal 100%)</span>
+                        </template>
+                    </div>
+
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Month">Month</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title="Percentage">Percentage (%)</div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={monthlyDistribution} for:item="month">
+                                <tr key={month.monthNumber} class="slds-hint-parent">
+                                    <td data-label="Month">
+                                        <div class="slds-truncate" title={month.monthName}>{month.monthName}</div>
+                                    </td>
+                                    <td data-label="Percentage">
+                                        <lightning-input type="text" value={month.percentage}
+                                            data-month={month.monthNumber} onchange={handlePercentageChange}
+                                            onblur={handlePercentageBlur} pattern="[0-9]+\.?[0-9]*" placeholder="8.33"
+                                            variant="label-hidden">
+                                        </lightning-input>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+
+                    <div class="slds-m-top_large slds-grid slds-grid_align-spread">
+                        <lightning-button variant="neutral" label="Back" onclick={handleBack}>
+                        </lightning-button>
+                        <lightning-button variant="brand" label="Submit" onclick={handleSubmit}
+                            disabled={isSubmitDisabled}>
+                        </lightning-button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Loading Spinner -->
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+            </template>
+
+            <!-- No Results Message -->
+            <template if:true={showNoResults}>
+                <div class="slds-m-top_large slds-text-align_center">
+                    <p class="slds-text-color_weak">No accounts found matching your criteria.</p>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

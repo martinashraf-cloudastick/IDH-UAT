@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AlBorgTargetAchieved_All__c</fullName>
+    <formula>IF((AlBorgWalkInTarget_Total__c + AlBorgCorporateTarget_Total__c) &gt; 0, (AlBorgWalkInRevenue_Total__c + AlBorgCorporateRevenue_Total__c) / (AlBorgWalkInTarget_Total__c + AlBorgCorporateTarget_Total__c) * 100, 0)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Al Borg Target Achieved (All Accounts)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>4</scale>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

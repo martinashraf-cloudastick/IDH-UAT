@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>LMSAuthorization</label>
+    <protected>false</protected>
+    <values>
+        <field>Endpoint__c</field>
+        <value xsi:type="xsd:string">https://crmstaging-api.idhcorp.com:443/api/v1/auth/token</value>
+    </values>
+    <values>
+        <field>Password__c</field>
+        <value xsi:type="xsd:string">wyOxBQ2fB1Tx2</value>
+    </values>
+    <values>
+        <field>Token_Expiry__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>Token__c</field>
+        <value xsi:type="xsd:string">e5pQIeBV1h4Q9begyU7M3cr4p7jwNtyYuOxzkGbw_jOidPsIJxzFR-pTbO_oqo5qgu6MEPNpyqkJsnoSkZJqWUwikJnhdFZiW8uJqnLMywAHEuYmi-Us-6V9sADDVjH4ZRrhI-2395xKBziYHwwjpU8fClC9W7eLWVbwSv2H6lGoEgrXi0UbVWOfYGkeMcl0Bu1Q_suMDq7eSjCzCHvGyUbQyFr8da-EesMsY7VgAbTrmu_ucti7ZnvIiLAx0b9qQF5ULqdzZqUqV2yF_BcYbqmUG7K0jlpqjj2TKp0wkzBVGhk9ASwIy7pGMbMPOzZM8wjFs3IYuhySC1sQy2NDgQ</value>
+    </values>
+    <values>
+        <field>Username__c</field>
+        <value xsi:type="xsd:string">Salesforce</value>
+    </values>
+</CustomMetadata>

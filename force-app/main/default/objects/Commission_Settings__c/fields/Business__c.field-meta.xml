@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Business__c</fullName>
+    <label>Business Type</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>AM</fullName>
+                <default>false</default>
+                <label>AM</label>
+            </value>
+            <value>
+                <fullName>PM</fullName>
+                <default>false</default>
+                <label>PM</label>
+            </value>
+            <value>
+                <fullName>AM-Lab</fullName>
+                <default>false</default>
+                <label>AM-Lab</label>
+            </value>
+            <value>
+                <fullName>AM-Lab&amp;Scan</fullName>
+                <default>false</default>
+                <label>AM-Lab&amp;Scan</label>
+            </value>
+            <value>
+                <fullName>PM-Lab</fullName>
+                <default>false</default>
+                <label>PM-Lab</label>
+            </value>
+            <value>
+                <fullName>PM-Lab&amp;Scan</fullName>
+                <default>false</default>
+                <label>PM-Lab&amp;Scan</label>
+            </value>
+            <value>
+                <fullName>Borg Scan</fullName>
+                <default>false</default>
+                <label>Borg Scan</label>
+            </value>
+            <value>
+                <fullName>B2B</fullName>
+                <default>false</default>
+                <label>B2B</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

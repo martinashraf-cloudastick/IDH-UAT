@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Stage --></label>
+    <name>Stage__c</name>
+    <picklistValues>
+        <masterLabel>Annual Planning</masterLabel>
+        <translation><!-- Annual Planning --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Branch &amp; Product Planning</masterLabel>
+        <translation><!-- Branch &amp; Product Planning --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Fine Tuning</masterLabel>
+        <translation><!-- Fine Tuning --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

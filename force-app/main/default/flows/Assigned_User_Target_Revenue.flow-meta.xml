@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>64.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Create_Month</name>
+        <label>Create Month</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Month.Assigned_User_Target_Revenue__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Month.Month__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Counter</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Month.Type__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Month</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Month.Name</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>MonthName</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Month.Year__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.Year__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>Month.Assigned_User__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Record.Assigned_User__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_counter_and_add_to_list</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Update_counter_and_add_to_list</name>
+        <label>Update counter and add to list</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>Counter</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <numberValue>1.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>MonthsRecords</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Month</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <isGoTo>true</isGoTo>
+            <targetReference>Check_on_Month_Count</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Check_on_Month_Count</name>
+        <label>Check on Month Count</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Create_Records</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Less_than_12</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Counter</leftValueReference>
+                <operator>LessThanOrEqualTo</operator>
+                <rightValue>
+                    <numberValue>12.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Create_Month</targetReference>
+            </connector>
+            <label>Less than 12</label>
+        </rules>
+    </decisions>
+    <description>TEMPORARY</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>MonthName</name>
+        <dataType>String</dataType>
+        <expression>CASE(
+   {!Counter},
+    1, &quot;January&quot;,
+    2, &quot;February&quot;,
+    3, &quot;March&quot;,
+    4, &quot;April&quot;,
+    5, &quot;May&quot;,
+    6, &quot;June&quot;,
+    7, &quot;July&quot;,
+    8, &quot;August&quot;,
+    9, &quot;September&quot;,
+    10, &quot;October&quot;,
+    11, &quot;November&quot;,
+    12, &quot;December&quot;,
+    &quot;Invalid Month&quot;
+)</expression>
+    </formulas>
+    <interviewLabel>Assigned User Target Revenue {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>TEMP Account Target Revenue</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Create_Records</name>
+        <label>Create Records</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputReference>MonthsRecords</inputReference>
+    </recordCreates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_on_Month_Count</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Year</stringValue>
+            </value>
+        </filters>
+        <object>AssignedUserTargetRevenue__c</object>
+        <recordTriggerType>Create</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+    <variables>
+        <name>Counter</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+        <value>
+            <numberValue>1.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <name>Month</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>AssignedUserTargetRevenue__c</objectType>
+    </variables>
+    <variables>
+        <name>MonthsRecords</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>AssignedUserTargetRevenue__c</objectType>
+    </variables>
+</Flow>

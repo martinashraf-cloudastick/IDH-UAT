@@ -1,0 +1,85 @@
+<template>
+        <lightning-card title="Branch Planning" icon-name="standard:forecasts">
+            <div class="slds-grid slds-wrap slds-gutters">
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                    <lightning-combobox
+                        name="subCompany"
+                        label="Sub Company"
+                        value={subCompanyValue}
+                        options={subCompanyOptions}
+                        onchange={handleFilterChange}
+                        placeholder="Select Sub Company"
+                        required>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                    <lightning-combobox
+                        name="targetType"
+                        label="Target Type"
+                        value={targetTypeValue}
+                        options={targetTypeOptions}
+                        onchange={handleFilterChange}
+                        placeholder="Select Target Type: Revenue/Visits/Tests"
+                        required>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4 slds-align-bottom">
+                    <lightning-button
+                        variant="brand"
+                        label="Find"
+                        onclick={handleFind}
+                        class="slds-m-bottom_x-small">
+                    </lightning-button>
+                </div>
+            </div>
+            <!-- Results Section -->
+            <template if:true={showResults}>
+                <div class="slds-m-top_large">
+                    <h3 class="slds-text-heading_medium slds-m-bottom_medium">
+                        Results ({accountData.length} of 200 max records)
+                    </h3>
+                    <lightning-datatable
+                        key-field="Id"
+                        data={accountData}
+                        columns={columns}
+                        hide-checkbox-column
+                        show-row-number-column>
+                    </lightning-datatable>
+                    <div class="slds-m-top_medium">
+                        <lightning-button
+                            variant="success"
+                            label="Plan"
+                            onclick={handlePlan}>
+                        </lightning-button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Success Screen -->
+            <template if:true={showSuccess}>
+                <div class="slds-illustration slds-illustration_large">
+                    <svg viewBox="0 0 468 194" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                            <g transform="translate(-67.000000, -119.000000)">
+                                <g>
+                                    <circle class="slds-illustration__fill-success" cx="300" cy="206" r="68"></circle>
+                                    <path d="M300,138 C266.862915,138 240,164.862915 240,198 C240,231.137085 266.862915,258 300,258 C333.137085,258 360,231.137085 360,198 C360,164.862915 333.137085,138 300,138 Z M284.5,226.5 L264,206 L272.25,197.75 L284.5,210 L327.75,166.75 L336,175 L284.5,226.5 Z" class="slds-illustration__stroke-primary" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="#FFFFFF"></path>
+                                </g>
+                            </g>
+                        </g>
+                    </svg>
+                    <div class="slds-text-longform">
+                        <h3 class="slds-text-heading_medium">Planning Initiated Successfully!</h3>
+                        <p class="slds-m-top_medium">
+                            The annual branch revenue planning batch job has been queued and will process shortly.
+                        </p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Loading Spinner -->
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+            </template>
+        </lightning-card>
+</template>

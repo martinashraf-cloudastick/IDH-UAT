@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <description>Countdown Timer</description>
+    <isExposed>true</isExposed>
+    <masterLabel>Countdown Timer</masterLabel>
+    <targets>
+        <target>lightning__FlowScreen</target>
+        <target>lightning__RecordPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="objectApiName" label="SObject API Name" type="String" role="inputOnly" description="SObject API Name." />
+            <property name="recordId" label="Record Id" type="String" role="inputOnly" description="Id of the record that should be displayed." />
+            <property name="dateFieldApiName" label="Date Field API Name" type="String" role="inputOnly" description="API Field Name (Date/Datetime fields only)." />
+            <property name="title" label="Title" type="String" role="inputOnly" description="Title for the Counter." />
+        </targetConfig>
+        <targetConfig targets="lightning__RecordPage">
+            <property name="dateFieldApiName" label="Date Field API Name" type="String" description="API Field Name (Date/Datetime fields only)." />
+            <property name="title" label="Title" type="String" description="Title for the Counter." />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

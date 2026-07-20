@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Clinic Type --></label>
+    <name>Clinic_Type__c</name>
+    <picklistValues>
+        <masterLabel>Hospital outpatient clinics</masterLabel>
+        <translation><!-- Hospital outpatient clinics --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Poly</masterLabel>
+        <translation><!-- Poly --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Private</masterLabel>
+        <translation><!-- Private --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

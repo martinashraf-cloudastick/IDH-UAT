@@ -1,0 +1,22 @@
+/* Highlight manually edited rows with yellow background like datatable inline edit */
+/* Use high specificity to override SLDS striped table styles */
+tr.edited-row,
+tr.edited-row:nth-child(even),
+tr.edited-row:nth-child(odd),
+.slds-table_striped tbody tr.edited-row,
+.slds-table_striped tbody tr.edited-row:nth-child(even) {
+    background-color: #faffbd !important;
+}
+
+.edited-row td {
+    background-color: #faffbd !important;
+}
+
+.edited-cell {
+    background-color: #faffbd !important;
+}
+
+/* Make table inputs look cleaner */
+table lightning-input {
+    --slds-c-input-sizing-min-width: 80px;
+}

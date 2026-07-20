@@ -1,0 +1,29 @@
+<template>
+    <article class="slds-card slds-card_boundary">
+        
+
+        <template lwc:if={isLoading}>
+            <lightning-spinner alternative-text="Loading" variant="brand" size="medium">
+            </lightning-spinner>
+        </template>
+        <template lwc:else>
+            <lightning-card icon-name={componentIcon} title={componentTitle}>
+                <lightning-button label="New" onclick={handleNewOnClick} slot="actions"></lightning-button>
+                
+                <div class="slds-card__body">
+                    <lightning-datatable
+                        key-field="Id"
+                        data={relatedDocumentsWireResult.data}
+                        columns={dataTableColumns}
+                        onrowaction={handleRowAction}
+                        onsort={handleSort}
+                        sorted-by={sortedBy}
+                        sorted-direction={sortedDirection}
+                        hide-checkbox-column>
+                    </lightning-datatable> 
+                </div>
+            </lightning-card>
+        </template>
+        
+    </article>
+</template>

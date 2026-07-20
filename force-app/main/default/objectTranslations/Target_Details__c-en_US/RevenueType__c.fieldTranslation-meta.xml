@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Revenue Type --></label>
+    <name>RevenueType__c</name>
+    <picklistValues>
+        <masterLabel>Corporate</masterLabel>
+        <translation><!-- Corporate --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Walkin</masterLabel>
+        <translation><!-- Walkin --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

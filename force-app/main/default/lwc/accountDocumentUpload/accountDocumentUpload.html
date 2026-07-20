@@ -1,0 +1,154 @@
+<template>
+    <lightning-card title="Account Documents" icon-name="standard:file">
+        <template lwc:if={hasRecordId}>
+            <div class="slds-p-around_medium">
+                <template lwc:if={loading}>
+                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                </template>
+                <template lwc:elseif={error}>
+                    <div class="slds-m-bottom_medium slds-theme_error slds-p-around_small">
+                        {error}
+                    </div>
+                </template>
+                <template lwc:else>
+                    <lightning-layout multiple-rows class="slds-wrap">
+                        <template for:each={categoryConfigs} for:item="cat">
+                            <lightning-layout-item key={cat.value} size="12" medium-size="4" large-size="4" class="slds-m-bottom_medium">
+                                <div class="slds-box slds-box_x-small">
+                                    <h3 class="slds-text-heading_small slds-m-bottom_x-small">
+                                        {cat.labelEn}
+                                        <span class="slds-m-left_xx-small slds-text-body_regular slds-text-color_weak">({cat.labelAr})</span>
+                                    </h3>
+                                    <p class="slds-m-bottom_small slds-text-body_small">
+                                        <template lwc:if={cat.count}>
+                                            Already uploaded: {cat.count} file(s)
+                                        </template>
+                                        <template lwc:else>
+                                            No files yet. Upload or take a photo below.
+                                        </template>
+                                    </p>
+                                    <template lwc:if={cat.count}>
+                                        <div class="slds-scrollable_x slds-m-bottom_small" role="list">
+                                            <ul class="file-list-grid" role="list">
+                                                <template for:each={cat.files} for:item="file">
+                                                    <li key={file.documentId} class="file-list-item" role="listitem">
+                                                        <div class="file-tile file-tile-vertical">
+                                                            <div class="file-tile-thumb-wrap">
+                                                                <template lwc:if={file.isImage}>
+                                                                    <template lwc:if={file.showPreview}>
+                                                                        <div class="file-thumb-clickable" role="button" tabindex="0" data-document-id={file.documentId} data-category={cat.value} onclick={handleImageClick}>
+                                                                            <img src={file.previewUrl} alt={file.title} class="file-thumb-img" onerror={handleImageError} data-document-id={file.documentId} />
+                                                                        </div>
+                                                                    </template>
+                                                                    <template lwc:else>
+                                                                        <div class="file-thumb-placeholder">
+                                                                            <lightning-icon icon-name="standard:file" alternative-text="File" size="small"></lightning-icon>
+                                                                        </div>
+                                                                    </template>
+                                                                </template>
+                                                                <template lwc:else>
+                                                                    <div class="file-thumb-placeholder">
+                                                                        <lightning-icon icon-name="standard:file" alternative-text="File" size="small"></lightning-icon>
+                                                                    </div>
+                                                                </template>
+                                                                <div class="file-tile-actions">
+                                                                    <lightning-button-icon
+                                                                        icon-name="utility:delete"
+                                                                        alternative-text="Remove"
+                                                                        variant="border-filled"
+                                                                        data-document-id={file.documentId}
+                                                                        data-category={cat.value}
+                                                                        data-file-title={file.title}
+                                                                        onclick={handleRemoveClick}
+                                                                    ></lightning-button-icon>
+                                                                </div>
+                                                            </div>
+                                                            <div class="file-tile-caption">
+                                                                <p class="file-tile-title" title={file.title}>{file.title}</p>
+                                                                <p class="file-tile-date">{file.createdDateFormatted}</p>
+                                                            </div>
+                                                        </div>
+                                                    </li>
+                                                </template>
+                                            </ul>
+                                        </div>
+                                    </template>
+                                    <template lwc:if={cat.isOther}>
+                                        <div class="slds-m-bottom_small">
+                                            <lightning-input
+                                                type="text"
+                                                label="Type of document"
+                                                placeholder="e.g. Contract, License"
+                                                value={otherDocumentType}
+                                                max-length="80"
+                                                onchange={handleOtherTypeChange}
+                                            ></lightning-input>
+                                        </div>
+                                    </template>
+                                    <div class="slds-m-top_small upload-buttons-wrap">
+                                        <p class="slds-text-body_small slds-m-bottom_x-small">Upload or take a photo</p>
+                                        <lightning-file-upload
+                                            label="Upload"
+                                            name={cat.value}
+                                            record-id={recordId}
+                                            multiple
+                                            accept={acceptedFormats}
+                                            data-category={cat.value}
+                                            onuploadfinished={handleUploadFinished}
+                                        ></lightning-file-upload>
+                                    </div>
+                                </div>
+                            </lightning-layout-item>
+                        </template>
+                    </lightning-layout>
+                </template>
+            </div>
+        </template>
+        <template lwc:else>
+            <div class="slds-p-around_medium slds-text-color_weak">
+                Open an Account record to upload documents.
+            </div>
+        </template>
+
+        <!-- Image viewer / carousel modal -->
+        <template lwc:if={showViewerModal}>
+            <section class="viewer-modal" role="dialog" tabindex="-1" aria-modal="true" aria-label="Image viewer">
+                <div class="viewer-backdrop" onclick={handleViewerClose}></div>
+                <div class="viewer-container">
+                    <button type="button" class="viewer-close" onclick={handleViewerClose} aria-label="Close">×</button>
+                    <template lwc:if={viewerHasPrev}>
+                        <button type="button" class="viewer-nav viewer-prev" onclick={handleViewerPrev} aria-label="Previous image">‹</button>
+                    </template>
+                    <template lwc:if={viewerCurrentItem}>
+                        <div class="viewer-content">
+                            <img src={viewerCurrentItem.previewUrl} alt={viewerCurrentItem.title} class="viewer-img" />
+                            <p class="viewer-caption slds-text-body_small slds-m-top_small">{viewerCurrentItem.title}</p>
+                        </div>
+                    </template>
+                    <template lwc:if={viewerHasNext}>
+                        <button type="button" class="viewer-nav viewer-next" onclick={handleViewerNext} aria-label="Next image">›</button>
+                    </template>
+                </div>
+            </section>
+        </template>
+
+        <!-- Remove file confirmation modal -->
+        <template lwc:if={showRemoveModal}>
+            <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open remove-modal" aria-labelledby="remove-modal-heading" aria-modal="true">
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 id="remove-modal-heading" class="slds-modal__title slds-hyphenate">Remove file</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <p>Are you sure you want to remove <strong>{fileToRemoveTitle}</strong>? This cannot be undone.</p>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={handleCancelRemove}></lightning-button>
+                        <lightning-button label="Remove" variant="destructive" onclick={handleConfirmRemove}></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </lightning-card>
+</template>

@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>63.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Change_External_Id_Check_box</name>
+        <label>Change External Id Check box</label>
+        <locationX>248</locationX>
+        <locationY>287</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.External_Id_Created__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Check_Account_Record_Type</targetReference>
+        </connector>
+    </assignments>
+    <decisions>
+        <name>Check_Account_Record_Type</name>
+        <label>Check Account Record Type</label>
+        <locationX>248</locationX>
+        <locationY>395</locationY>
+        <defaultConnector>
+            <targetReference>Check_Account_Type</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Account</defaultConnectorLabel>
+        <rules>
+            <name>Branch_Account</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.RecordType.Name</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Branch</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_External_ID_For_Branch</targetReference>
+            </connector>
+            <label>Branch Account</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Account_Type</name>
+        <label>Check Account Type</label>
+        <locationX>446</locationX>
+        <locationY>503</locationY>
+        <defaultConnector>
+            <targetReference>Update_External_ID</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Doctor</defaultConnectorLabel>
+        <rules>
+            <name>Not_Doctor</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.AccountType__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Dr Lead</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.AccountType__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Lab Lead</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.AccountType__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Contracted</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_External_Id_Not_Doctor</targetReference>
+            </connector>
+            <label>Not Doctor</label>
+        </rules>
+    </decisions>
+    <description>Update External ID to be External_Id__c + Account Type OR , in the case of branch, to be External Id + Record Type name</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>CorpExternalId</name>
+        <dataType>String</dataType>
+        <expression>$Record.External_Id__c &amp; 
+IF(ISBLANK(TEXT($Record.AccountType__c)), &apos;&apos;, &apos;_&apos; &amp; TEXT($Record.AccountType__c)) &amp; 
+IF(ISBLANK(TEXT($Record.Region__c)), &apos;&apos;, &apos;_&apos; &amp; TEXT($Record.Region__c)) &amp; 
+IF(ISBLANK(TEXT($Record.Area__c)), &apos;&apos;, &apos;_&apos; &amp; TEXT($Record.Area__c)) &amp; 
+IF(ISBLANK(TEXT($Record.Sub_Company__c)), &apos;&apos;, &apos;_&apos; &amp; TEXT($Record.Sub_Company__c))</expression>
+    </formulas>
+    <interviewLabel>Account : Update External Id {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Account : Update External Id</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordUpdates>
+        <name>Update_External_ID</name>
+        <label>Update External ID</label>
+        <locationX>578</locationX>
+        <locationY>611</locationY>
+        <inputAssignments>
+            <field>External_Id__c</field>
+            <value>
+                <stringValue>{!$Record.External_Id__c}_{!$Record.AccountType__c}</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_External_ID_For_Branch</name>
+        <label>Update External ID For Branch</label>
+        <locationX>50</locationX>
+        <locationY>503</locationY>
+        <inputAssignments>
+            <field>External_Id__c</field>
+            <value>
+                <stringValue>{!$Record.External_Id__c}_{!$Record.RecordType.Name}</stringValue>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <recordUpdates>
+        <name>Update_External_Id_Not_Doctor</name>
+        <label>Update External Id Not Doctor</label>
+        <locationX>314</locationX>
+        <locationY>611</locationY>
+        <inputAssignments>
+            <field>External_Id__c</field>
+            <value>
+                <elementReference>CorpExternalId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>122</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Change_External_Id_Check_box</targetReference>
+        </connector>
+        <filterLogic>(1 AND 2 AND 3)OR (4 AND 1)</filterLogic>
+        <filters>
+            <field>External_Id_Created__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>External_Id__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>AccountType__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Record_Type_Name__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Branch</stringValue>
+            </value>
+        </filters>
+        <object>Account</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

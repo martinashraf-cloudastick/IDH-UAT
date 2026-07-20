@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>New</fullName>
+        <default>false</default>
+        <label>New</label>
+    </customValue>
+    <customValue>
+        <fullName>Assigned</fullName>
+        <default>false</default>
+        <label>Assigned</label>
+    </customValue>
+    <customValue>
+        <fullName>Inspection (prequalification)</fullName>
+        <default>false</default>
+        <label>Inspection (prequalification)</label>
+    </customValue>
+    <customValue>
+        <fullName>Head Approval (prequalification)</fullName>
+        <default>false</default>
+        <label>Head Approval (prequalification)</label>
+    </customValue>
+    <customValue>
+        <fullName>Qualified</fullName>
+        <default>false</default>
+        <label>Qualified</label>
+    </customValue>
+    <customValue>
+        <fullName>Un-qualified</fullName>
+        <default>false</default>
+        <label>Un-qualified</label>
+    </customValue>
+    <masterLabel>Lead Stages</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

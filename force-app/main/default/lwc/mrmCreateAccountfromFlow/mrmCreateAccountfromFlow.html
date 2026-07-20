@@ -1,0 +1,9 @@
+<template>
+    <div class="slds-theme_default slds-p-around_medium">
+        <!-- Embeds the flow and listens for the finish event -->
+        <lightning-flow 
+            flow-api-name="Account_Screen_Flow_Create_New_Account" 
+            onstatuschange={handleStatusChange}>
+        </lightning-flow>
+    </div>
+</template>

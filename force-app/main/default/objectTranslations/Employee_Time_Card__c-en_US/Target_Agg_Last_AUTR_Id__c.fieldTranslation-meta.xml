@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Target Agg Last AUTR Id --></label>
+    <name>Target_Agg_Last_AUTR_Id__c</name>
+</CustomFieldTranslation>

@@ -1,0 +1,22 @@
+<template>
+    <lightning-card title="Visit Settings" icon-name="standard:settings">
+        <div class="slds-m-around_medium">
+            <template if:true={dataForTable}>
+                <lightning-datatable
+                    key-field="AccountType"
+                    data={dataForTable}
+                    columns={columns}
+                    onsave={handleSave}
+                    draft-values={draftValues}
+                    hide-checkbox-column>
+                </lightning-datatable>
+            </template>
+            <template if:false={dataForTable}>
+                <p class="slds-text-color_destructive">No records found.</p>
+            </template>
+        </div>
+        <!-- <div class="slds-m-around_medium">
+            <lightning-button label="Save" variant="brand" onclick={handleSave}></lightning-button>
+        </div> -->
+    </lightning-card>
+</template>

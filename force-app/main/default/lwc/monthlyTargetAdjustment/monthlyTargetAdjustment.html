@@ -1,0 +1,163 @@
+<template>
+    <lightning-card title="Monthly Target Forecast" icon-name="standard:product_quantity_rules">
+        <div class="slds-p-around_medium">
+            <!-- Loading Spinner -->
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </template>
+            
+            <!-- Filter Section -->
+            <div class="slds-grid slds-wrap slds-gutters">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-dual-listbox
+                        name="months"
+                        label="Select Months"
+                        source-label="Available Months"
+                        selected-label="Selected Months"
+                        options={monthOptions}
+                        value={selectedMonths}
+                        onchange={handleMonthChange}
+                        required>
+                    </lightning-dual-listbox>
+                </div>
+                
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-combobox
+                        name="targetType"
+                        label="Target Type"
+                        value={targetTypeValue}
+                        options={targetTypeOptions}
+                        onchange={handleTargetTypeChange}
+                        placeholder="Select Target Type"
+                        disabled={isTargetTypeDisabled}
+                        required>
+                    </lightning-combobox>
+                    
+                    <template if:false={isHiddenRevenueOf}>
+                        <lightning-combobox
+                            name="revenueOf"
+                            label="Revenue Of"
+                            value={revenueOfValue}
+                            options={revenueOfOptions}
+                            onchange={handleRevenueOfChange}
+                            placeholder="Select Revenue Of">
+                        </lightning-combobox>
+                    </template>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="slds-m-top_medium">
+                <lightning-button
+                    variant="brand"
+                    label="Find Records"
+                    onclick={handleFind}
+                    disabled={isLoading}>
+                </lightning-button>
+                
+                <template if:true={showResults}>
+                    <lightning-button
+                        variant="success"
+                        label="Save All"
+                        onclick={handleSaveAll}
+                        disabled={isSaveDisabled}
+                        class="slds-m-left_small">
+                    </lightning-button>
+                </template>
+            </div>
+            
+            <!-- Results Table -->
+            <template if:true={showResults}>
+                <div class="slds-m-top_large">
+                    <h3 class="slds-text-heading_small slds-m-bottom_small">
+                        Monthly Target Records ({targetData.length})
+                    </h3>
+                    
+                    <!-- Warning/Info Banners -->
+                    <template if:true={isOverTarget}>
+                        <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_small" role="alert">
+                            <span class="slds-assistive-text">warning</span>
+                            <h2>Total new targets ({totalNewTargetDisplay}) exceed annual target ({annualTargetDisplay}) by {differenceDisplay}</h2>
+                        </div>
+                    </template>
+                    
+                    <template if:true={isUnderTarget}>
+                        <div class="slds-notify slds-notify_alert slds-alert_info slds-m-bottom_small" role="alert">
+                            <span class="slds-assistive-text">info</span>
+                            <h2>Total new targets ({totalNewTargetDisplay}) are under annual target ({annualTargetDisplay}) by {differenceDisplay}</h2>
+                        </div>
+                    </template>
+                    
+                    <!-- Custom editable table -->
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th scope="col"><div class="slds-truncate">Account Name</div></th>
+                                <th scope="col"><div class="slds-truncate">Month</div></th>
+                                <th scope="col"><div class="slds-truncate">Holidays</div></th>
+                                <th scope="col"><div class="slds-truncate">Last Year Share (%)</div></th>
+                                <th scope="col"><div class="slds-truncate">Current Target</div></th>
+                                <th scope="col"><div class="slds-truncate">Current Year Share (%)</div></th>
+                                <th scope="col"><div class="slds-truncate">New Target</div></th>
+                                <th scope="col"><div class="slds-truncate">Forecast</div></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={targetData} for:item="row">
+                                <tr key={row.recordId} class={row.rowClass}>
+                                    <td><div class="slds-truncate">{row.accountName}</div></td>
+                                    <td><div class="slds-truncate">{row.monthName}</div></td>
+                                    <td><div class="slds-truncate">{row.numHolidays}</div></td>
+                                    <td><div class="slds-truncate">{row.lastYearTargetShare}</div></td>
+                                    <td><div class="slds-truncate">{row.currentTarget}</div></td>
+                                    <td><div class="slds-truncate">{row.currentYearShare}</div></td>
+                                    <td>
+                                        <lightning-input
+                                            type="number"
+                                            min="0"
+                                            value={row.newTarget}
+                                            data-id={row.recordId}
+                                            data-field="newTarget"
+                                            onchange={handleRowTargetChange}
+                                            variant="label-hidden">
+                                        </lightning-input>
+                                    </td>
+                                    <td style="position: relative;">
+                                        <div class="slds-truncate" style="cursor: pointer;" onclick={handleEditForecast} data-id={row.recordId}>
+                                            {row.forecastDisplay}
+                                            <lightning-icon icon-name="utility:edit" size="xx-small" class="slds-m-left_x-small"></lightning-icon>
+                                        </div>
+                                        <template if:true={row.showForecastPicker}>
+                                            <div class="slds-popover slds-popover_large slds-nubbin_bottom-right" role="dialog" style="position: absolute; bottom: 100%; right: 0; z-index: 7000; min-width: 400px;">
+                                                <div class="slds-popover__body">
+                                                    <lightning-dual-listbox
+                                                        name="forecastMonths"
+                                                        label="Select Months"
+                                                        source-label="Available"
+                                                        selected-label="Selected"
+                                                        options={forecastMonthOptions}
+                                                        value={row.selectedMonths}
+                                                        onchange={handleForecastMonthChange}
+                                                        data-id={row.recordId}>
+                                                    </lightning-dual-listbox>
+                                                </div>
+                                                <footer class="slds-popover__footer">
+                                                    <div class="slds-grid slds-grid_align-end">
+                                                        <lightning-button label="Cancel" onclick={closeMonthPicker} data-id={row.recordId} class="slds-m-right_x-small"></lightning-button>
+                                                        <lightning-button variant="brand" label="Apply" onclick={applyForecastMonths} data-id={row.recordId}></lightning-button>
+                                                    </div>
+                                                </footer>
+                                            </div>
+                                        </template>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                        <tfoot>
+                        </tfoot>
+                    </table>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

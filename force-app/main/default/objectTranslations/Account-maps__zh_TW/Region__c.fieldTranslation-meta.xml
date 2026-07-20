@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Region --></label>
+    <name>Region__c</name>
+    <picklistValues>
+        <masterLabel>Alex</masterLabel>
+        <translation><!-- Alex --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Cairo</masterLabel>
+        <translation><!-- Cairo --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>East Delta</masterLabel>
+        <translation><!-- East Delta --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Middle Delta</masterLabel>
+        <translation><!-- Middle Delta --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>UE</masterLabel>
+        <translation><!-- UE --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

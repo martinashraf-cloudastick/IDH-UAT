@@ -1,0 +1,127 @@
+<template>
+    <div class="admin-root">
+        <template if:true={showBack}>
+            <nav class="admin-breadcrumb">
+                <button type="button" class="admin-breadcrumb__btn" onclick={handleBack}>
+                    <lightning-icon icon-name="utility:chevronleft" size="x-small"></lightning-icon>
+                    <span>{backLabel}</span>
+                </button>
+            </nav>
+        </template>
+
+        <header class="admin-hero">
+            <div class="admin-hero__icon-wrap">
+                <lightning-icon icon-name="utility:settings" size="small" class="admin-hero__icon"></lightning-icon>
+            </div>
+            <div class="admin-hero__text">
+                <h1 class="admin-hero__title">{pageTitle}</h1>
+                <p class="admin-hero__subtitle">{pageSubtitle}</p>
+            </div>
+        </header>
+
+        <template if:true={isHome}>
+            <div class="admin-search">
+                <lightning-icon icon-name="utility:search" size="x-small" class="admin-search__icon"></lightning-icon>
+                <input
+                    type="search"
+                    class="admin-search__input"
+                    placeholder="Search modules..."
+                    value={searchTerm}
+                    oninput={handleSearchChange}
+                />
+            </div>
+        </template>
+
+        <template if:true={isSalaries}>
+            <c-monthly-salary-manager></c-monthly-salary-manager>
+        </template>
+
+        <template if:true={isLock}>
+            <div class="admin-embed">
+                <c-etc-month-lock-console embed-variant="light"></c-etc-month-lock-console>
+            </div>
+        </template>
+
+        <template if:true={isHome}>
+            <template if:true={hasVisibleTiles}>
+                <section class="admin-section">
+                    <button type="button" class="admin-section__header" aria-expanded="true">
+                        <span class="admin-section__title">{sectionLabel}</span>
+                        <span class="admin-section__count">{tileCountLabel}</span>
+                        <lightning-icon icon-name="utility:chevrondown" size="xx-small"></lightning-icon>
+                    </button>
+                    <ul class="admin-tile-list" role="list">
+                        <template for:each={filteredTiles} for:item="tile">
+                            <li key={tile.key} class="admin-tile-list__item" role="listitem">
+                                <button
+                                    type="button"
+                                    class="admin-tile"
+                                    data-id={tile.id}
+                                    onclick={handleTileClick}
+                                    disabled={tile.disabled}
+                                >
+                                    <span class={tile.iconClass}>
+                                        <lightning-icon icon-name={tile.icon} size="small"></lightning-icon>
+                                    </span>
+                                    <span class="admin-tile__body">
+                                        <span class="admin-tile__title">{tile.title}</span>
+                                        <span class="admin-tile__desc">{tile.description}</span>
+                                    </span>
+                                    <lightning-icon
+                                        icon-name="utility:chevronright"
+                                        size="x-small"
+                                        class="admin-tile__chevron"
+                                    ></lightning-icon>
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                </section>
+            </template>
+            <template if:false={hasVisibleTiles}>
+                <p class="admin-empty">No modules match your search or you do not have access to any admin tools.</p>
+            </template>
+        </template>
+
+        <template if:true={isCommissions}>
+            <template if:true={hasVisibleTiles}>
+                <section class="admin-section">
+                    <button type="button" class="admin-section__header" aria-expanded="true">
+                        <span class="admin-section__title">{sectionLabel}</span>
+                        <span class="admin-section__count">{tileCountLabel}</span>
+                        <lightning-icon icon-name="utility:chevrondown" size="xx-small"></lightning-icon>
+                    </button>
+                    <ul class="admin-tile-list" role="list">
+                        <template for:each={filteredTiles} for:item="tile">
+                            <li key={tile.key} class="admin-tile-list__item" role="listitem">
+                                <button
+                                    type="button"
+                                    class="admin-tile"
+                                    data-id={tile.id}
+                                    onclick={handleTileClick}
+                                    disabled={tile.disabled}
+                                >
+                                    <span class={tile.iconClass}>
+                                        <lightning-icon icon-name={tile.icon} size="small"></lightning-icon>
+                                    </span>
+                                    <span class="admin-tile__body">
+                                        <span class="admin-tile__title">{tile.title}</span>
+                                        <span class="admin-tile__desc">{tile.description}</span>
+                                    </span>
+                                    <lightning-icon
+                                        icon-name="utility:chevronright"
+                                        size="x-small"
+                                        class="admin-tile__chevron"
+                                    ></lightning-icon>
+                                </button>
+                            </li>
+                        </template>
+                    </ul>
+                </section>
+            </template>
+            <template if:false={hasVisibleTiles}>
+                <p class="admin-empty">You do not have permission to use commission management tools.</p>
+            </template>
+        </template>
+    </div>
+</template>

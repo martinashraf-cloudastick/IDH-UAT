@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>RowActionEditDetails</fullName>
+        <categories>Document RelatedList</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Edit Details Row Action</shortDescription>
+        <value>Edit Details</value>
+    </labels>
+    <labels>
+        <fullName>RowActionNavigateRecord</fullName>
+        <categories>Document RelatedList</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Navigate Record Row Action</shortDescription>
+        <value>Navigate to Record</value>
+    </labels>
+    <labels>
+        <fullName>RowActionUploadFile</fullName>
+        <categories>Document RelatedList</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Upload File Row Action</shortDescription>
+        <value>Upload File</value>
+    </labels>
+    <labels>
+        <fullName>RowActionViewDocument</fullName>
+        <categories>Document RelatedList</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>View Document Row Action</shortDescription>
+        <value>View Document</value>
+    </labels>
+</CustomLabels>

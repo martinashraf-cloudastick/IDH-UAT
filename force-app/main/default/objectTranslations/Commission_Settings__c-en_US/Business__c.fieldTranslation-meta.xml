@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Business Type --></label>
+    <name>Business__c</name>
+    <picklistValues>
+        <masterLabel>AM</masterLabel>
+        <translation><!-- AM --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>AM-Lab</masterLabel>
+        <translation><!-- AM-Lab --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>AM-Lab&amp;Scan</masterLabel>
+        <translation><!-- AM-Lab&amp;Scan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>B2B</masterLabel>
+        <translation><!-- B2B --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Borg Scan</masterLabel>
+        <translation><!-- Borg Scan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>PM</masterLabel>
+        <translation><!-- PM --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>PM-Lab</masterLabel>
+        <translation><!-- PM-Lab --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>PM-Lab&amp;Scan</masterLabel>
+        <translation><!-- PM-Lab&amp;Scan --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

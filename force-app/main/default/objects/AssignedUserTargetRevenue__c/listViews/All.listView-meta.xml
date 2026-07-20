@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <columns>NAME</columns>
+    <columns>Type__c</columns>
+    <columns>Year__c</columns>
+    <columns>Month__c</columns>
+    <columns>Corporate_Revenue__c</columns>
+    <columns>Walkin_Revenue__c</columns>
+    <columns>AlBorg_Revenue__c</columns>
+    <columns>AlMokhtabar_Revenue__c</columns>
+    <columns>AlBorgscan_Revenue__c</columns>
+    <columns>Total_Revenue_Calculated__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>All Records</label>
+</ListView>

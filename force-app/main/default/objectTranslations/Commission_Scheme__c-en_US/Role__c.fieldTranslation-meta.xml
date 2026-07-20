@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Role --></label>
+    <name>Role__c</name>
+    <picklistValues>
+        <masterLabel>Account Manager</masterLabel>
+        <translation><!-- Account Manager --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Chief Corporate Sales Officer</masterLabel>
+        <translation><!-- Chief Corporate Sales Officer --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Chief Operations &amp; Sales Officer</masterLabel>
+        <translation><!-- Chief Operations &amp; Sales Officer --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Client Releationship Head</masterLabel>
+        <translation><!-- Client Releationship Head --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Handling User</masterLabel>
+        <translation><!-- Handling User --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Head Client Relationship</masterLabel>
+        <translation><!-- Head Client Relationship --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Key Account Manager</masterLabel>
+        <translation><!-- Key Account Manager --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Project manager</masterLabel>
+        <translation><!-- Project manager --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Regional Manager</masterLabel>
+        <translation><!-- Regional Manager --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sales Director</masterLabel>
+        <translation><!-- Sales Director --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sales Manager</masterLabel>
+        <translation><!-- Sales Manager --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sales Rep</masterLabel>
+        <translation><!-- Sales Rep --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Territory Manager</masterLabel>
+        <translation><!-- Territory Manager --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

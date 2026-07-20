@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>63.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>mrmFlowGetLocation</masterLabel>
+        <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+             <target>lightning__RecordAction</target>
+             <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="userLongitude" type="String" label="userLongitude" role="outputOnly" />
+            <property name="userLatitude" type="String" label="userLatitude" role="outputOnly" />
+            <property name="userAccuracy" type="String" label="userAccuracy" role="outputOnly" />
+            <property name="userLongitudeE6" type="Integer" label="userLongitudeE6" role="outputOnly" />
+            <property name="userLatitudeE6" type="Integer" label="userLatitudeE6" role="outputOnly" />
+            <property name="ErrorTxt" type="String" label="ErrorTxt" role="outputOnly" />
+            <property name="Error" type="Boolean" label="Error" role="outputOnly" />
+        </targetConfig>
+    </targetConfigs>
+
+
+</LightningComponentBundle>

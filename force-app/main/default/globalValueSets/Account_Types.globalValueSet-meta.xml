@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>Hospital lead</fullName>
+        <default>false</default>
+        <label>Hospital</label>
+    </customValue>
+    <customValue>
+        <fullName>Clinic Lead</fullName>
+        <default>false</default>
+        <label>Clinic</label>
+    </customValue>
+    <customValue>
+        <fullName>Lab Lead</fullName>
+        <default>false</default>
+        <label>Lab</label>
+    </customValue>
+    <customValue>
+        <fullName>Partner Lead</fullName>
+        <default>false</default>
+        <label>Partner</label>
+    </customValue>
+    <customValue>
+        <fullName>Corporate Lead</fullName>
+        <default>false</default>
+        <label>Corporate</label>
+    </customValue>
+    <customValue>
+        <fullName>Dr Lead</fullName>
+        <default>false</default>
+        <label>Dr</label>
+    </customValue>
+    <customValue>
+        <fullName>Walk-In</fullName>
+        <default>false</default>
+        <label>Walk-In</label>
+    </customValue>
+    <customValue>
+        <fullName>Contracted</fullName>
+        <default>false</default>
+        <label>Contracted</label>
+    </customValue>
+    <masterLabel>Account Types</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

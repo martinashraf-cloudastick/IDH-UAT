@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- DocumentSubType --></label>
+    <name>DocumentSubType__c</name>
+    <picklistValues>
+        <masterLabel>Annex</masterLabel>
+        <translation><!-- Annex --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Card Copy</masterLabel>
+        <translation><!-- Card Copy --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Claim Form</masterLabel>
+        <translation><!-- Claim Form --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Client Referral Letter</masterLabel>
+        <translation><!-- Client Referral Letter --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Commercial Register</masterLabel>
+        <translation><!-- Commercial Register --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Contract</masterLabel>
+        <translation><!-- Contract --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Contract Copy</masterLabel>
+        <translation><!-- Contract Copy --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Discount Letter or Card ID</masterLabel>
+        <translation><!-- Discount Letter or Card ID --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Letter of Guarantee</masterLabel>
+        <translation><!-- Letter of Guarantee --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Operating Instructions</masterLabel>
+        <translation><!-- Operating Instructions --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Price List</masterLabel>
+        <translation><!-- Price List --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Signed Contract</masterLabel>
+        <translation><!-- Signed Contract --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Tax Card</masterLabel>
+        <translation><!-- Tax Card --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

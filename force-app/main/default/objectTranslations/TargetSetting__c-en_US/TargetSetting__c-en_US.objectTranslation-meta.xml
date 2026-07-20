@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Target Settings</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Target Settings</value>
+    </caseValues>
+    <layouts>
+        <layout>Target Settings Layout</layout>
+        <sections>
+            <label><!-- Custom Links --></label>
+            <section>Custom Links</section>
+        </sections>
+    </layouts>
+    <quickActions>
+        <label><!-- Confirm Account Planned Targets --></label>
+        <name>Confirm_Account_Planned_Targets</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- New Year: Create New Target Revenues --></label>
+        <name>New_Year_Create_New_Target_Revenues</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Plan Annual Branches Target --></label>
+        <name>Plan_Annual_Branches_Target</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Product Target Planning --></label>
+        <name>Product_Target_Planning</name>
+    </quickActions>
+    <startsWith>Consonant</startsWith>
+    <validationRules>
+        <errorMessage><!-- Cannot go to branch and product without Confirming target --></errorMessage>
+        <name>Block_Branch_Planning_Without_Confirming</name>
+    </validationRules>
+</CustomObjectTranslation>

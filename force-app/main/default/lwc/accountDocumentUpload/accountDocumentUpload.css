@@ -1,0 +1,288 @@
+/* Minimal overrides: horizontal file list + mobile button layout. Layout uses lightning-layout + SLDS. */
+
+/* Compact buttons: Take Photo (icon-only) left, Upload right */
+.upload-buttons-wrap {
+    min-width: 0;
+}
+.upload-buttons-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+.upload-btn-col {
+    flex: 1 1 0;
+    min-width: 0;
+}
+.upload-btn-col-icon {
+    flex: 0 0 auto;
+}
+
+/* File list: horizontal scroll; each tile is its own flex item (avoid slds-col — it overlaps on mobile). */
+.file-list-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    gap: 0.75rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.file-list-item {
+    flex: 0 0 auto;
+    width: 9rem;
+    min-width: 8rem;
+    max-width: 9rem;
+    position: relative;
+    box-sizing: border-box;
+}
+
+/* Vertical card: thumbnail on top, name + date underneath (mobile-friendly) */
+.file-tile-vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+    width: 100%;
+    box-sizing: border-box;
+}
+.file-tile-thumb-wrap {
+    position: relative;
+    flex-shrink: 0;
+}
+.file-tile-vertical .file-tile-actions {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    z-index: 1;
+}
+.file-tile-vertical .file-tile-actions lightning-button-icon {
+    --slds-c-icon-color-foreground-default: var(--slds-g-color-neutral-base-50, #706e6b);
+}
+.file-tile-caption {
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+}
+.file-tile-title {
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    color: var(--slds-g-color-neutral-base-30, #444);
+    margin: 0;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+}
+.file-tile-date {
+    font-size: 0.625rem;
+    line-height: 1.25;
+    color: var(--slds-g-color-neutral-base-50, #706e6b);
+    margin: 0.125rem 0 0 0;
+    white-space: normal;
+    word-break: break-word;
+}
+
+.file-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.file-tile-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.file-tile-actions {
+    flex: 0 0 auto;
+}
+.file-tile-actions lightning-button-icon {
+    --slds-c-icon-color-foreground-default: var(--slds-g-color-neutral-base-50, #706e6b);
+}
+
+/* Thumbnail area: square aspect */
+.file-tile-vertical .file-thumb-clickable,
+.file-tile-vertical .file-thumb-placeholder {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 0.25rem;
+    overflow: hidden;
+    background: var(--slds-g-color-neutral-base-90, #e5e5e5);
+    display: block;
+}
+.file-tile-vertical .file-thumb-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.file-thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.slds-media__figure .file-thumb-img,
+.file-thumb-placeholder {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 0.25rem;
+    overflow: hidden;
+    background: var(--slds-g-color-neutral-base-90, #e5e5e5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.file-thumb-clickable {
+    cursor: pointer;
+}
+.file-thumb-clickable:focus {
+    outline: 2px solid var(--slds-g-color-brand-base-50, #0176d3);
+    outline-offset: 2px;
+}
+
+.file-thumb-placeholder lightning-icon {
+    --slds-c-icon-color-foreground-default: #0176d3;
+}
+
+/* Remove file confirmation modal */
+.remove-modal {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 7000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.remove-modal .slds-modal__container {
+    max-width: 28rem;
+}
+.slds-backdrop_open {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 6999;
+}
+
+/* Image viewer / carousel modal */
+.viewer-modal {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 8000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.viewer-backdrop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(0, 0, 0, 0.8);
+}
+.viewer-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 95vw;
+    max-height: 95vh;
+    z-index: 8001;
+}
+.viewer-close {
+    position: absolute;
+    top: -2.5rem;
+    right: 0;
+    width: 2rem;
+    height: 2rem;
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    z-index: 8002;
+}
+.viewer-close:hover {
+    opacity: 0.9;
+}
+.viewer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 90vw;
+    max-height: 85vh;
+}
+.viewer-img {
+    max-width: 90vw;
+    max-height: 75vh;
+    object-fit: contain;
+    display: block;
+}
+.viewer-caption {
+    color: #fff;
+    text-align: center;
+    margin: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.viewer-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    z-index: 8002;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.viewer-nav:hover {
+    background: #fff;
+}
+.viewer-prev {
+    left: -3rem;
+}
+.viewer-next {
+    right: -3rem;
+}
+@media (max-width: 48em) {
+    .viewer-prev {
+        left: 0.25rem;
+    }
+    .viewer-next {
+        right: 0.25rem;
+    }
+    .viewer-close {
+        top: 0.25rem;
+        right: 0.25rem;
+    }
+}

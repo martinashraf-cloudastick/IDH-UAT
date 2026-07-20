@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>AlMokhtabarTargetAchieved_All__c</fullName>
+    <formula>IF((AlMokhtabarWalkInTarget_Total__c + AlMokhtabarCorporateTarget_Total__c) &gt; 0, (AlMokhtabarWalkInRevenue_Total__c + AlMokhtabarCorporateRevenue_Total__c) / (AlMokhtabarWalkInTarget_Total__c + AlMokhtabarCorporateTarget_Total__c) * 100, 0)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Al Mokhtabar Tgt Achieved (All Accounts)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>4</scale>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>

@@ -1,0 +1,134 @@
+<template>
+    <lightning-card title="Product Family Planning" icon-name="standard:product">
+        <div class="slds-p-around_medium">
+            <!-- Filter -->
+            <div class="slds-grid slds-wrap slds-gutters">
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4">
+                    <lightning-combobox
+                        name="subCompany"
+                        label="Sub Company"
+                        value={subCompanyValue}
+                        options={subCompanyOptions}
+                        onchange={handleFilterChange}
+                        placeholder="Select Sub Company"
+                        required>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-2 slds-medium-size_1-of-4 slds-align-bottom">
+                    <lightning-button
+                        variant="brand"
+                        label="Find"
+                        onclick={handleFind}
+                        class="slds-m-top_medium">
+                    </lightning-button>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <template if:true={showResults}>
+                <div class="slds-m-top_large">
+                    <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+                        <div class="slds-col slds-size_1-of-3">
+                            <p><strong>Product Families:</strong> {familyData.length}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-3">
+                            <p><strong>Total Annual Target:</strong> {totalAnnualTargetPreview}</p>
+                        </div>
+                        <div class="slds-col slds-size_1-of-3">
+                            <p><strong>Total Allocated:</strong> 
+                                <span class={remainingClass}>{totalAllocatedTargetPreview}</span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <template if:true={isOverLimit}>
+                        <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_medium" role="alert">
+                            <span class="slds-assistive-text">error</span>
+                            <h2>Total allocated target exceeds the annual target limit by {remainingTarget}</h2>
+                        </div>
+                    </template>
+
+                    <template if:true={isUnderLimit}>
+                        <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_medium" role="alert">
+                            <span class="slds-assistive-text">warning</span>
+                            <h2>Total allocated target is under the annual target by {remainingTarget}</h2>
+                        </div>
+                    </template>
+
+                    <!-- table -->
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_striped">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th scope="col"><div class="slds-truncate"></div></th>
+                                <th scope="col"><div class="slds-truncate">Product Family</div></th>
+                                <th scope="col"><div class="slds-truncate">Last Year Revenue</div></th>
+                                <th scope="col"><div class="slds-truncate">Revenue Share (%)</div></th>
+                                <th scope="col"><div class="slds-truncate">{currentYearLabel}</div></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={familyData} for:item="row">
+                                <tr key={row.id}>
+                                    <td><div class="slds-truncate">{row.id}</div></td>
+                                    <td><div class="slds-truncate">{row.familyName}</div></td>
+                                    <td><div class="slds-truncate">{row.lastYearRevenueFormatted}</div></td>
+                                    <td><div class="slds-truncate">{row.revenueShare}</div></td>
+                                    <td>
+                                        <lightning-input
+                                            type="number"
+                                            value={row.currentYearTarget}
+                                            data-id={row.id}
+                                            onchange={handleTargetChange}
+                                            variant="label-hidden">
+                                        </lightning-input>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                        <tfoot>
+                            <tr class="slds-line-height_reset">
+                                <td colspan="4" class="slds-text-align_right"><strong>Total:</strong></td>
+                                <td><strong class={remainingClass}>{totalAllocatedTarget} </strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div class="slds-m-top_medium">
+                        <lightning-button
+                            variant="success"
+                            label="Submit"
+                            onclick={handleSubmit}
+                            disabled={isSubmitDisabled}>
+                        </lightning-button>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Success Screen -->
+            <template if:true={showSuccess}>
+                <div class="slds-illustration slds-illustration_large">
+                    <svg viewBox="0 0 468 194" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+                        <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                            <g transform="translate(-67.000000, -119.000000)">
+                                <g>
+                                    <circle class="slds-illustration__fill-success" cx="300" cy="206" r="68"></circle>
+                                    <path d="M300,138 C266.862915,138 240,164.862915 240,198 C240,231.137085 266.862915,258 300,258 C333.137085,258 360,231.137085 360,198 C360,164.862915 333.137085,138 300,138 Z M284.5,226.5 L264,206 L272.25,197.75 L284.5,210 L327.75,166.75 L336,175 L284.5,226.5 Z" class="slds-illustration__stroke-primary" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="#FFFFFF"></path>
+                                </g>
+                            </g>
+                        </g>
+                    </svg>
+                    <div class="slds-text-longform">
+                        <h3 class="slds-text-heading_medium">Planning Initiated Successfully!</h3>
+                        <p class="slds-m-top_medium">
+                            The product family planning batch job has been queued and will process shortly.
+                        </p>
+                    </div>
+                </div>
+            </template>
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="Loading..." size="medium"></lightning-spinner>
+            </template>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FlowTest xmlns="http://soap.sforce.com/2006/04/metadata">
+    <flowApiName>Update_Visits_of_Time_off_days</flowApiName>
+    <flowTestFlowVersions>
+        <flowVersionNumber>1</flowVersionNumber>
+    </flowTestFlowVersions>
+    <flowTestFlowVersions>
+        <flowVersionNumber>2</flowVersionNumber>
+    </flowTestFlowVersions>
+    <flowTestFlowVersions>
+        <flowVersionNumber>3</flowVersionNumber>
+    </flowTestFlowVersions>
+    <flowTestFlowVersions>
+        <flowVersionNumber>4</flowVersionNumber>
+    </flowTestFlowVersions>
+    <flowTestFlowVersions>
+        <flowVersionNumber>5</flowVersionNumber>
+    </flowTestFlowVersions>
+    <label>Test_Update_Visits_TimeOff</label>
+    <testPoints>
+        <elementApiName>Start</elementApiName>
+        <parameters>
+            <leftValueReference>$Record</leftValueReference>
+            <type>InputTriggeringRecordInitial</type>
+            <value>
+                <sobjectValue>{&quot;Comments__c&quot;:&quot;اجازه مرضيه&quot;,&quot;CurrencyIsoCode&quot;:&quot;EGP&quot;,&quot;End_Date_Time__c&quot;:&quot;2026-04-22T17:00:00.000Z&quot;,&quot;Overlap__c&quot;:false,&quot;OwnerId&quot;:&quot;005a3000000XbJXAA0&quot;,&quot;Span_Duration__c&quot;:4,&quot;Span_Type__c&quot;:&quot;Full_Day&quot;,&quot;Stage__c&quot;:&quot;Approved&quot;,&quot;Start_Date_Time__c&quot;:&quot;2026-04-19T09:00:00.000Z&quot;,&quot;Type__c&quot;:&quot;Holiday&quot;}</sobjectValue>
+            </value>
+        </parameters>
+        <parameters>
+            <leftValueReference>$Record</leftValueReference>
+            <type>InputTriggeringRecordUpdated</type>
+            <value>
+                <sobjectValue>{&quot;Comments__c&quot;:&quot;اجازه مرضيه&quot;,&quot;CurrencyIsoCode&quot;:&quot;EGP&quot;,&quot;End_Date_Time__c&quot;:&quot;2026-04-22T17:00:00.000Z&quot;,&quot;Overlap__c&quot;:false,&quot;OwnerId&quot;:&quot;005a3000000XbJXAA0&quot;,&quot;Span_Duration__c&quot;:4,&quot;Span_Type__c&quot;:&quot;Full_Day&quot;,&quot;Stage__c&quot;:&quot;Approved&quot;,&quot;Start_Date_Time__c&quot;:&quot;2026-04-19T09:00:00.000Z&quot;,&quot;Type__c&quot;:&quot;Holiday&quot;}</sobjectValue>
+            </value>
+        </parameters>
+    </testPoints>
+    <testPoints>
+        <assertions>
+            <conditions>
+                <leftValueReference>Update_FaultyVisits</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <errorMessage>Faulty Visit didn&apos;t  Updated!</errorMessage>
+        </assertions>
+        <elementApiName>Finish</elementApiName>
+    </testPoints>
+</FlowTest>

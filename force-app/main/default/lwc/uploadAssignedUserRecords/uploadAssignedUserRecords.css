@@ -1,0 +1,169 @@
+/* Thank you message styling */
+.thank-you-message {
+  font-weight: 600;
+  color: #2e844a;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* Simple container with slim border */
+.simple-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0.5rem;
+  border: 1px solid #d8dde6;
+  border-radius: 4px;
+  background-color: #ffffff;
+}
+
+/* Spinner overlay */
+.spinner-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+/* Card styles with smaller fonts */
+.upload-card,
+.preview-card,
+.error-card,
+.results-card {
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.upload-card {
+  border-color: #0176d3;
+}
+
+.error-card {
+  border-color: #ea001e;
+  background-color: #fef7f7;
+}
+
+.preview-card {
+  border-color: #0176d3;
+}
+
+
+/* File info */
+.file-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background-color: #f3f3f3;
+  border-radius: 4px;
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.file-name {
+  font-weight: 600;
+  color: #181818;
+}
+
+/* Error styles */
+.error-list {
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.error-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 0.25rem;
+  background-color: white;
+  border-radius: 3px;
+  border-left: 2px solid #ea001e;
+  font-size: 0.8125rem;
+}
+
+.error-text {
+  color: #ea001e;
+  font-size: 0.8125rem;
+}
+
+/* Import section */
+.import-section {
+  text-align: center;
+  padding: 1rem 0;
+  border-top: 1px solid #e5e5e5;
+  margin-top: 1rem;
+}
+
+.import-button {
+  font-size: 0.875rem;
+}
+
+/* Summary section styles */
+.summary-section {
+  font-size: 0.875rem;
+}
+
+.summary-text {
+  font-weight: 600;
+  color: #0176d3;
+  margin: 0;
+}
+
+.display-mode-text {
+  font-size: 0.8125rem;
+  color: #706e6b;
+  font-style: italic;
+  margin: 0;
+}
+
+.error-warning {
+  color: #ea001e;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.success-message {
+  color: #04844b;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+
+/* Override Lightning component font sizes */
+lightning-card .slds-card__header {
+  font-size: 0.875rem;
+}
+
+lightning-card .slds-card__header-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+lightning-input label {
+  font-size: 0.8125rem;
+}
+
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .simple-container {
+    margin: 0.25rem;
+    padding: 0.25rem;
+  }
+  
+  .upload-card,
+  .preview-card,
+  .error-card,
+  .results-card {
+    font-size: 0.8125rem;
+  }
+}

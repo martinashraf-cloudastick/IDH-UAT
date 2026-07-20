@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AssignmentRules xmlns="http://soap.sforce.com/2006/04/metadata">
+    <assignmentRule>
+        <fullName>Lead Assignment Rule</fullName>
+        <active>true</active>
+        <ruleEntry>
+            <assignedTo>Eastern_Desert_Manager</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <formula>(ISCHANGED  (Region__c) || ISCHANGED( Lead_Type__c ) || ISNEW() ) &amp;&amp; ISPICKVAL( Lead_Type__c , &apos;Corporate Lead&apos;)&amp;&amp; ISPICKVAL( Region__c , &apos;Eastern Desert&apos;)</formula>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>Western_Desert_Manager</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <formula>(ISCHANGED  (Region__c) || ISCHANGED( Lead_Type__c ) || ISNEW() ) &amp;&amp; ISPICKVAL( Lead_Type__c , &apos;Corporate Lead&apos;)&amp;&amp; ISPICKVAL( Region__c , &apos;Western Desert&apos;)</formula>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>Nile_Valley_Manager</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <formula>(ISCHANGED  (Region__c) || ISCHANGED( Lead_Type__c ) || ISNEW() ) &amp;&amp; ISPICKVAL( Lead_Type__c , &apos;Corporate Lead&apos;)&amp;&amp; ISPICKVAL( Region__c , &apos;Nile Valley&apos;)</formula>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>Sinai_Manager</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <formula>(ISCHANGED  (Region__c) || ISCHANGED( Lead_Type__c ) || ISNEW() ) &amp;&amp; ISPICKVAL( Lead_Type__c , &apos;Corporate Lead&apos;)&amp;&amp; ISPICKVAL( Region__c , &apos;Sinai&apos;)</formula>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>Delta_Manager</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <formula>(ISCHANGED  (Region__c) || ISCHANGED( Lead_Type__c ) || ISNEW() ) &amp;&amp; ISPICKVAL( Lead_Type__c , &apos;Corporate Lead&apos;)&amp;&amp; ISPICKVAL( Region__c , &apos;Delta&apos;)</formula>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>Head_of_Partnership</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <formula>(ISCHANGED( Lead_Type__c ) || ISNEW() ) &amp;&amp; ISPICKVAL( Lead_Type__c , &apos;Partner Lead&apos;)</formula>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>Head_of_Partnership</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <formula>(ISCHANGED( Lead_Type__c ) || ISNEW() ) &amp;&amp; ISPICKVAL( Lead_Type__c , &apos;Lab Lead&apos;)</formula>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>Head_of_Hospitals_Clinics</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <formula>(ISCHANGED( Lead_Type__c ) || ISNEW() ) &amp;&amp; ISPICKVAL( Lead_Type__c , &apos;Clinic Lead&apos;)</formula>
+        </ruleEntry>
+        <ruleEntry>
+            <assignedTo>Head_of_Hospitals_Clinics</assignedTo>
+            <assignedToType>Queue</assignedToType>
+            <formula>(ISCHANGED( Lead_Type__c ) || ISNEW() ) &amp;&amp;  ISPICKVAL( Lead_Type__c , &apos;Hospital lead&apos;)</formula>
+        </ruleEntry>
+        <ruleEntry>
+            <formula>!ISCHANGED( Lead_Type__c )</formula>
+        </ruleEntry>
+    </assignmentRule>
+</AssignmentRules>

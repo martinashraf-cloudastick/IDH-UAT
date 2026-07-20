@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>DocumentSubType__c</fullName>
+    <label>DocumentSubType</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>DocumentType__c</controllingField>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Price List</fullName>
+                <default>false</default>
+                <label>Price List</label>
+            </value>
+            <value>
+                <fullName>Contract</fullName>
+                <default>false</default>
+                <label>Contract</label>
+            </value>
+            <value>
+                <fullName>Signed Contract</fullName>
+                <default>false</default>
+                <label>Signed Contract</label>
+            </value>
+            <value>
+                <fullName>Claim Form</fullName>
+                <default>false</default>
+                <label>Claim Form</label>
+            </value>
+            <value>
+                <fullName>Letter of Guarantee</fullName>
+                <default>false</default>
+                <label>Letter of Guarantee</label>
+            </value>
+            <value>
+                <fullName>Annex</fullName>
+                <default>false</default>
+                <label>Annex</label>
+            </value>
+            <value>
+                <fullName>Card Copy</fullName>
+                <default>false</default>
+                <label>Card Copy</label>
+            </value>
+            <value>
+                <fullName>Operating Instructions</fullName>
+                <default>false</default>
+                <label>Operating Instructions</label>
+            </value>
+            <value>
+                <fullName>Commercial Register</fullName>
+                <default>false</default>
+                <label>Commercial Register</label>
+            </value>
+            <value>
+                <fullName>Tax Card</fullName>
+                <default>false</default>
+                <label>Tax Card</label>
+            </value>
+            <value>
+                <fullName>Contract Copy</fullName>
+                <default>false</default>
+                <label>Contract Copy</label>
+            </value>
+            <value>
+                <fullName>Discount Letter or Card ID</fullName>
+                <default>false</default>
+                <label>Discount Letter or Card ID</label>
+            </value>
+            <value>
+                <fullName>Client Referral Letter</fullName>
+                <default>false</default>
+                <label>Client Referral Letter</label>
+            </value>
+        </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Price List</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Contract</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Signed Contract</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Claim Form</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Letter of Guarantee</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Annex</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Card Copy</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Operating Instructions</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Commercial Register</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Tax Card</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Contract Copy</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Discount Letter or Card ID</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Opportunity</controllingFieldValue>
+            <valueName>Client Referral Letter</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Commission_Settings__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Commission Settings</label>
+    <referenceTo>Commission_Settings__c</referenceTo>
+    <relationshipLabel>Commission Schemes</relationshipLabel>
+    <relationshipName>Commission_Schemes</relationshipName>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Lookup</type>
+</CustomField>

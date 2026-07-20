@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Region --></label>
+    <name>Region__c</name>
+    <picklistValues>
+        <masterLabel>Alex</masterLabel>
+        <translation><!-- Alex --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Assiut</masterLabel>
+        <translation><!-- Assiut --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Aswan</masterLabel>
+        <translation><!-- Aswan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Bahira</masterLabel>
+        <translation><!-- Bahira --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Cairo</masterLabel>
+        <translation><!-- Cairo --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Canal</masterLabel>
+        <translation><!-- Canal --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Dakahlya</masterLabel>
+        <translation><!-- Dakahlya --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>East Delta</masterLabel>
+        <translation><!-- East Delta --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Gharbeya</masterLabel>
+        <translation><!-- Gharbeya --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Middle Delta</masterLabel>
+        <translation><!-- Middle Delta --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sharkya</masterLabel>
+        <translation><!-- Sharkya --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Upper Egypt</masterLabel>
+        <translation><!-- Upper Egypt --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

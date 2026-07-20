@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalValueSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customValue>
+        <fullName>15th of May</fullName>
+        <default>false</default>
+        <label>15th of May</label>
+    </customValue>
+    <customValue>
+        <fullName>10th of Ramadan</fullName>
+        <default>false</default>
+        <label>10th of Ramadan</label>
+    </customValue>
+    <customValue>
+        <fullName>6th of October</fullName>
+        <default>false</default>
+        <label>6th of October</label>
+    </customValue>
+    <customValue>
+        <fullName>Al Rehab</fullName>
+        <default>false</default>
+        <label>Al Rehab</label>
+    </customValue>
+    <customValue>
+        <fullName>Downtown Cairo</fullName>
+        <default>false</default>
+        <label>Downtown Cairo</label>
+    </customValue>
+    <customValue>
+        <fullName>Heliopolis</fullName>
+        <default>false</default>
+        <label>Heliopolis</label>
+    </customValue>
+    <customValue>
+        <fullName>Maadi</fullName>
+        <default>false</default>
+        <label>Maadi</label>
+    </customValue>
+    <customValue>
+        <fullName>Nasr City</fullName>
+        <default>false</default>
+        <label>Nasr City</label>
+    </customValue>
+    <customValue>
+        <fullName>New Administrative Capital</fullName>
+        <default>false</default>
+        <label>New Administrative Capital</label>
+    </customValue>
+    <customValue>
+        <fullName>New Cairo</fullName>
+        <default>false</default>
+        <label>New Cairo</label>
+    </customValue>
+    <customValue>
+        <fullName>Zamalek</fullName>
+        <default>false</default>
+        <label>Zamalek</label>
+    </customValue>
+    <customValue>
+        <fullName>Down Town</fullName>
+        <default>false</default>
+        <label>Down Town</label>
+    </customValue>
+    <customValue>
+        <fullName>East Cairo</fullName>
+        <default>false</default>
+        <label>East Cairo</label>
+    </customValue>
+    <customValue>
+        <fullName>Giza 1</fullName>
+        <default>false</default>
+        <label>Giza 1</label>
+    </customValue>
+    <customValue>
+        <fullName>Giza 2</fullName>
+        <default>false</default>
+        <label>Giza 2</label>
+    </customValue>
+    <customValue>
+        <fullName>Masr El Gdida</fullName>
+        <default>false</default>
+        <label>Masr El Gdida</label>
+    </customValue>
+    <customValue>
+        <fullName>Mohandseen 1</fullName>
+        <default>false</default>
+        <label>Mohandseen 1</label>
+    </customValue>
+    <customValue>
+        <fullName>Mohandseen 2</fullName>
+        <default>false</default>
+        <label>Mohandseen 2</label>
+    </customValue>
+    <customValue>
+        <fullName>New Cairo 1</fullName>
+        <default>false</default>
+        <label>New Cairo 1</label>
+    </customValue>
+    <customValue>
+        <fullName>New Cairo 2</fullName>
+        <default>false</default>
+        <label>New Cairo 2</label>
+    </customValue>
+    <customValue>
+        <fullName>Obour</fullName>
+        <default>false</default>
+        <label>Obour</label>
+    </customValue>
+    <customValue>
+        <fullName>October</fullName>
+        <default>false</default>
+        <label>October</label>
+    </customValue>
+    <customValue>
+        <fullName>Sheikh Zayed</fullName>
+        <default>false</default>
+        <label>Sheikh Zayed</label>
+    </customValue>
+    <customValue>
+        <fullName>Shubra</fullName>
+        <default>false</default>
+        <label>Shubra</label>
+    </customValue>
+    <customValue>
+        <fullName>Alex 1</fullName>
+        <default>false</default>
+        <label>Alex 1</label>
+    </customValue>
+    <customValue>
+        <fullName>Alex 2</fullName>
+        <default>false</default>
+        <label>Alex 2</label>
+    </customValue>
+    <customValue>
+        <fullName>Behiera</fullName>
+        <default>false</default>
+        <label>Behiera</label>
+    </customValue>
+    <customValue>
+        <fullName>Canal</fullName>
+        <default>false</default>
+        <label>Canal</label>
+    </customValue>
+    <customValue>
+        <fullName>Dakahlia</fullName>
+        <default>false</default>
+        <label>Dakahlia</label>
+    </customValue>
+    <customValue>
+        <fullName>Damitta</fullName>
+        <default>false</default>
+        <label>Damitta</label>
+    </customValue>
+    <customValue>
+        <fullName>Sharqia</fullName>
+        <default>false</default>
+        <label>Sharqia</label>
+    </customValue>
+    <customValue>
+        <fullName>Menofia</fullName>
+        <default>false</default>
+        <label>Menofia</label>
+    </customValue>
+    <customValue>
+        <fullName>Qalyobya</fullName>
+        <default>false</default>
+        <label>Qalyobya</label>
+    </customValue>
+    <customValue>
+        <fullName>Gharbya</fullName>
+        <default>false</default>
+        <label>Gharbya</label>
+    </customValue>
+    <customValue>
+        <fullName>North UE 1</fullName>
+        <default>false</default>
+        <label>North UE 1</label>
+    </customValue>
+    <customValue>
+        <fullName>North UE 2</fullName>
+        <default>false</default>
+        <label>North UE 2</label>
+    </customValue>
+    <customValue>
+        <fullName>Middle UE 1</fullName>
+        <default>false</default>
+        <label>Middle UE 1</label>
+    </customValue>
+    <customValue>
+        <fullName>Middle UE 2</fullName>
+        <default>false</default>
+        <label>Middle UE 2</label>
+    </customValue>
+    <customValue>
+        <fullName>South UE</fullName>
+        <default>false</default>
+        <label>South UE</label>
+    </customValue>
+    <masterLabel>Area</masterLabel>
+    <sorted>false</sorted>
+</GlobalValueSet>

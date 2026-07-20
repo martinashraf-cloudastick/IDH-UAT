@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObjectTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseValues>
+        <plural>false</plural>
+        <value>Visit</value>
+    </caseValues>
+    <caseValues>
+        <plural>true</plural>
+        <value>Visits</value>
+    </caseValues>
+    <layouts>
+        <layout>Visit Layout</layout>
+        <sections>
+            <label><!-- Custom Links --></label>
+            <section>Custom Links</section>
+        </sections>
+        <sections>
+            <label><!-- Doctor &amp; Prescription Details --></label>
+            <section>Doctor &amp; Prescription Details</section>
+        </sections>
+        <sections>
+            <label><!-- Gifts &amp; Promotions --></label>
+            <section>Gifts &amp; Promotions</section>
+        </sections>
+        <sections>
+            <label><!-- Sales Activities --></label>
+            <section>Sales Activities</section>
+        </sections>
+        <sections>
+            <label><!-- Visit Details --></label>
+            <section>Visit Details</section>
+        </sections>
+    </layouts>
+    <quickActions>
+        <label><!-- Check In --></label>
+        <name>Check_In</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Check Out --></label>
+        <name>Check_Out</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Link Coaching User --></label>
+        <name>Link_Coaching_User</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Newsletter --></label>
+        <name>Newsletter</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Reschedule --></label>
+        <name>Reschedule</name>
+    </quickActions>
+    <quickActions>
+        <label><!-- Visit Questionnaire --></label>
+        <name>Visit_Questionnaire</name>
+    </quickActions>
+    <startsWith>Consonant</startsWith>
+    <validationRules>
+        <errorMessage>
+            <!-- Cannot Submit a Call on an unapproved account&gt;
+Contact the Commercial Planning&lt;br&gt;Team. -->
+        </errorMessage>
+        <name>Cannot_Submit_a_Call_on_an_unapprovedAcc</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- This visit is completed and cannot be edited --></errorMessage>
+        <name>Lock_Visit_When_Completed</name>
+    </validationRules>
+    <validationRules>
+        <errorMessage><!-- Please fill questionnaire --></errorMessage>
+        <name>Questionnaire_filled</name>
+    </validationRules>
+    <webLinks>
+        <label><!-- Set_Route_Visit_Window --></label>
+        <name>Set_Route_Visit_Window</name>
+    </webLinks>
+</CustomObjectTranslation>

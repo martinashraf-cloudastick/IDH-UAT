@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Visit Type --></label>
+    <name>Visit_Type__c</name>
+    <picklistValues>
+        <masterLabel>Planned (Automatically)</masterLabel>
+        <translation><!-- Planned (Automatically) --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Planned (Manager)</masterLabel>
+        <translation><!-- Planned (Manager) --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Unplanned</masterLabel>
+        <translation><!-- Unplanned --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- AlMokhtabar Number of visits Target --></label>
+    <name>AlMokhtabar_Number_of_visits_Target__c</name>
+</CustomFieldTranslation>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Market potentiality --></label>
+    <name>Market_potentiality__c</name>
+    <picklistValues>
+        <masterLabel>A ( 6-7 Patients)</masterLabel>
+        <translation><!-- A ( 6-7 Patients) --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>B ( 4-5  Patients)</masterLabel>
+        <translation><!-- B ( 4-5  Patients) --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>C (less than 4)</masterLabel>
+        <translation><!-- C (less than 4) --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>VIP( 8-10 patients)</masterLabel>
+        <translation><!-- VIP( 8-10 patients) --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Activity Type --></label>
+    <name>Activity_Type__c</name>
+    <picklistValues>
+        <masterLabel>Big event</masterLabel>
+        <translation><!-- Big event --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>EDC</masterLabel>
+        <translation><!-- EDC --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Group Meeting</masterLabel>
+        <translation><!-- Group Meeting --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>NRD</masterLabel>
+        <translation><!-- NRD --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>None</masterLabel>
+        <translation><!-- None --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Promocode</masterLabel>
+        <translation><!-- Promocode --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Trip</masterLabel>
+        <translation><!-- Trip --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

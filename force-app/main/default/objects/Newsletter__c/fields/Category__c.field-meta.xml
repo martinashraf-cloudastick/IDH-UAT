@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Category__c</fullName>
+    <label>Category</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>B2B</fullName>
+                <default>false</default>
+                <label>B2B</label>
+            </value>
+            <value>
+                <fullName>Partnerships</fullName>
+                <default>false</default>
+                <label>Partnerships</label>
+            </value>
+            <value>
+                <fullName>Private Insurance</fullName>
+                <default>false</default>
+                <label>Private Insurance</label>
+            </value>
+            <value>
+                <fullName>National Insurance</fullName>
+                <default>false</default>
+                <label>National Insurance</label>
+            </value>
+            <value>
+                <fullName>Normal Patient</fullName>
+                <default>false</default>
+                <label>Normal Patient</label>
+            </value>
+            <value>
+                <fullName>Companies</fullName>
+                <default>false</default>
+                <label>Companies</label>
+            </value>
+            <value>
+                <fullName>Governmental Hospitals</fullName>
+                <default>false</default>
+                <label>Governmental Hospitals</label>
+            </value>
+            <value>
+                <fullName>Clinics</fullName>
+                <default>false</default>
+                <label>Clinics</label>
+            </value>
+            <value>
+                <fullName>Petroleum Companies</fullName>
+                <default>false</default>
+                <label>Petroleum Companies</label>
+            </value>
+            <value>
+                <fullName>Diverse Organizations</fullName>
+                <default>false</default>
+                <label>Diverse Organizations</label>
+            </value>
+            <value>
+                <fullName>Banks</fullName>
+                <default>false</default>
+                <label>Banks</label>
+            </value>
+            <value>
+                <fullName>Ministries</fullName>
+                <default>false</default>
+                <label>Ministries</label>
+            </value>
+            <value>
+                <fullName>Electricity Companies</fullName>
+                <default>false</default>
+                <label>Electricity Companies</label>
+            </value>
+            <value>
+                <fullName>Tax and Customs Administration</fullName>
+                <default>false</default>
+                <label>Tax and Customs Administration</label>
+            </value>
+            <value>
+                <fullName>Sister Company</fullName>
+                <default>false</default>
+                <label>Sister Company</label>
+            </value>
+            <value>
+                <fullName>Expatriate Workers</fullName>
+                <default>false</default>
+                <label>Expatriate Workers</label>
+            </value>
+            <value>
+                <fullName>LKC</fullName>
+                <default>false</default>
+                <label>LKC</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+    <visibleLines>5</visibleLines>
+</CustomField>

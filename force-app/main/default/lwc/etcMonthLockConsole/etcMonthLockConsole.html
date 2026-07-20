@@ -1,0 +1,166 @@
+<template>
+    <div class={rootClass}>
+        <template if:false={isAuthorized}>
+            <section class="pace-surface pace-panel" role="alert">
+                <h1 class="pace-title">ETC Month Lock Console</h1>
+                <p class="pace-muted">You are not authorized to run month lock or unlock jobs. Ask an administrator to assign the Employee Time Card Lock Admin permission set.</p>
+            </section>
+        </template>
+
+        <template if:true={isAuthorized}>
+            <header class="pace-header">
+                <h1 class="pace-title">ETC Month Lock Console</h1>
+                <p class="pace-muted">Lock or unlock employee time cards for a selected month. Locked cards are excluded from target calculation.</p>
+            </header>
+
+            <section class="pace-surface pace-panel">
+                <template if:true={isStatusLoading}>
+                    <div class="pace-status-loading">
+                        <lightning-spinner alternative-text="Loading month status" size="small"></lightning-spinner>
+                        <span class="pace-muted">Loading current month status…</span>
+                    </div>
+                </template>
+
+                <template if:true={hasMonthStatus}>
+                    <div class={statusBannerClass} role="status">
+                        <p class="pace-status__label">Current state</p>
+                        <p class="pace-status__text">{monthStatus.statusLabel}</p>
+                    </div>
+                </template>
+
+                <p class="pace-muted pace-action-hint">
+                    Lock / Unlock reflects the state you want for all time cards for this month. The toggle is
+                    pre-selected from the database when you change year or month.
+                </p>
+
+                <div class="pace-controls">
+                    <div class="pace-field-wrap pace-field-wrap_year">
+                        <label class="pace-filter-label" style="color: #38bdf8">Year</label>
+                        <lightning-combobox
+                            class="pace-filter-field pace-filter-field_year"
+                            variant="label-hidden"
+                            value={selectedYear}
+                            options={yearOptions}
+                            onchange={handleYearChange}
+                        ></lightning-combobox>
+                    </div>
+                    <div class="pace-field-wrap pace-field-wrap_month">
+                        <label class="pace-filter-label" style="color: #c4b5fd">Month</label>
+                        <lightning-combobox
+                            class="pace-filter-field pace-filter-field_month"
+                            variant="label-hidden"
+                            value={selectedMonth}
+                            options={monthOptions}
+                            onchange={handleMonthChange}
+                        ></lightning-combobox>
+                    </div>
+                    <div class="pace-field-wrap pace-field-wrap_action pace-lock-mode">
+                        <label class="pace-filter-label" style="color: #fbbf24">Action</label>
+                        <lightning-radio-group
+                            class="pace-filter-field pace-filter-field_radio"
+                            variant="label-hidden"
+                            options={lockModeOptions}
+                            value={lockMode}
+                            type="button"
+                            onchange={handleLockModeChange}
+                        ></lightning-radio-group>
+                    </div>
+                </div>
+
+                <div class="pace-actions">
+                    <button
+                        type="button"
+                        class={applyButtonClass}
+                        onclick={handleApplyClick}
+                        disabled={isBusy}
+                    >
+                        {applyButtonLabel}
+                    </button>
+                </div>
+
+                <template if:true={applyHint}>
+                    <p class="pace-muted pace-apply-hint">{applyHint}</p>
+                </template>
+
+                <template if:true={isJobRunning}>
+                    <div class="pace-job-progress" role="status" aria-live="polite">
+                        <div class="pace-job-progress__header">
+                            <span class="pace-job-progress__label">Processing month lock</span>
+                            <span class="pace-job-progress__pct">{jobProgress}%</span>
+                        </div>
+                        <div class="pace-progress-track" aria-hidden="true">
+                            <div class="pace-progress-fill" style={progressBarStyle}></div>
+                        </div>
+                        <p class="pace-muted pace-job-progress__status">{jobStatusLabel}</p>
+                        <template if:true={showActivityStrip}>
+                            <div class="pace-activity-strip" aria-live="polite">
+                                <template for:each={activityCardRows} for:item="card">
+                                    <article key={card.key} class={card.cardClass}>
+                                        <div class="pace-etc-card__body">
+                                            <lightning-formatted-rich-text
+                                                class="pace-etc-card__rich-text"
+                                                value={card.reportDetailsHtml}
+                                            ></lightning-formatted-rich-text>
+                                        </div>
+                                        <div class={card.lockAnimClass}>
+                                            <lightning-icon
+                                                icon-name={card.lockIcon}
+                                                size="x-small"
+                                                variant="inverse"
+                                            ></lightning-icon>
+                                        </div>
+                                    </article>
+                                </template>
+                            </div>
+                        </template>
+                        <p class="pace-muted pace-job-progress__hint">
+                            Cards appear as time cards are updated in the database (typically under a minute).
+                        </p>
+                    </div>
+                </template>
+
+                <template if:true={isLoading}>
+                    <div class="pace-spinner">
+                        <lightning-spinner alternative-text="Queuing job" size="medium"></lightning-spinner>
+                    </div>
+                </template>
+
+                <template if:true={errorMessage}>
+                    <div class="pace-banner pace-banner_error" role="alert">{errorMessage}</div>
+                </template>
+
+                <template if:true={successMessage}>
+                    <div class="pace-banner pace-banner_success" role="status">
+                        <p>{successMessage}</p>
+                        <template if:true={jobId}>
+                            <p class="pace-job-id">Job Id: {jobId}</p>
+                        </template>
+                    </div>
+                </template>
+
+                <template if:true={showAffectedEmployees}>
+                    <section class="pace-affected" aria-labelledby="affected-employees-heading">
+                        <h2 id="affected-employees-heading" class="pace-affected__title">{affectedEmployeesHeading}</h2>
+                        <ul class="pace-affected__list">
+                            <template for:each={affectedEmployeeRows} for:item="row">
+                                <li key={row.key} class="pace-affected__item">{row.employeeName}</li>
+                            </template>
+                        </ul>
+                    </section>
+                </template>
+            </section>
+        </template>
+
+        <template if:true={showConfirmModal}>
+            <section class="pace-modal-backdrop" role="presentation" onclick={handleCancelConfirm}></section>
+            <section class="pace-modal" role="dialog" aria-modal="true" aria-labelledby="lock-confirm-title">
+                <h2 id="lock-confirm-title" class="pace-modal__title pace-modal__title_warn">{confirmModalTitle}</h2>
+                <p class="pace-modal__body">{confirmModalMessage}</p>
+                <div class="pace-modal__actions">
+                    <button type="button" class="pace-btn pace-btn_secondary" onclick={handleCancelConfirm}>Cancel</button>
+                    <button type="button" class="pace-btn pace-btn_danger" onclick={handleConfirmLock}>Lock month</button>
+                </div>
+            </section>
+        </template>
+    </div>
+</template>

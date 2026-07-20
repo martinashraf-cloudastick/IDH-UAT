@@ -1,0 +1,738 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Count</name>
+        <label>Count</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>TPlannedPMVisits</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>COUNT_PlannedPMVisit</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>TPlannedAMVisits</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>COUNT_PlannedAMVisit</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>TUnplannedPMVisits</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>COUNT_UnplannedPMVisit</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>TUnplannedAMVisits</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>COUNT_UnplannedAMVisit</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>TPlannedCoachingVisits</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>COUNT_PlannedCoachingVisit</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>TUnplannedCoachingVisits</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>COUNT_UnplannedCoachingVisit</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>TUploadedPlannedVisits</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>COUNT_UploadedPlannedVisit</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Visits_Processing</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>TORs_Counter</name>
+        <label>TORs Counter</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>TORDays</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>TORs_Processing.Working_Day_Equivalent__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>TORs_Processing</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>TORs_Counter_0</name>
+        <label>TORs Counter</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>TORDays</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>TORs_Processing_0.Working_Day_Equivalent__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>TORs_Processing_0</targetReference>
+        </connector>
+    </assignments>
+    <description>V13 - adjusted mid day formula
+V14 - Ignore TOT count for weekends
+V16 - Added criteria on Visits get records to get only the &quot;Completed&quot; visits. And fill &quot;Uploaded Visits&quot;</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>AccurateDayEnd</name>
+        <dataType>DateTime</dataType>
+        <expression>DATETIMEVALUE({!DayCard.Date__c})+1+{!AutomatedRecProperTimeZoneDisplacement}</expression>
+    </formulas>
+    <formulas>
+        <name>AccurateDayStart</name>
+        <dataType>DateTime</dataType>
+        <expression>DATETIMEVALUE({!DayCard.Date__c})+{!AutomatedRecProperTimeZoneDisplacement}</expression>
+    </formulas>
+    <formulas>
+        <name>AccurateMidDay</name>
+        <dataType>Date</dataType>
+        <expression>{!AccurateDayStart}+(7/24)</expression>
+    </formulas>
+    <formulas>
+        <name>AutomatedRecProperTimeZoneDisplacement</name>
+        <dataType>Number</dataType>
+        <expression>IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Asia/Dubai&quot;),-4/24,
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Asia/Muscat&quot;),-4/24,
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Asia/Qatar&quot;),-3/24,
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Asia/Riyadh&quot;),-3/24,
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Asia/Bahrain&quot;),-3/24,
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Asia/Kuwait&quot;),-3/24,
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Asia/Baghdad&quot;),-3/24,
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Africa/Cairo&quot;),-2/24,
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Africa/Khartoum&quot;),-2/24,
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Asia/Beirut&quot;),
+IF(CONTAINS({!AutoProcessTimeZone.Label},&apos;(GMT+03:00)&apos;),-3/24,-2/24),
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Asia/Amman&quot;),
+IF(CONTAINS({!AutoProcessTimeZone.Label},&apos;(GMT+03:00)&apos;),-3/24,-2/24),
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Africa/Tunis&quot;),-1/24,
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Africa/Casablanca&quot;),
+IF(CONTAINS({!AutoProcessTimeZone.Label},&apos;(GMT+01:00)&apos;),-1/24,0),
+IF(ISPICKVAL({!DayCard.Employee_Time_Card__r.CreatedBy.TimeZoneSidKey},&quot;Africa/Algiers&quot;),-1/24,
+0
+))))))))))))))</expression>
+        <scale>3</scale>
+    </formulas>
+    <formulas>
+        <name>CapTOTCount</name>
+        <dataType>Number</dataType>
+        <expression>IF(ISPICKVAL({!DayCard.Day_Definition__c}, &apos;Weekday&apos;)
+, If({!TORDays}&gt;=1,1,{!TORDays}), 0)</expression>
+        <scale>2</scale>
+    </formulas>
+    <formulas>
+        <name>COUNT_PlannedAMVisit</name>
+        <dataType>Number</dataType>
+        <expression>IF(
+  AND(
+    OR(
+      ISPICKVAL({!Visits_Processing.Visit_Type__c}, &quot;Planned (Automatically)&quot;),
+      ISPICKVAL({!Visits_Processing.Visit_Type__c}, &quot;Planned (Manager)&quot;)
+    ),
+     ISPICKVAL({!Visits_Processing.Status__c}, &quot;Completed&quot;),
+     {!Visits_Processing.FaultyVisit__c} = FALSE,
+    NOT(ISBLANK(TEXT({!Visits_Processing.Account__r.AccountType__c}))),
+    NOT(ISPICKVAL({!Visits_Processing.Account__r.AccountType__c}, &quot;Dr Lead&quot;)),
+    {!Visits_Processing.Assigned_To__c} = {!U.Id}
+  ),
+  1,
+  0
+)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>COUNT_PlannedCoachingVisit</name>
+        <dataType>Number</dataType>
+        <expression>IF(
+  AND(
+    OR(
+      ISPICKVAL({!Visits_Processing.Visit_Type__c}, &quot;Planned (Automatically)&quot;),
+      ISPICKVAL({!Visits_Processing.Visit_Type__c}, &quot;Planned (Manager)&quot;)
+    ),
+     ISPICKVAL({!Visits_Processing.Status__c}, &quot;Completed&quot;),
+     {!Visits_Processing.FaultyVisit__c} = FALSE,
+    {!Visits_Processing.Coaching_user__c} = {!U.Id},
+    NOT({!Visits_Processing.Assigned_To__c} = {!U.Id})
+  ),
+  1,
+  0
+)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>COUNT_PlannedPMVisit</name>
+        <dataType>Number</dataType>
+        <expression>IF(
+  AND(
+    OR(
+      ISPICKVAL({!Visits_Processing.Visit_Type__c}, &quot;Planned (Automatically)&quot;),
+      ISPICKVAL({!Visits_Processing.Visit_Type__c}, &quot;Planned (Manager)&quot;)
+    ), 
+     ISPICKVAL({!Visits_Processing.Status__c}, &quot;Completed&quot;),
+     {!Visits_Processing.FaultyVisit__c} = FALSE,
+    ISPICKVAL({!Visits_Processing.Account__r.AccountType__c}, &quot;Dr Lead&quot;),
+    {!Visits_Processing.Assigned_To__c} = {!U.Id}
+  ),
+  1,
+  0
+)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>COUNT_UnplannedAMVisit</name>
+        <dataType>Number</dataType>
+        <expression>IF(
+  AND(
+    ISPICKVAL({!Visits_Processing.Visit_Type__c}, &quot;Unplanned&quot;),
+    NOT(ISBLANK(TEXT({!Visits_Processing.Account__r.AccountType__c}))),
+    NOT(ISPICKVAL({!Visits_Processing.Account__r.AccountType__c}, &quot;Dr Lead&quot;)),
+    {!Visits_Processing.Assigned_To__c} = {!U.Id},
+    ISPICKVAL({!Visits_Processing.Status__c}, &quot;Completed&quot;),
+    {!Visits_Processing.FaultyVisit__c} = FALSE
+  ),
+  1,
+  0
+)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>COUNT_UnplannedCoachingVisit</name>
+        <dataType>Number</dataType>
+        <expression>IF(
+  AND(
+    ISPICKVAL({!Visits_Processing.Visit_Type__c}, &quot;Unplanned&quot;),
+    {!Visits_Processing.Coaching_user__c} = {!U.Id},
+    NOT({!Visits_Processing.Assigned_To__c} = {!U.Id}),
+    ISPICKVAL({!Visits_Processing.Status__c}, &quot;Completed&quot;),
+    {!Visits_Processing.FaultyVisit__c} = FALSE
+  ),
+  1,
+  0
+)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>COUNT_UnplannedPMVisit</name>
+        <dataType>Number</dataType>
+        <expression>IF(
+  AND(
+    ISPICKVAL({!Visits_Processing.Visit_Type__c}, &quot;Unplanned&quot;),
+    ISPICKVAL({!Visits_Processing.Account__r.AccountType__c}, &quot;Dr Lead&quot;),
+    {!Visits_Processing.Assigned_To__c} = {!U.Id},
+    ISPICKVAL({!Visits_Processing.Status__c}, &quot;Completed&quot;),
+    {!Visits_Processing.FaultyVisit__c} = FALSE
+  ),
+  1,
+  0
+)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>COUNT_UploadedPlannedVisit</name>
+        <dataType>Number</dataType>
+        <expression>IF( ISPICKVAL({!Visits_Processing.Visit_Type__c}, &quot;Planned (Automatically)&quot;),
+1,
+0
+)</expression>
+        <scale>0</scale>
+    </formulas>
+    <formulas>
+        <name>Day</name>
+        <dataType>DateTime</dataType>
+        <expression>DATETIMEVALUE({!DayCard.Date__c})</expression>
+    </formulas>
+    <formulas>
+        <name>DayPlus1</name>
+        <dataType>DateTime</dataType>
+        <expression>DATETIMEVALUE({!DayCard.Date__c}+1)</expression>
+    </formulas>
+    <interviewLabel>Employee time tracking: Activity Counts {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Employee time tracking: Activity Counts</label>
+    <loops>
+        <name>TORs_Processing</name>
+        <label>TORs Processing</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>TORs</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>TORs_Counter</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>FTORs</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <name>TORs_Processing_0</name>
+        <label>FTORs Processing</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>FTORs</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>TORs_Counter_0</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>DayCardUpdate</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <name>Visits_Processing</name>
+        <label>Visits Processing</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <collectionReference>Visits</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Count</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>TORs</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>AutoProcessTimeZone</name>
+        <label>AutoProcessTimeZone</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>UserTimeZone</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>EntityParticleId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>user.TimeZoneSidKey</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Value</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>DayCard.CreatedBy.TimeZoneSidKey</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>PicklistValueInfo</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>DayCard</name>
+        <label>DayCard</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>U</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>DAYCARDID</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Employee_Time_Card_Day_Entry__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>FTORs</name>
+        <label>FTORs</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>TORs_Processing_0</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Stage__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Approved</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>CreatedById</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>DayCard.Employee_Time_Card__r.Employee__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Span_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Full_Day</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Start_Date__c</field>
+            <operator>GreaterThanOrEqualTo</operator>
+            <value>
+                <elementReference>AccurateMidDay</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>End_Date__c</field>
+            <operator>LessThanOrEqualTo</operator>
+            <value>
+                <elementReference>AccurateMidDay</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Working_Day_Equivalent__c</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Time_Off_Request__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>TORs</name>
+        <label>TORs</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>TORs_Processing</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Stage__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Approved</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>CreatedById</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>DayCard.Employee_Time_Card__r.Employee__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Start_Date_Time__c</field>
+            <operator>GreaterThanOrEqualTo</operator>
+            <value>
+                <elementReference>AccurateDayStart</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>End_Date_Time__c</field>
+            <operator>LessThanOrEqualTo</operator>
+            <value>
+                <elementReference>AccurateDayEnd</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Span_Type__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Hours</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Time_Off_Request__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>U</name>
+        <label>U</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>AutoProcessTimeZone</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>DayCard.Employee_Time_Card__r.Employee__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>User</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>UserTimeZone</name>
+        <label>UserTimeZone</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Visits</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>EntityParticleId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>user.TimeZoneSidKey</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Value</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>U.TimeZoneSidKey</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsActive</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>PicklistValueInfo</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Visits</name>
+        <label>Visits</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Visits_Processing</targetReference>
+        </connector>
+        <filterLogic>1 AND 4 AND (2 OR 3)</filterLogic>
+        <filters>
+            <field>Visit_Date__c</field>
+            <operator>GreaterThanOrEqualTo</operator>
+            <value>
+                <elementReference>AccurateDayStart</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Assigned_To__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>U.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Coaching_user__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>U.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Visit_Date__c</field>
+            <operator>LessThanOrEqualTo</operator>
+            <value>
+                <elementReference>AccurateDayEnd</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Visit__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>DayCardUpdate</name>
+        <label>DayCardUpdate</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>DAYCARDID</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Planned_AM_Visits__c</field>
+            <value>
+                <elementReference>TPlannedAMVisits</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Planned_Coaching_Visits__c</field>
+            <value>
+                <elementReference>TPlannedCoachingVisits</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Planned_PM_Visits__c</field>
+            <value>
+                <elementReference>TPlannedPMVisits</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Time_off_Days__c</field>
+            <value>
+                <elementReference>CapTOTCount</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Unplanned_AM_Visits__c</field>
+            <value>
+                <elementReference>TUnplannedAMVisits</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Unplanned_Coaching_Visits__c</field>
+            <value>
+                <elementReference>TUnplannedCoachingVisits</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Unplanned_PM_Visits__c</field>
+            <value>
+                <elementReference>TUnplannedPMVisits</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Uploaded_Planned_Visits__c</field>
+            <value>
+                <elementReference>TUploadedPlannedVisits</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Employee_Time_Card_Day_Entry__c</object>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>DayCard</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>DAYCARDID</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+    </variables>
+    <variables>
+        <name>TORDays</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>2</scale>
+        <value>
+            <numberValue>0.0</numberValue>
+        </value>
+    </variables>
+    <variables>
+        <name>TPlannedAMVisits</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <name>TPlannedCoachingVisits</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <name>TPlannedPMVisits</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>true</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <name>TUnplannedAMVisits</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <name>TUnplannedCoachingVisits</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <name>TUnplannedPMVisits</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+    <variables>
+        <name>TUploadedPlannedVisits</name>
+        <dataType>Number</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <scale>0</scale>
+    </variables>
+</Flow>

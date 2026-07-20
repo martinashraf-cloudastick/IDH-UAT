@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TotalTargetAchieved_All__c</fullName>
+    <formula>IF((AlBorgWalkInTarget_Total__c + AlBorgCorporateTarget_Total__c + AlMokhtabarWalkInTarget_Total__c + AlMokhtabarCorporateTarget_Total__c + BorgscanWalkInTarget_Total__c + BorgscanCorporateTarget_Total__c) &gt; 0, (AlBorgWalkInRevenue_Total__c + AlBorgCorporateRevenue_Total__c + AlMokhtabarWalkInRevenue_Total__c + AlMokhtabarCorporateRevenue_Total__c + BorgscanWalkInRevenue_Total__c + BorgscanCorporateRevenue_Total__c) / (AlBorgWalkInTarget_Total__c + AlBorgCorporateTarget_Total__c + AlMokhtabarWalkInTarget_Total__c + AlMokhtabarCorporateTarget_Total__c + BorgscanWalkInTarget_Total__c + BorgscanCorporateTarget_Total__c) * 100, 0)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Total Target Achieved (All Accounts)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>4</scale>
+    <trackTrending>false</trackTrending>
+    <type>Percent</type>
+</CustomField>
