@@ -672,18 +672,112 @@
     font-weight: 600;
 }
 
+.pace-metric-card__bar-wrap {
+    position: relative;
+    margin: 0.45rem 0 0.55rem;
+    padding-top: 0.15rem;
+}
+
 .pace-metric-card__bar {
     height: 14px;
     background: var(--pace-surface-2);
     border-radius: 999px;
     overflow: hidden;
-    margin: 0.45rem 0 0.55rem;
+    display: flex;
+    width: 100%;
 }
 
 .pace-metric-card__fill {
     height: 100%;
     background: var(--pace-accent);
-    border-radius: 999px;
+    border-radius: 999px 0 0 999px;
+    min-width: 2px;
+    flex-shrink: 0;
+}
+
+.pace-metric-card__gap {
+    height: 100%;
+    flex-shrink: 0;
+    background: transparent;
+}
+
+.pace-metric-card__hit {
+    position: absolute;
+    top: 0.15rem;
+    height: 14px;
+    z-index: 2;
+}
+
+.pace-metric-card__hit_fill {
+    left: 0;
+}
+
+.pace-bar-bubble {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(6px) scale(0.96);
+    opacity: 0;
+    pointer-events: none;
+    min-width: 5.5rem;
+    padding: 0.4rem 0.55rem 0.45rem;
+    border-radius: 10px;
+    background: #0f172a;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    box-shadow: 0 10px 28px rgba(2, 6, 23, 0.55);
+    text-align: center;
+    transition:
+        opacity 0.18s ease,
+        transform 0.18s ease;
+    z-index: 5;
+}
+
+.pace-bar-bubble::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #0f172a;
+}
+
+.pace-bar-bubble__label {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 0.15rem;
+}
+
+.pace-bar-bubble__value {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.pace-bar-bubble_achieved .pace-bar-bubble__value {
+    color: #4ade80;
+}
+
+.pace-bar-bubble_remaining .pace-bar-bubble__value {
+    color: #fde68a;
+}
+
+.pace-metric-card__hit:hover .pace-bar-bubble,
+.pace-metric-card__hit:focus-within .pace-bar-bubble {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .pace-metric-card__hit {
+        cursor: pointer;
+    }
 }
 
 .pace-metric-card__nums {

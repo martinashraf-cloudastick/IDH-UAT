@@ -26,12 +26,15 @@ private class EmployeeTimeCardTargetAutrAggregatorTest {
 
     static User createUser() {
         Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+          String.valueOf(Math.abs(Crypto.getRandomInteger()));
         User u = new User(
             Alias             = 'etcTgt',
             Email             = 'etctgt@test.com',
             LastName          = 'EtcTargetUser',
             ProfileId         = p.Id,
-            UserName          = 'etc_target@test.com.' + DateTime.now().getTime(),
+            UserName          = 'etc_target@test.com.' + uniqueToken,
+            External_Id__c    = 'AUTR_' + uniqueToken,
             Company__c        = 'IDH',
             EmailEncodingKey  = 'UTF-8',
             LanguageLocaleKey = 'en_US',

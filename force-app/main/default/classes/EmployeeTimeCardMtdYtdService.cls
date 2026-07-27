@@ -39,7 +39,9 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     @AuraEnabled public String brandLabel { get; set; }
     @AuraEnabled public MetricSlice full { get; set; }
     @AuraEnabled public MetricSlice mtd { get; set; }
+    @AuraEnabled public MetricSlice mtdCorporate { get; set; }
     @AuraEnabled public YtdBlock ytd { get; set; }
+    @AuraEnabled public YtdBlock ytdCorporate { get; set; }
   }
 
   public class CommissionStrip {
@@ -78,6 +80,7 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     @AuraEnabled public String employeeName { get; set; }
     @AuraEnabled public String profileName { get; set; }
     @AuraEnabled public String accountExtId { get; set; }
+    @AuraEnabled public String accountRegion { get; set; }
     @AuraEnabled public String accountName { get; set; }
     @AuraEnabled public String specialty { get; set; }
     @AuraEnabled public String category { get; set; }
@@ -140,6 +143,16 @@ public with sharing class EmployeeTimeCardMtdYtdService {
       profileName,
       false
     );
+    attachCorporateMtd(
+      mokh,
+      card.Al_Mokhtabar_Corp_Revenue__c,
+      card.Al_Mokhtabar_Corp_Revenue_Target__c,
+      card.Al_Mokhtabar_Corp_Revenue_Ach__c,
+      card.Al_Mokhtabar_Corp_Visits__c,
+      card.Al_Mokhtabar_Corp_Visits_Target__c,
+      card.Al_Mokhtabar_Corp_Visits_Ach__c,
+      paceRatio
+    );
     BrandBlock alborg = buildBrand(
       'alborg',
       'Al Borg',
@@ -156,6 +169,16 @@ public with sharing class EmployeeTimeCardMtdYtdService {
       profileName,
       false
     );
+    attachCorporateMtd(
+      alborg,
+      card.Al_Borg_Corp_Revenue__c,
+      card.Al_Borg_Corp_Revenue_Target__c,
+      card.Al_Borg_Corp_Revenue_Ach__c,
+      card.Al_Borg_Corp_Visits__c,
+      card.Al_Borg_Corp_Visits_Target__c,
+      card.Al_Borg_Corp_Visits_Ach__c,
+      paceRatio
+    );
     BrandBlock borgscan = buildBrand(
       'borgscan',
       'Borgscan',
@@ -171,6 +194,16 @@ public with sharing class EmployeeTimeCardMtdYtdService {
       cache,
       profileName,
       false
+    );
+    attachCorporateMtd(
+      borgscan,
+      card.Al_Borg_Scan_Corp_Revenue__c,
+      card.Al_Borg_Scan_Corp_Revenue_Target__c,
+      card.Al_Borg_Scan_Corp_Revenue_Ach__c,
+      card.Al_Borg_Scan_Corp_Visits__c,
+      card.Al_Borg_Scan_Corp_Visits_Target__c,
+      card.Al_Borg_Scan_Corp_Visits_Ach__c,
+      paceRatio
     );
 
     result.brands = new List<BrandBlock>{
@@ -217,6 +250,7 @@ public with sharing class EmployeeTimeCardMtdYtdService {
         UserName__c,
         UserProfile__c,
         Account_External_ID__c,
+        AccountRegion__c,
         AccountName__c,
         Specialty__c,
         Category__c,
@@ -246,7 +280,8 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     ]) {
       rows.add(mapAccountRow(autr));
     }
-    return rows;
+    // PACE.xlsx: one row per Account External ID (not once per Specialty/Category AUTR)
+    return dedupeAccountRowsByExtId(rows);
   }
 
   private static AccountRow mapAccountRow(AssignedUserTargetRevenue__c autr) {
@@ -255,6 +290,7 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     row.employeeName = autr.UserName__c;
     row.profileName = autr.UserProfile__c;
     row.accountExtId = autr.Account_External_ID__c;
+    row.accountRegion = autr.AccountRegion__c;
     row.accountName = autr.AccountName__c;
     row.specialty = autr.Specialty__c;
     row.category = autr.Category__c;
@@ -281,6 +317,101 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     );
     row.total = sumAccountBrandMetrics(row.mokhtabar, row.alborg, row.borgscan);
     return row;
+  }
+
+  /**
+   * Collapse duplicate AUTR rows for the same Account External ID into one table row.
+   */
+  private static List<AccountRow> dedupeAccountRowsByExtId(List<AccountRow> rows) {
+    if (rows == null || rows.isEmpty()) {
+      return rows;
+    }
+    Map<String, AccountRow> byExtId = new Map<String, AccountRow>();
+    List<AccountRow> withoutExtId = new List<AccountRow>();
+    for (AccountRow row : rows) {
+      String key = String.isNotBlank(row.accountExtId) ? row.accountExtId.trim() : null;
+      if (key == null) {
+        withoutExtId.add(row);
+        continue;
+      }
+      if (!byExtId.containsKey(key)) {
+        byExtId.put(key, row);
+        continue;
+      }
+      mergeAccountRow(byExtId.get(key), row);
+    }
+    List<AccountRow> merged = new List<AccountRow>();
+    merged.addAll(byExtId.values());
+    merged.addAll(withoutExtId);
+    Map<String, List<AccountRow>> byName = new Map<String, List<AccountRow>>();
+    for (AccountRow r : merged) {
+      String nameKey = r.accountName == null ? '' : r.accountName;
+      if (!byName.containsKey(nameKey)) {
+        byName.put(nameKey, new List<AccountRow>());
+      }
+      byName.get(nameKey).add(r);
+    }
+    List<String> names = new List<String>(byName.keySet());
+    names.sort();
+    List<AccountRow> sorted = new List<AccountRow>();
+    for (String nameKey : names) {
+      sorted.addAll(byName.get(nameKey));
+    }
+    return sorted;
+  }
+
+  private static void mergeAccountRow(AccountRow targetRow, AccountRow fromRow) {
+    targetRow.specialty = mergeDistinctText(targetRow.specialty, fromRow.specialty);
+    targetRow.category = mergeDistinctText(targetRow.category, fromRow.category);
+    if (String.isBlank(targetRow.accountRegion) && String.isNotBlank(fromRow.accountRegion)) {
+      targetRow.accountRegion = fromRow.accountRegion;
+    }
+    if (String.isBlank(targetRow.accountName) && String.isNotBlank(fromRow.accountName)) {
+      targetRow.accountName = fromRow.accountName;
+    }
+    targetRow.mokhtabar = sumTwoAccountBrandMetrics(targetRow.mokhtabar, fromRow.mokhtabar);
+    targetRow.alborg = sumTwoAccountBrandMetrics(targetRow.alborg, fromRow.alborg);
+    targetRow.borgscan = sumTwoAccountBrandMetrics(targetRow.borgscan, fromRow.borgscan);
+    targetRow.total = sumAccountBrandMetrics(targetRow.mokhtabar, targetRow.alborg, targetRow.borgscan);
+  }
+
+  private static String mergeDistinctText(String a, String b) {
+    Set<String> parts = new Set<String>();
+    if (String.isNotBlank(a)) {
+      for (String p : a.split(',')) {
+        String t = p != null ? p.trim() : '';
+        if (String.isNotBlank(t)) {
+          parts.add(t);
+        }
+      }
+    }
+    if (String.isNotBlank(b)) {
+      for (String p : b.split(',')) {
+        String t = p != null ? p.trim() : '';
+        if (String.isNotBlank(t)) {
+          parts.add(t);
+        }
+      }
+    }
+    if (parts.isEmpty()) {
+      return null;
+    }
+    List<String> ordered = new List<String>(parts);
+    ordered.sort();
+    return String.join(ordered, ', ');
+  }
+
+  private static AccountBrandMetrics sumTwoAccountBrandMetrics(
+    AccountBrandMetrics a,
+    AccountBrandMetrics b
+  ) {
+    return buildAccountBrandMetrics(
+      nvl(a != null ? a.revenue : null) + nvl(b != null ? b.revenue : null),
+      nvl(a != null ? a.target : null) + nvl(b != null ? b.target : null),
+      nvl(a != null ? a.visits : null) + nvl(b != null ? b.visits : null),
+      nvl(a != null ? a.visitTarget : null) + nvl(b != null ? b.visitTarget : null),
+      nvl(a != null ? a.tests : null) + nvl(b != null ? b.tests : null)
+    );
   }
 
   private static AccountBrandMetrics buildAccountBrandMetrics(
@@ -422,6 +553,57 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     return b;
   }
 
+  private static void attachCorporateMtd(
+    BrandBlock brand,
+    Decimal revenue,
+    Decimal target,
+    Decimal storedAch,
+    Decimal visits,
+    Decimal visitTarget,
+    Decimal storedVisitAch,
+    Decimal paceRatio
+  ) {
+    if (brand == null) {
+      return;
+    }
+    brand.mtdCorporate = buildMtdMetricSlice(
+      revenue,
+      target,
+      storedAch,
+      visits,
+      visitTarget,
+      storedVisitAch,
+      paceRatio
+    );
+  }
+
+  private static MetricSlice buildMtdMetricSlice(
+    Decimal revenue,
+    Decimal target,
+    Decimal storedAch,
+    Decimal visits,
+    Decimal visitTarget,
+    Decimal storedVisitAch,
+    Decimal paceRatio
+  ) {
+    Decimal rev = nvl(revenue);
+    Decimal tgt = nvl(target);
+    Decimal vis = nvl(visits);
+    Decimal visTgt = nvl(visitTarget);
+    Decimal mtdTgt = paceRatio > 0 ? tgt * paceRatio : tgt;
+    Decimal mtdVisTgt = paceRatio > 0 ? visTgt * paceRatio : visTgt;
+    MetricSlice mtd = new MetricSlice();
+    mtd.revenue = rev;
+    mtd.target = mtdTgt;
+    mtd.achPercent = EmployeeTimeCardPaceService.achievementPercent(rev, mtdTgt);
+    mtd.visits = vis;
+    mtd.visitTarget = mtdVisTgt;
+    mtd.visitAchPercent = EmployeeTimeCardPaceService.achievementPercent(vis, mtdVisTgt);
+    mtd.remainingRevenue = remaining(mtdTgt, rev);
+    mtd.remainingVisits = remaining(mtdVisTgt, vis);
+    return mtd;
+  }
+
   /**
    * Sheet gate: IF(mtdAch% < 90, 0, schemeRate × revenue). Reuses scheme tier lookup via computeChannelCommission.
    */
@@ -495,7 +677,41 @@ public with sharing class EmployeeTimeCardMtdYtdService {
 
     total.full = full;
     total.mtd = mtd;
+    total.mtdCorporate = sumMtdCorporateSlices(
+      mokh.mtdCorporate,
+      alborg.mtdCorporate,
+      borgscan.mtdCorporate
+    );
     return total;
+  }
+
+  private static MetricSlice sumMtdCorporateSlices(
+    MetricSlice a,
+    MetricSlice b,
+    MetricSlice c
+  ) {
+    Decimal rev = nvl(a != null ? a.revenue : null) +
+      nvl(b != null ? b.revenue : null) +
+      nvl(c != null ? c.revenue : null);
+    Decimal tgt = nvl(a != null ? a.target : null) +
+      nvl(b != null ? b.target : null) +
+      nvl(c != null ? c.target : null);
+    Decimal vis = nvl(a != null ? a.visits : null) +
+      nvl(b != null ? b.visits : null) +
+      nvl(c != null ? c.visits : null);
+    Decimal visTgt = nvl(a != null ? a.visitTarget : null) +
+      nvl(b != null ? b.visitTarget : null) +
+      nvl(c != null ? c.visitTarget : null);
+    MetricSlice mtd = new MetricSlice();
+    mtd.revenue = rev;
+    mtd.target = tgt;
+    mtd.achPercent = EmployeeTimeCardPaceService.achievementPercent(rev, tgt);
+    mtd.visits = vis;
+    mtd.visitTarget = visTgt;
+    mtd.visitAchPercent = EmployeeTimeCardPaceService.achievementPercent(vis, visTgt);
+    mtd.remainingRevenue = remaining(tgt, rev);
+    mtd.remainingVisits = remaining(visTgt, vis);
+    return mtd;
   }
 
   private static CommissionStrip buildCommissionStrip(
@@ -796,6 +1012,16 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     Decimal scanYtdTgt = 0;
     Decimal scanFyTgt = 0;
 
+    Decimal mokhCorpYtdRev = 0;
+    Decimal mokhCorpYtdTgt = 0;
+    Decimal mokhCorpFyTgt = 0;
+    Decimal alborgCorpYtdRev = 0;
+    Decimal alborgCorpYtdTgt = 0;
+    Decimal alborgCorpFyTgt = 0;
+    Decimal scanCorpYtdRev = 0;
+    Decimal scanCorpYtdTgt = 0;
+    Decimal scanCorpFyTgt = 0;
+
     Integer yearWd = 0;
     Integer ytdWd = 0;
 
@@ -826,9 +1052,19 @@ public with sharing class EmployeeTimeCardMtdYtdService {
       Decimal scanRev = nvl(monthCard.Al_Borg_Scan_Walk_in_Revenue__c);
       Decimal scanTgt = nvl(monthCard.Al_Borg_Scan_Walk_in_Revenue_Target__c);
 
+      Decimal mokhCorpRev = nvl(monthCard.Al_Mokhtabar_Corp_Revenue__c);
+      Decimal mokhCorpTgt = nvl(monthCard.Al_Mokhtabar_Corp_Revenue_Target__c);
+      Decimal alborgCorpRev = nvl(monthCard.Al_Borg_Corp_Revenue__c);
+      Decimal alborgCorpTgt = nvl(monthCard.Al_Borg_Corp_Revenue_Target__c);
+      Decimal scanCorpRev = nvl(monthCard.Al_Borg_Scan_Corp_Revenue__c);
+      Decimal scanCorpTgt = nvl(monthCard.Al_Borg_Scan_Corp_Revenue_Target__c);
+
       mokhFyTgt += mokhTgt;
       alborgFyTgt += alborgTgt;
       scanFyTgt += scanTgt;
+      mokhCorpFyTgt += mokhCorpTgt;
+      alborgCorpFyTgt += alborgCorpTgt;
+      scanCorpFyTgt += scanCorpTgt;
 
       if (m < currentMonth) {
         mokhYtdRev += mokhRev;
@@ -837,6 +1073,12 @@ public with sharing class EmployeeTimeCardMtdYtdService {
         alborgYtdTgt += alborgTgt;
         scanYtdRev += scanRev;
         scanYtdTgt += scanTgt;
+        mokhCorpYtdRev += mokhCorpRev;
+        mokhCorpYtdTgt += mokhCorpTgt;
+        alborgCorpYtdRev += alborgCorpRev;
+        alborgCorpYtdTgt += alborgCorpTgt;
+        scanCorpYtdRev += scanCorpRev;
+        scanCorpYtdTgt += scanCorpTgt;
       } else if (m == currentMonth) {
         mokhYtdRev += mokhRev;
         mokhYtdTgt += mokhTgt * ratio;
@@ -844,6 +1086,12 @@ public with sharing class EmployeeTimeCardMtdYtdService {
         alborgYtdTgt += alborgTgt * ratio;
         scanYtdRev += scanRev;
         scanYtdTgt += scanTgt * ratio;
+        mokhCorpYtdRev += mokhCorpRev;
+        mokhCorpYtdTgt += mokhCorpTgt * ratio;
+        alborgCorpYtdRev += alborgCorpRev;
+        alborgCorpYtdTgt += alborgCorpTgt * ratio;
+        scanCorpYtdRev += scanCorpRev;
+        scanCorpYtdTgt += scanCorpTgt * ratio;
       }
     }
 
@@ -856,17 +1104,30 @@ public with sharing class EmployeeTimeCardMtdYtdService {
       mokhFyTgt + alborgFyTgt + scanFyTgt
     );
 
+    YtdBlock mokhCorpYtd = buildYtdBlock(mokhCorpYtdRev, mokhCorpYtdTgt, mokhCorpFyTgt);
+    YtdBlock alborgCorpYtd = buildYtdBlock(alborgCorpYtdRev, alborgCorpYtdTgt, alborgCorpFyTgt);
+    YtdBlock scanCorpYtd = buildYtdBlock(scanCorpYtdRev, scanCorpYtdTgt, scanCorpFyTgt);
+    YtdBlock totalCorpYtd = buildYtdBlock(
+      mokhCorpYtdRev + alborgCorpYtdRev + scanCorpYtdRev,
+      mokhCorpYtdTgt + alborgCorpYtdTgt + scanCorpYtdTgt,
+      mokhCorpFyTgt + alborgCorpFyTgt + scanCorpFyTgt
+    );
+
     result.ytd = totalYtd;
     if (result.brands != null) {
       for (BrandBlock b : result.brands) {
         if (b.brandKey == 'total') {
           b.ytd = totalYtd;
+          b.ytdCorporate = totalCorpYtd;
         } else if (b.brandKey == 'mokhtabar') {
           b.ytd = mokhYtd;
+          b.ytdCorporate = mokhCorpYtd;
         } else if (b.brandKey == 'alborg') {
           b.ytd = alborgYtd;
+          b.ytdCorporate = alborgCorpYtd;
         } else if (b.brandKey == 'borgscan') {
           b.ytd = scanYtd;
+          b.ytdCorporate = scanCorpYtd;
         }
       }
     }
@@ -913,7 +1174,13 @@ public with sharing class EmployeeTimeCardMtdYtdService {
         Al_Borg_Walk_in_Revenue__c,
         Al_Borg_Walk_in_Revenue_Target__c,
         Al_Borg_Scan_Walk_in_Revenue__c,
-        Al_Borg_Scan_Walk_in_Revenue_Target__c
+        Al_Borg_Scan_Walk_in_Revenue_Target__c,
+        Al_Mokhtabar_Corp_Revenue__c,
+        Al_Mokhtabar_Corp_Revenue_Target__c,
+        Al_Borg_Corp_Revenue__c,
+        Al_Borg_Corp_Revenue_Target__c,
+        Al_Borg_Scan_Corp_Revenue__c,
+        Al_Borg_Scan_Corp_Revenue_Target__c
       FROM Employee_Time_Card__c
       WHERE
         Employee__c = :employeeId

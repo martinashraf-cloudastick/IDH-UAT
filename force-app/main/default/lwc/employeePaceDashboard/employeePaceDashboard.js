@@ -270,7 +270,19 @@ export default class EmployeePaceDashboard extends LightningElement {
     }
 
     get brands() {
-        return (this.detail?.brands ?? []).filter((b) => b.applicable !== false);
+        return (this.detail?.brands ?? [])
+            .filter((b) => b.applicable !== false)
+            .filter((b) => this.brandHasPaceActivity(b));
+    }
+
+    brandHasPaceActivity(brand) {
+        if (!brand) {
+            return false;
+        }
+        const n = (v) => Number(v) || 0;
+        return [brand.walkInRevenue, brand.walkInVisits, brand.corpRevenue, brand.corpVisits]
+            .filter(Boolean)
+            .some((m) => n(m.actual) > 0 || n(m.target) > 0);
     }
 
     get activeBrand() {
@@ -665,11 +677,17 @@ export default class EmployeePaceDashboard extends LightningElement {
 
         const projectionPace = `Projection ${this.statusLabel(metric.paceStatus).toLowerCase()} (${this.formatPercent(projPct)} of target)`;
 
+        const clamped = Math.min(100, Math.max(0, pct));
         return {
             ...metric,
             statusLabel: this.statusLabel(metric.paceStatus),
             statusClass: this.statusClass(metric.paceStatus),
-            barStyle: `width: ${Math.min(100, pct)}%`,
+            barStyle: `width: ${clamped}%`,
+            gapStyle: `width: ${Math.max(0, 100 - clamped)}%`,
+            gapHitStyle: `left: ${clamped}%; width: ${Math.max(0, 100 - clamped)}%`,
+            showGap: clamped < 100,
+            achievedTooltip: formatQty(actual),
+            remainingTooltip: formatQty(Math.max(0, target - actual)),
             achievedLine: `${achievedQuantity} · ${this.formatPercent(pct)} now`,
             projectedLine: `${projectedQuantity} · ${projectionPace}`
         };

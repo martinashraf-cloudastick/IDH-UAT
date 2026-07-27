@@ -19,12 +19,15 @@ private class ETCTargetAggregationRunnerTest {
     static void runForTimeCard_completesSmallScope() {
         disableTriggersBeforeInsert();
 
+        String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+          String.valueOf(Math.abs(Crypto.getRandomInteger()));
         User u = new User(
             Alias = 'runOk',
             Email = 'runok@test.com',
             LastName = 'Runner',
             ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
-            UserName = 'etc_runok@test.com.' + DateTime.now().getTime(),
+            UserName = 'etc_runok@test.com.' + uniqueToken,
+            External_Id__c = 'RUNNER_' + uniqueToken,
             Company__c = 'IDH',
             EmailEncodingKey = 'UTF-8',
             LanguageLocaleKey = 'en_US',

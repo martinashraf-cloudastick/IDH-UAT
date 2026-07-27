@@ -36,12 +36,15 @@ private class EmployeeTimeCardCommissionServiceTest {
   @IsTest
   static void applyCommissionFields_calculatesWalkInExample() {
     Profile p = [SELECT Id, Name FROM Profile WHERE Name = :ROLE LIMIT 1];
+    String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+      String.valueOf(Math.abs(Crypto.getRandomInteger()));
     User u = new User(
       Alias = 'etccom',
       Email = 'etccom@test.com',
       LastName = 'CommTest',
       ProfileId = p.Id,
-      UserName = 'etc_comm@test.com.' + DateTime.now().getTime(),
+      UserName = 'etc_comm@test.com.' + uniqueToken,
+      External_Id__c = 'ETCCOMM_' + uniqueToken,
       Company__c = 'IDH',
       BusinessSegment__c = 'PM-Lab',
       EmailEncodingKey = 'UTF-8',
@@ -117,12 +120,15 @@ private class EmployeeTimeCardCommissionServiceTest {
 
   @IsTest
   static void applyAchievementsToTimeCard_writesZeroCommissionWithoutSettings() {
+    String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+      String.valueOf(Math.abs(Crypto.getRandomInteger()));
     User u = new User(
       Alias = 'etczro',
       Email = 'etczro@test.com',
       LastName = 'ZeroComm',
       ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
-      UserName = 'etc_zero@test.com.' + DateTime.now().getTime(),
+      UserName = 'etc_zero@test.com.' + uniqueToken,
+      External_Id__c = 'ETCCOMM_' + uniqueToken,
       Company__c = 'IDH',
       EmailEncodingKey = 'UTF-8',
       LanguageLocaleKey = 'en_US',
@@ -164,12 +170,15 @@ private class EmployeeTimeCardCommissionServiceTest {
   @IsTest
   static void applyCommissionFields_zeroWhenRevenueTierNotAchieved() {
     Profile p = [SELECT Id, Name FROM Profile WHERE Name = :ROLE LIMIT 1];
+    String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+      String.valueOf(Math.abs(Crypto.getRandomInteger()));
     User u = new User(
       Alias = 'etcnr',
       Email = 'etcnr@test.com',
       LastName = 'NoRevTier',
       ProfileId = p.Id,
-      UserName = 'etc_norev@test.com.' + DateTime.now().getTime(),
+      UserName = 'etc_norev@test.com.' + uniqueToken,
+      External_Id__c = 'ETCCOMM_' + uniqueToken,
       Company__c = 'IDH',
       BusinessSegment__c = 'PM-Lab',
       EmailEncodingKey = 'UTF-8',
@@ -237,12 +246,15 @@ private class EmployeeTimeCardCommissionServiceTest {
   @IsTest
   static void applyCommissionFields_roundsRevenueAchToQualifyForCorporateRate() {
     Profile p = [SELECT Id, Name FROM Profile WHERE Name = :ROLE LIMIT 1];
+    String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+      String.valueOf(Math.abs(Crypto.getRandomInteger()));
     User u = new User(
       Alias = 'etcrnd',
       Email = 'etcrnd@test.com',
       LastName = 'RoundAch',
       ProfileId = p.Id,
-      UserName = 'etc_round@test.com.' + DateTime.now().getTime(),
+      UserName = 'etc_round@test.com.' + uniqueToken,
+      External_Id__c = 'ETCCOMM_' + uniqueToken,
       Company__c = 'IDH',
       BusinessSegment__c = 'PM-Lab',
       EmailEncodingKey = 'UTF-8',
@@ -318,12 +330,15 @@ private class EmployeeTimeCardCommissionServiceTest {
   @IsTest
   static void applyCommissionFields_mostafaScenario_picksNAGrowthAt100Tier() {
     Profile p = [SELECT Id, Name FROM Profile WHERE Name = :ROLE LIMIT 1];
+    String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+      String.valueOf(Math.abs(Crypto.getRandomInteger()));
     User u = new User(
       Alias = 'etcmf',
       Email = 'etcmf@test.com',
       LastName = 'MostafaTest',
       ProfileId = p.Id,
-      UserName = 'etc_mostafa@test.com.' + DateTime.now().getTime(),
+      UserName = 'etc_mostafa@test.com.' + uniqueToken,
+      External_Id__c = 'ETCCOMM_' + uniqueToken,
       Company__c = 'IDH',
       BusinessSegment__c = 'PM-Lab',
       EmailEncodingKey = 'UTF-8',

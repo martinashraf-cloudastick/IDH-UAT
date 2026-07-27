@@ -414,8 +414,38 @@
                                                     <span class="pace-metric-card__title">{metric.label}</span>
                                                     <span class={metric.statusClass}>{metric.statusLabel}</span>
                                                 </div>
-                                                <div class="pace-metric-card__bar">
-                                                    <div class="pace-metric-card__fill" style={metric.barStyle}></div>
+                                                <div class="pace-metric-card__bar-wrap">
+                                                    <div class="pace-metric-card__bar">
+                                                        <div class="pace-metric-card__fill" style={metric.barStyle}></div>
+                                                        <template if:true={metric.showGap}>
+                                                            <div class="pace-metric-card__gap" style={metric.gapStyle}></div>
+                                                        </template>
+                                                    </div>
+                                                    <div
+                                                        class="pace-metric-card__hit pace-metric-card__hit_fill"
+                                                        style={metric.barStyle}
+                                                    >
+                                                        <div class="pace-bar-bubble pace-bar-bubble_achieved" role="tooltip">
+                                                            <span class="pace-bar-bubble__label">Achieved</span>
+                                                            <span class="pace-bar-bubble__value">{metric.achievedTooltip}</span>
+                                                        </div>
+                                                    </div>
+                                                    <template if:true={metric.showGap}>
+                                                        <div
+                                                            class="pace-metric-card__hit pace-metric-card__hit_gap"
+                                                            style={metric.gapHitStyle}
+                                                        >
+                                                            <div
+                                                                class="pace-bar-bubble pace-bar-bubble_remaining"
+                                                                role="tooltip"
+                                                            >
+                                                                <span class="pace-bar-bubble__label">Remaining</span>
+                                                                <span class="pace-bar-bubble__value"
+                                                                    >{metric.remainingTooltip}</span
+                                                                >
+                                                            </div>
+                                                        </div>
+                                                    </template>
                                                 </div>
                                                 <div class="pace-metric-card__nums">
                                                     <p class="pace-metric-card__line">
@@ -528,6 +558,7 @@
                             year={selectedYear}
                             month={selectedMonthNumber}
                             employee-name={detail.employeeName}
+                            employee-company={employeeCompanyLabel}
                         ></c-employee-pace-mtd-ytd>
                     </template>
                 </template>

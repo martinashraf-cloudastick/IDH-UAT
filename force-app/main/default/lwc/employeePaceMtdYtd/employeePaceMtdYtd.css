@@ -33,6 +33,43 @@
     margin: 0 0 0.5rem;
 }
 
+.mtd-hero {
+    margin: 0 0 0.75rem;
+}
+
+.mtd-hero__eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--pace-muted);
+    margin: 0 0 0.35rem;
+}
+
+.mtd-hero__employee {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--pace-text);
+    margin: 0 0 0.25rem;
+}
+
+.mtd-hero__company {
+    color: var(--pace-accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.mtd-hero__days {
+    color: var(--pace-muted);
+    font-size: 0.85rem;
+    margin: 0 0 0.85rem;
+}
+
 .pace-chip-row {
     display: flex;
     flex-wrap: wrap;
@@ -154,25 +191,122 @@
     text-transform: none;
 }
 
+.pace-metric-card__bar-wrap {
+    position: relative;
+    margin-bottom: 0.65rem;
+    padding-top: 0.15rem;
+}
+
 .pace-metric-card__bar {
     height: 14px;
     background: var(--pace-surface-2);
     border-radius: 999px;
     overflow: hidden;
-    margin-bottom: 0.65rem;
+    display: flex;
+    width: 100%;
 }
 
 .pace-metric-card__fill {
     height: 100%;
     background: linear-gradient(90deg, #22d3ee, #38bdf8);
-    border-radius: 999px;
+    border-radius: 999px 0 0 999px;
     min-width: 2px;
+    flex-shrink: 0;
+}
+
+.pace-metric-card__gap {
+    height: 100%;
+    flex-shrink: 0;
+    background: transparent;
+}
+
+.pace-metric-card__hit {
+    position: absolute;
+    top: 0.15rem;
+    height: 14px;
+    z-index: 2;
+}
+
+.pace-metric-card__hit_fill {
+    left: 0;
+}
+
+.pace-metric-card__hit_gap {
+    /* left/width set inline via gapHitStyle */
+}
+
+.pace-bar-bubble {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%) translateY(6px) scale(0.96);
+    opacity: 0;
+    pointer-events: none;
+    min-width: 5.5rem;
+    padding: 0.4rem 0.55rem 0.45rem;
+    border-radius: 10px;
+    background: #0f172a;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    box-shadow: 0 10px 28px rgba(2, 6, 23, 0.55);
+    text-align: center;
+    transition:
+        opacity 0.18s ease,
+        transform 0.18s ease;
+    z-index: 5;
+}
+
+.pace-bar-bubble::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: #0f172a;
+}
+
+.pace-bar-bubble__label {
+    display: block;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 0.15rem;
+}
+
+.pace-bar-bubble__value {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 800;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.pace-bar-bubble_achieved .pace-bar-bubble__value {
+    color: #4ade80;
+}
+
+.pace-bar-bubble_remaining .pace-bar-bubble__value {
+    color: #fde68a;
+}
+
+.pace-metric-card__hit:hover .pace-bar-bubble,
+.pace-metric-card__hit:focus-within .pace-bar-bubble {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .pace-metric-card__hit {
+        cursor: pointer;
+    }
 }
 
 .pace-metric-card__headline {
     margin: 0;
     font-size: 1.05rem;
-    font-weight: 800;
+    font-weight: 400;
     line-height: 1.35;
     color: var(--pace-text);
     display: flex;
@@ -182,8 +316,9 @@
 }
 
 .pace-metric-card__period,
-.pace-metric-card__metric-name {
-    font-weight: 800;
+.pace-metric-card__metric-name,
+.pace-metric-card__channel {
+    font-weight: 400;
     color: var(--pace-text);
 }
 
@@ -193,13 +328,13 @@
 }
 
 .pace-metric-card__target {
-    color: #f87171;
+    color: #fde68a;
     font-weight: 800;
 }
 
 .pace-metric-card__sep {
     color: var(--pace-muted);
-    font-weight: 700;
+    font-weight: 400;
 }
 
 .pace-pill {
@@ -212,8 +347,14 @@
 }
 
 .pace-pill_pct {
-    background: rgba(56, 189, 248, 0.2);
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    padding: 0.28rem 0.55rem;
+    border-radius: 8px;
+    background: rgba(56, 189, 248, 0.22);
     color: #7dd3fc;
+    line-height: 1.1;
 }
 
 .pace-projection {
@@ -391,6 +532,10 @@
 }
 
 @media (min-width: 1024px) {
+    .mtd-hero__employee {
+        font-size: 1.85rem;
+    }
+
     .pace-brand-metrics {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }

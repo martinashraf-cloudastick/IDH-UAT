@@ -1,0 +1,16 @@
+ The employee’s name should appear like this
+ 
+ Add sentence Working Days instead of WD 
+ Add sentence in June's Payroll beside Expected ﬁnal EGP 
+ 
+ 
+ 
+ 
+This section should appear as follows, in a large, bold font
+MTD Revenue EGP 68,894,687 / MTD Target EGP 76,376,083
+Move remaining EGP 7,481,396 to be under the % of achievements 
+Same format should be applied on visits & corporates tables & YTD 
+The bar should be wider than this so that it is clearly visible to the user
+ 
+Same format should be applied on visits & corporates tables & YTD 
+ 

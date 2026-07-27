@@ -7,12 +7,15 @@ private class EmployeeTimeCardPaceControllerTest {
 
   private static User createUser(String company) {
     Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+    String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+      String.valueOf(Math.abs(Crypto.getRandomInteger()));
     User u = new User(
       Alias = 'pace',
       Email = 'pace@test.com',
       LastName = 'PaceTest',
       ProfileId = p.Id,
-      UserName = 'pace_test@test.com.' + DateTime.now().getTime(),
+      UserName = 'pace_test@test.com.' + uniqueToken,
+      External_Id__c = 'PACE_' + uniqueToken,
       Company__c = company,
       EmailEncodingKey = 'UTF-8',
       LanguageLocaleKey = 'en_US',
@@ -398,10 +401,10 @@ private class EmployeeTimeCardPaceControllerTest {
   @IsTest
   static void getPaceDetail_returnsDataForCurrentUser() {
     User u = createUser();
-    Employee_Time_Card__c etc = createTimeCard(u.Id, 5000, 100000);
-    createDayEntries(etc.Id, 5, 22);
-
+    Employee_Time_Card__c etc;
     System.runAs(u) {
+      etc = createTimeCard(u.Id, 5000, 100000);
+      createDayEntries(etc.Id, 5, 22);
       EmployeeTimeCardPaceService.PaceDetailResult detail = EmployeeTimeCardPaceController.getPaceDetail(
         2026,
         5,
@@ -647,14 +650,14 @@ private class EmployeeTimeCardPaceControllerTest {
   @IsTest
   static void buildPaceDetail_alBorgUser_marksIneligibleBrandsNotApplicable() {
     User u = createUser('Al Borg');
-    Employee_Time_Card__c etc = createTimeCard(u.Id, 5000, 100000);
-    etc.Al_Borg_Walk_in_Revenue_Target__c = 50000;
-    etc.Al_Borg_Walk_in_Revenue__c = 5000;
-    etc.Al_Borg_Walk_in_Revenue_Ach__c = 10;
-    update etc;
-    createDayEntries(etc.Id, 5, 22);
-
+    Employee_Time_Card__c etc;
     System.runAs(u) {
+      etc = createTimeCard(u.Id, 5000, 100000);
+      etc.Al_Borg_Walk_in_Revenue_Target__c = 50000;
+      etc.Al_Borg_Walk_in_Revenue__c = 5000;
+      etc.Al_Borg_Walk_in_Revenue_Ach__c = 10;
+      update etc;
+      createDayEntries(etc.Id, 5, 22);
       EmployeeTimeCardPaceService.PaceDetailResult detail = EmployeeTimeCardPaceController.getPaceDetail(
         2026,
         5,
@@ -736,12 +739,15 @@ private class EmployeeTimeCardPaceControllerTest {
     // Verify that the new score ladder (PM-Lab, non-IDH) projects correctly:
     //   score 2 (revenue only) → 50% salary; score 3 (revenue + visits) → 100% salary
     Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+    String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+      String.valueOf(Math.abs(Crypto.getRandomInteger()));
     User u = new User(
       Alias = 'pmlab',
       Email = 'pmlab@test.com',
       LastName = 'PmLabPace',
       ProfileId = p.Id,
-      UserName = 'pm_lab_pace@test.com.' + DateTime.now().getTime(),
+      UserName = 'pm_lab_pace@test.com.' + uniqueToken,
+      External_Id__c = 'PACE_' + uniqueToken,
       Company__c = 'Al Borg',
       BusinessSegment__c = 'PM-Lab',
       EmailEncodingKey = 'UTF-8',

@@ -20,12 +20,15 @@ private class EmployeeTimeCardAutrAggQueueableTest {
         disableTriggersBeforeInsert();
 
         Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+          String.valueOf(Math.abs(Crypto.getRandomInteger()));
         User u = new User(
             Alias = 'etcQ',
             Email = 'etcq@test.com',
             LastName = 'QueueUser',
             ProfileId = p.Id,
-            UserName = 'etc_queue@test.com.' + DateTime.now().getTime(),
+            UserName = 'etc_queue@test.com.' + uniqueToken,
+            External_Id__c = 'QUEUEABLE_' + uniqueToken,
             Company__c = 'IDH',
             EmailEncodingKey = 'UTF-8',
             LanguageLocaleKey = 'en_US',
@@ -81,12 +84,15 @@ private class EmployeeTimeCardAutrAggQueueableTest {
 
     @IsTest
     static void execute_exception_recordsFailure() {
+        String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+          String.valueOf(Math.abs(Crypto.getRandomInteger()));
         User u = new User(
             Alias = 'etcQe',
             Email = 'etcqe@test.com',
             LastName = 'QueueErr',
             ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
-            UserName = 'etc_qe@test.com.' + DateTime.now().getTime(),
+            UserName = 'etc_qe@test.com.' + uniqueToken,
+            External_Id__c = 'QUEUEABLE_' + uniqueToken,
             Company__c = 'IDH',
             EmailEncodingKey = 'UTF-8',
             LanguageLocaleKey = 'en_US',

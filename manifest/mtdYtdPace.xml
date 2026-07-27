@@ -1,9 +1,33 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
-        <members>EmployeeTimeCardMtdYtdService</members>
         <members>EmployeeTimeCardMtdYtdController</members>
         <members>EmployeeTimeCardMtdYtdControllerTest</members>
+        <members>EmployeeTimeCardMtdYtdService</members>
+        <members>EmployeeTimeCardPaceController</members>
+        <members>EmployeeTimeCardPaceControllerTest</members>
+        <members>EmployeeTimeCardPaceExportController</members>
+        <members>EmployeeTimeCardPaceExportService</members>
+        <members>EmployeeTimeCardPaceExportServiceTest</members>
+        <members>EmployeeTimeCardPaceService</members>
+        <members>EmployeeTimeCardPaceTeamQuery</members>
+        <members>EmployeePaceHierarchyService</members>
+        <members>EmployeePaceHierarchyServiceTest</members>
+        <members>CommissionSchemeLookupServiceTest</members>
+        <members>CommissionSchemeLookupService</members>
+        <members>ETCScoreCommissionService</members>
+        <members>EmployeeTimeCardTargetCalculationService</members>
+        <members>EmployeeTimeCardCommissionService</members>
+        <members>EmployeeTimeCardTargetAutrAggregator</members>
+        <members>ETCTargetAggCheckpointService</members>
+        <members>ETCTargetAggregationRunner</members>
+        <members>EmployeeTimeCardAutrAggQueueable</members>
+        <members>EmployeeTimeCardAutrAggQueueableTest</members>
+        <members>EmployeeTimeCardTargetAutrAggregatorTest</members>
+        <members>ETCTargetAggregationRunnerTest</members>
+        <members>ETCTargetAggCheckpointSvcTest</members>
+        <members>ETCScoreCommissionSvcTest</members>
+        <members>EmployeeTimeCardCommissionServiceTest</members>
         <name>ApexClass</name>
     </types>
     <types>

@@ -1,6 +1,14 @@
 <template>
     <section class="mtd-ytd-root">
-        <h2 class="pace-section-title">{sectionTitle}</h2>
+        <header class="mtd-hero">
+            <p class="mtd-hero__eyebrow">MTD / YTD</p>
+            <template if:true={hasEmployeeName}>
+                <p class="mtd-hero__employee">{employeeName}</p>
+            </template>
+            <template if:true={hasEmployeeCompany}>
+                <p class="mtd-hero__company">{employeeCompany}</p>
+            </template>
+        </header>
 
         <div class="pace-chip-row" role="group" aria-label="Period">
             <button type="button" class={mtdChipClass} data-mode="mtd" onclick={handleModeChip}>
@@ -45,7 +53,7 @@
                     </template>
                 </div>
 
-                <p class="pace-wd-meta">{workingDaysLabel}</p>
+                <p class="mtd-hero__days">{workingDaysLabel}</p>
 
                 <template if:true={showYtdEmpty}>
                     <div class="pace-empty">
@@ -71,16 +79,40 @@
                                         </template>
                                     </div>
                                 </div>
-                                <div class="pace-metric-card__bar">
-                                    <div class="pace-metric-card__fill" style={metric.barStyle}></div>
+                                <div class="pace-metric-card__bar-wrap">
+                                    <div class="pace-metric-card__bar" role="img" aria-label={metric.pctLabel}>
+                                        <div class="pace-metric-card__fill" style={metric.barStyle}></div>
+                                        <template if:true={metric.showGap}>
+                                            <div class="pace-metric-card__gap" style={metric.gapStyle}></div>
+                                        </template>
+                                    </div>
+                                    <div class="pace-metric-card__hit pace-metric-card__hit_fill" style={metric.barStyle}>
+                                        <div class="pace-bar-bubble pace-bar-bubble_achieved" role="tooltip">
+                                            <span class="pace-bar-bubble__label">Achieved</span>
+                                            <span class="pace-bar-bubble__value">{metric.actualLabel}</span>
+                                        </div>
+                                    </div>
+                                    <template if:true={metric.showGap}>
+                                        <div
+                                            class="pace-metric-card__hit pace-metric-card__hit_gap"
+                                            style={metric.gapHitStyle}
+                                        >
+                                            <div class="pace-bar-bubble pace-bar-bubble_remaining" role="tooltip">
+                                                <span class="pace-bar-bubble__label">Remaining</span>
+                                                <span class="pace-bar-bubble__value">{metric.remainingTooltip}</span>
+                                            </div>
+                                        </div>
+                                    </template>
                                 </div>
                                 <p class="pace-metric-card__headline">
                                     <span class="pace-metric-card__period">{metric.periodLabel}</span>
                                     <span class="pace-metric-card__metric-name">{metric.metricLabel}</span>
+                                    <span class="pace-metric-card__channel">{metric.channelLabel}</span>
                                     <span class="pace-metric-card__actual">{metric.actualLabel}</span>
                                     <span class="pace-metric-card__sep">/</span>
                                     <span class="pace-metric-card__period">{metric.periodLabel}</span>
-                                    <span class="pace-metric-card__metric-name">Target</span>
+                                    <span class="pace-metric-card__metric-name">{metric.targetMetricLabel}</span>
+                                    <span class="pace-metric-card__channel">{metric.channelLabel}</span>
                                     <span class="pace-metric-card__target">{metric.targetLabel}</span>
                                 </p>
                             </article>
@@ -115,12 +147,12 @@
                                         <tr>
                                             <th scope="col" class="autr-th">Employee</th>
                                             <th scope="col" class="autr-th">Profile</th>
-                                            <th scope="col" class="autr-th">Account Ext ID</th>
+                                            <th scope="col" class="autr-th">Account Ext ID Clean Region</th>
                                             <th scope="col" class="autr-th">Account</th>
                                             <th scope="col" class="autr-th">Specialty</th>
                                             <th scope="col" class="autr-th">Category</th>
-                                            <th scope="col" class="autr-th autr-th_num">Revenue</th>
-                                            <th scope="col" class="autr-th autr-th_num">Target</th>
+                                            <th scope="col" class="autr-th autr-th_num">{revenueColumnLabel}</th>
+                                            <th scope="col" class="autr-th autr-th_num">{targetColumnLabel}</th>
                                             <th scope="col" class={achSortHeaderClass}>
                                                 <button
                                                     type="button"
@@ -131,8 +163,8 @@
                                                     {achPercentColumnLabel}
                                                 </button>
                                             </th>
-                                            <th scope="col" class="autr-th autr-th_num">Visits</th>
-                                            <th scope="col" class="autr-th autr-th_num">Visit Target</th>
+                                            <th scope="col" class="autr-th autr-th_num">{visitsColumnLabel}</th>
+                                            <th scope="col" class="autr-th autr-th_num">{visitTargetColumnLabel}</th>
                                             <th scope="col" class={visitAchSortHeaderClass}>
                                                 <button
                                                     type="button"
@@ -140,7 +172,7 @@
                                                     data-sort-key="visitAchPercent"
                                                     onclick={handleAccountSort}
                                                 >
-                                                    Visits Ach%
+                                                    {visitAchColumnLabel}
                                                 </button>
                                             </th>
                                             <th scope="col" class="autr-th autr-th_num">Test / visit</th>

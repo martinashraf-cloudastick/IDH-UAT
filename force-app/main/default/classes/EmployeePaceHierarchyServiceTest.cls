@@ -3,6 +3,8 @@ private class EmployeePaceHierarchyServiceTest {
 
   private static User createTestUser(String lastName, Id managerId) {
     Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+    String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+      String.valueOf(Math.abs(Crypto.getRandomInteger()));
     User u = new User(
       Alias = lastName.substring(0, Math.min(8, lastName.length())),
       Email = lastName.toLowerCase().replaceAll('[^a-z0-9]', '') + '@test.example.com',
@@ -10,12 +12,13 @@ private class EmployeePaceHierarchyServiceTest {
       ProfileId = p.Id,
       UserName = lastName.toLowerCase().replaceAll('[^a-z0-9]', '') +
         '_hiertest@test.example.com.' +
-        DateTime.now().getTime(),
+        uniqueToken,
       EmailEncodingKey = 'UTF-8',
       LanguageLocaleKey = 'en_US',
       LocaleSidKey = 'en_US',
       TimeZoneSidKey = 'America/Los_Angeles',
-      ManagerId = managerId
+      ManagerId = managerId,
+      External_Id__c = 'HIER_' + uniqueToken
     );
     insert u;
     return u;

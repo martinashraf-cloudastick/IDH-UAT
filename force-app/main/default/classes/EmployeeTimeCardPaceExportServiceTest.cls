@@ -146,12 +146,15 @@ private class EmployeeTimeCardPaceExportServiceTest {
 
   private static User createUser(String company) {
     Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+    String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+      String.valueOf(Math.abs(Crypto.getRandomInteger()));
     User u = new User(
       Alias = 'pex',
       Email = 'pex@test.com',
       LastName = 'ExportTest',
       ProfileId = p.Id,
-      UserName = 'pex_test@test.com.' + DateTime.now().getTime(),
+      UserName = 'pex_test@test.com.' + uniqueToken,
+      External_Id__c = 'EXPORT_' + uniqueToken,
       Company__c = company,
       EmailEncodingKey = 'UTF-8',
       LanguageLocaleKey = 'en_US',

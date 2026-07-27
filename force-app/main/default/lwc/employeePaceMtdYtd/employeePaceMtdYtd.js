@@ -19,6 +19,7 @@ export default class EmployeePaceMtdYtd extends LightningElement {
     _year;
     _month;
     _employeeName;
+    _employeeCompany;
 
     result;
     isLoading = false;
@@ -64,9 +65,20 @@ export default class EmployeePaceMtdYtd extends LightningElement {
         this._employeeName = value;
     }
 
-    get sectionTitle() {
-        const name = this._employeeName ? ` · ${this._employeeName}` : '';
-        return `MTD / YTD${name}`;
+    @api
+    get employeeCompany() {
+        return this._employeeCompany;
+    }
+    set employeeCompany(value) {
+        this._employeeCompany = value;
+    }
+
+    get hasEmployeeName() {
+        return Boolean(this._employeeName);
+    }
+
+    get hasEmployeeCompany() {
+        return Boolean(this._employeeCompany);
     }
 
     get isMtdMode() {
@@ -93,13 +105,59 @@ export default class EmployeePaceMtdYtd extends LightningElement {
         return !this.ytdEnabled;
     }
 
+    get visibleBrandDefs() {
+        const byKey = new Map((this.result?.brands ?? []).map((b) => [b.brandKey, b]));
+        const withActivity = BRANDS.filter(
+            (def) => def.key !== 'total' && this.brandHasActivity(byKey.get(def.key))
+        );
+        if (withActivity.length === 0) {
+            return BRANDS.filter((def) => def.key === 'total' && byKey.has('total'));
+        }
+        // One brand only → skip Total; multiple → Total + active brands
+        if (withActivity.length === 1) {
+            return withActivity;
+        }
+        const total = BRANDS.find((def) => def.key === 'total');
+        return total && byKey.has('total') ? [total, ...withActivity] : withActivity;
+    }
+
     get brandTabs() {
-        return BRANDS.map((b) => ({
+        return this.visibleBrandDefs.map((b) => ({
             key: b.key,
             label: b.label,
             active: b.key === this.activeBrandKey,
             className: b.key === this.activeBrandKey ? 'brand-tab active' : 'brand-tab'
         }));
+    }
+
+    brandHasActivity(brand) {
+        if (!brand) {
+            return false;
+        }
+        const n = (v) => Number(v) || 0;
+        const mtd = brand.mtd;
+        if (mtd && (n(mtd.revenue) || n(mtd.target) || n(mtd.visits) || n(mtd.visitTarget))) {
+            return true;
+        }
+        const corp = brand.mtdCorporate;
+        if (
+            corp &&
+            (n(corp.revenue) || n(corp.target) || n(corp.visits) || n(corp.visitTarget))
+        ) {
+            return true;
+        }
+        const ytd = brand.ytd;
+        if (ytd && (n(ytd.ytdRevenue) || n(ytd.ytdTarget) || n(ytd.fyTarget))) {
+            return true;
+        }
+        const ytdCorp = brand.ytdCorporate;
+        if (
+            ytdCorp &&
+            (n(ytdCorp.ytdRevenue) || n(ytdCorp.ytdTarget) || n(ytdCorp.fyTarget))
+        ) {
+            return true;
+        }
+        return false;
     }
 
     get showContent() {
@@ -139,69 +197,144 @@ export default class EmployeePaceMtdYtd extends LightningElement {
 
     get mtdMetricCards() {
         const mtd = this.activeBrand?.mtd;
-        if (!mtd) {
+        const mtdCorp = this.activeBrand?.mtdCorporate;
+        if (!mtd && !mtdCorp) {
             return [];
         }
-        const revPct = mtd.achPercent ?? 0;
-        const visPct = mtd.visitAchPercent ?? 0;
-        return [
-            this.buildMoneyMetricCard({
-                key: 'rev',
-                label: 'Walk-in Revenue',
-                periodLabel: 'MTD',
-                metricLabel: 'Revenue',
-                pct: revPct,
-                actual: mtd.revenue,
-                target: mtd.target,
-                remaining: mtd.remainingRevenue
-            }),
-            this.buildCountMetricCard({
-                key: 'vis',
-                label: 'Walk-in Visits',
-                periodLabel: 'MTD',
-                metricLabel: 'Visits',
-                pct: visPct,
-                actual: mtd.visits,
-                target: mtd.visitTarget,
-                remaining: mtd.remainingVisits
-            })
-        ];
+        const cards = [];
+        if (mtd) {
+            cards.push(
+                this.buildMoneyMetricCard({
+                    key: 'wi-rev',
+                    label: 'Walk-in Revenue',
+                    periodLabel: 'MTD',
+                    metricLabel: 'Revenue',
+                    channelLabel: 'Walk-in',
+                    targetMetricLabel: 'Target',
+                    pct: mtd.achPercent ?? 0,
+                    actual: mtd.revenue,
+                    target: mtd.target,
+                    remaining: mtd.remainingRevenue
+                }),
+                this.buildCountMetricCard({
+                    key: 'wi-vis',
+                    label: 'Walk-in Visits',
+                    periodLabel: 'MTD',
+                    metricLabel: 'Visits',
+                    channelLabel: 'Walk-in',
+                    targetMetricLabel: 'Visit Target',
+                    pct: mtd.visitAchPercent ?? 0,
+                    actual: mtd.visits,
+                    target: mtd.visitTarget,
+                    remaining: mtd.remainingVisits
+                })
+            );
+        }
+        if (mtdCorp) {
+            cards.push(
+                this.buildMoneyMetricCard({
+                    key: 'corp-rev',
+                    label: 'Corporate Revenue',
+                    periodLabel: 'MTD',
+                    metricLabel: 'Revenue',
+                    channelLabel: 'Corporate',
+                    targetMetricLabel: 'Target',
+                    pct: mtdCorp.achPercent ?? 0,
+                    actual: mtdCorp.revenue,
+                    target: mtdCorp.target,
+                    remaining: mtdCorp.remainingRevenue
+                }),
+                this.buildCountMetricCard({
+                    key: 'corp-vis',
+                    label: 'Corporate Visits',
+                    periodLabel: 'MTD',
+                    metricLabel: 'Visits',
+                    channelLabel: 'Corporate',
+                    targetMetricLabel: 'Visit Target',
+                    pct: mtdCorp.visitAchPercent ?? 0,
+                    actual: mtdCorp.visits,
+                    target: mtdCorp.visitTarget,
+                    remaining: mtdCorp.remainingVisits
+                })
+            );
+        }
+        return cards;
     }
 
     get activeYtd() {
         return this.activeBrand?.ytd || this.result?.ytd;
     }
 
+    get activeYtdCorporate() {
+        return this.activeBrand?.ytdCorporate;
+    }
+
     get ytdMetricCards() {
         const ytd = this.activeYtd;
-        if (!ytd) {
+        const ytdCorp = this.activeYtdCorporate;
+        if (!ytd && !ytdCorp) {
             return [];
         }
-        const achPct = ytd.ytdAchPercent ?? 0;
-        const closePct = ytd.expectedClosingPercent ?? 0;
-        return [
-            this.buildMoneyMetricCard({
-                key: 'rev',
-                label: 'YTD Revenue',
-                periodLabel: 'YTD',
-                metricLabel: 'Revenue',
-                pct: achPct,
-                actual: ytd.ytdRevenue,
-                target: ytd.ytdTarget,
-                remaining: ytd.ytdRemaining
-            }),
-            this.buildMoneyMetricCard({
-                key: 'closing',
-                label: 'Expected Closing',
-                periodLabel: 'Closing',
-                metricLabel: 'Closing',
-                pct: closePct,
-                actual: ytd.expectedClosing,
-                target: ytd.fyTarget,
-                remaining: ytd.fyRemaining,
-                remainingLabel: 'FY Remaining'
-            })
-        ];
+        const cards = [];
+        if (ytd) {
+            cards.push(
+                this.buildMoneyMetricCard({
+                    key: 'wi-rev',
+                    label: 'YTD Walk-in Revenue',
+                    periodLabel: 'YTD',
+                    metricLabel: 'Revenue',
+                    channelLabel: 'Walk-in',
+                    targetMetricLabel: 'Target',
+                    pct: ytd.ytdAchPercent ?? 0,
+                    actual: ytd.ytdRevenue,
+                    target: ytd.ytdTarget,
+                    remaining: ytd.ytdRemaining
+                }),
+                this.buildMoneyMetricCard({
+                    key: 'wi-closing',
+                    label: 'Expected Closing Walk-in',
+                    periodLabel: 'Closing',
+                    metricLabel: 'Closing',
+                    channelLabel: 'Walk-in',
+                    targetMetricLabel: 'FY Target',
+                    pct: ytd.expectedClosingPercent ?? 0,
+                    actual: ytd.expectedClosing,
+                    target: ytd.fyTarget,
+                    remaining: ytd.fyRemaining,
+                    remainingLabel: 'FY Remaining'
+                })
+            );
+        }
+        if (ytdCorp) {
+            cards.push(
+                this.buildMoneyMetricCard({
+                    key: 'corp-rev',
+                    label: 'YTD Corporate Revenue',
+                    periodLabel: 'YTD',
+                    metricLabel: 'Revenue',
+                    channelLabel: 'Corporate',
+                    targetMetricLabel: 'Target',
+                    pct: ytdCorp.ytdAchPercent ?? 0,
+                    actual: ytdCorp.ytdRevenue,
+                    target: ytdCorp.ytdTarget,
+                    remaining: ytdCorp.ytdRemaining
+                }),
+                this.buildMoneyMetricCard({
+                    key: 'corp-closing',
+                    label: 'Expected Closing Corporate',
+                    periodLabel: 'Closing',
+                    metricLabel: 'Closing',
+                    channelLabel: 'Corporate',
+                    targetMetricLabel: 'FY Target',
+                    pct: ytdCorp.expectedClosingPercent ?? 0,
+                    actual: ytdCorp.expectedClosing,
+                    target: ytdCorp.fyTarget,
+                    remaining: ytdCorp.fyRemaining,
+                    remainingLabel: 'FY Remaining'
+                })
+            );
+        }
+        return cards;
     }
 
     buildMoneyMetricCard({
@@ -209,26 +342,38 @@ export default class EmployeePaceMtdYtd extends LightningElement {
         label,
         periodLabel,
         metricLabel,
+        channelLabel,
+        targetMetricLabel,
         pct,
         actual,
         target,
         remaining,
         remainingLabel
     }) {
+        const clamped = Math.min(100, Math.max(0, pct ?? 0));
+        const actualLabel = this.formatCurrencyAmount(actual);
+        const targetLabel = this.formatCurrencyAmount(target);
+        const remainingValue =
+            remaining != null ? this.formatCurrencyAmount(remaining) : null;
         return {
             key,
             label,
             pctLabel: this.formatPercent(pct),
             barStyle: this.barStyle(pct),
+            gapStyle: `width: ${Math.max(0, 100 - clamped)}%`,
+            gapHitStyle: `left: ${clamped}%; width: ${Math.max(0, 100 - clamped)}%`,
+            showGap: clamped < 100,
             periodLabel,
             metricLabel,
+            channelLabel,
+            targetMetricLabel: targetMetricLabel || 'Target',
             isCurrency: true,
-            actualLabel: this.formatCurrencyAmount(actual),
-            targetLabel: this.formatCurrencyAmount(target),
+            actualLabel,
+            targetLabel,
             remainingLabel: remainingLabel || 'Remaining',
-            remainingValue:
-                remaining != null ? this.formatCurrencyAmount(remaining) : null,
-            showRemaining: remaining != null
+            remainingValue,
+            showRemaining: remaining != null,
+            remainingTooltip: remainingValue || 'EGP 0'
         };
     }
 
@@ -237,24 +382,36 @@ export default class EmployeePaceMtdYtd extends LightningElement {
         label,
         periodLabel,
         metricLabel,
+        channelLabel,
+        targetMetricLabel,
         pct,
         actual,
         target,
         remaining
     }) {
+        const clamped = Math.min(100, Math.max(0, pct ?? 0));
+        const actualLabel = this.formatNumber(actual);
+        const targetLabel = this.formatNumber(target);
+        const remainingValue = remaining != null ? this.formatNumber(remaining) : null;
         return {
             key,
             label,
             pctLabel: this.formatPercent(pct),
             barStyle: this.barStyle(pct),
+            gapStyle: `width: ${Math.max(0, 100 - clamped)}%`,
+            gapHitStyle: `left: ${clamped}%; width: ${Math.max(0, 100 - clamped)}%`,
+            showGap: clamped < 100,
             periodLabel,
             metricLabel,
+            channelLabel,
+            targetMetricLabel: targetMetricLabel || 'Visit Target',
             isCurrency: false,
-            actualLabel: this.formatNumber(actual),
-            targetLabel: this.formatNumber(target),
+            actualLabel,
+            targetLabel,
             remainingLabel: 'Remaining',
-            remainingValue: remaining != null ? this.formatNumber(remaining) : null,
-            showRemaining: remaining != null
+            remainingValue,
+            showRemaining: remaining != null,
+            remainingTooltip: remainingValue || '0'
         };
     }
 
@@ -344,6 +501,26 @@ export default class EmployeePaceMtdYtd extends LightningElement {
         return this.isYtdMode ? 'YTD Ach%' : 'MTD Ach%';
     }
 
+    get revenueColumnLabel() {
+        return this.isYtdMode ? 'YTD Revenue' : 'MTD Revenue';
+    }
+
+    get targetColumnLabel() {
+        return this.isYtdMode ? 'YTD Target' : 'MTD Target';
+    }
+
+    get visitsColumnLabel() {
+        return this.isYtdMode ? 'YTD Visits' : 'MTD Visits';
+    }
+
+    get visitTargetColumnLabel() {
+        return this.isYtdMode ? 'YTD Visit Target' : 'MTD Visit Target';
+    }
+
+    get visitAchColumnLabel() {
+        return this.isYtdMode ? 'YTD Visits Ach%' : 'MTD Visits Ach%';
+    }
+
     get achSortHeaderClass() {
         return this.accountSortHeaderClass('achPercent');
     }
@@ -366,11 +543,15 @@ export default class EmployeePaceMtdYtd extends LightningElement {
             const mtdVisitTarget = ratio > 0 ? visitTarget * ratio : visitTarget;
             const achPercent = this.achievementPercent(revenue, mtdTarget);
             const visitAchPercent = this.achievementPercent(visits, mtdVisitTarget);
+            const extId = r.accountExtId || '—';
+            const region = r.accountRegion;
+            const accountExtIdLabel =
+                region && extId !== '—' ? `${extId} · ${region}` : extId;
             return {
                 key: r.autrId || `${r.accountExtId || 'row'}-${index}`,
                 employeeName: r.employeeName || '—',
                 profileName: r.profileName || '—',
-                accountExtId: r.accountExtId || '—',
+                accountExtId: accountExtIdLabel,
                 accountName: r.accountName || '—',
                 specialty: r.specialty || '—',
                 category: r.category || '—',
@@ -503,8 +684,11 @@ export default class EmployeePaceMtdYtd extends LightningElement {
     }
 
     syncActiveBrand() {
-        const keys = (this.result?.brands ?? []).map((b) => b.brandKey);
-        if (keys.length && !keys.includes(this.activeBrandKey)) {
+        const keys = this.visibleBrandDefs.map((b) => b.key);
+        if (!keys.length) {
+            return;
+        }
+        if (!keys.includes(this.activeBrandKey)) {
             this.activeBrandKey = keys.includes('total') ? 'total' : keys[0];
         }
     }

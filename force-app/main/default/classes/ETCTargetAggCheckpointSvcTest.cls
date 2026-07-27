@@ -20,12 +20,15 @@ private class ETCTargetAggCheckpointSvcTest {
 
     @IsTest
     static void saveAndLoad_restoresCheckpoint() {
+        String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+          String.valueOf(Math.abs(Crypto.getRandomInteger()));
         User u = new User(
             Alias = 'chkpt',
             Email = 'chkpt@test.com',
             LastName = 'Checkpoint',
             ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
-            UserName = 'etc_chkpt@test.com.' + DateTime.now().getTime(),
+            UserName = 'etc_chkpt@test.com.' + uniqueToken,
+            External_Id__c = 'CHECKPT_' + uniqueToken,
             Company__c = 'IDH',
             EmailEncodingKey = 'UTF-8',
             LanguageLocaleKey = 'en_US',
@@ -66,12 +69,15 @@ private class ETCTargetAggCheckpointSvcTest {
 
     @IsTest
     static void save_exceedsMaxPasses_throws() {
+        String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+          String.valueOf(Math.abs(Crypto.getRandomInteger()));
         User u = new User(
             Alias = 'chkMx',
             Email = 'chkmx@test.com',
             LastName = 'MaxPass',
             ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
-            UserName = 'etc_chkmx@test.com.' + DateTime.now().getTime(),
+            UserName = 'etc_chkmx@test.com.' + uniqueToken,
+            External_Id__c = 'CHECKPT_' + uniqueToken,
             Company__c = 'IDH',
             EmailEncodingKey = 'UTF-8',
             LanguageLocaleKey = 'en_US',
@@ -103,12 +109,15 @@ private class ETCTargetAggCheckpointSvcTest {
 
     @IsTest
     static void clear_removesCheckpointFields() {
+        String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+          String.valueOf(Math.abs(Crypto.getRandomInteger()));
         User u = new User(
             Alias = 'chkCl',
             Email = 'chkcl@test.com',
             LastName = 'Clear',
             ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
-            UserName = 'etc_chkcl@test.com.' + DateTime.now().getTime(),
+            UserName = 'etc_chkcl@test.com.' + uniqueToken,
+            External_Id__c = 'CHECKPT_' + uniqueToken,
             Company__c = 'IDH',
             EmailEncodingKey = 'UTF-8',
             LanguageLocaleKey = 'en_US',
@@ -141,12 +150,15 @@ private class ETCTargetAggCheckpointSvcTest {
 
     @IsTest
     static void hasInProgressCheckpoint_detectsSavedCheckpoint() {
+        String uniqueToken = String.valueOf(DateTime.now().getTime()) +
+          String.valueOf(Math.abs(Crypto.getRandomInteger()));
         User u = new User(
             Alias = 'chkIp',
             Email = 'chkip@test.com',
             LastName = 'InProg',
             ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
-            UserName = 'etc_chkip@test.com.' + DateTime.now().getTime(),
+            UserName = 'etc_chkip@test.com.' + uniqueToken,
+            External_Id__c = 'CHECKPT_' + uniqueToken,
             Company__c = 'IDH',
             EmailEncodingKey = 'UTF-8',
             LanguageLocaleKey = 'en_US',
