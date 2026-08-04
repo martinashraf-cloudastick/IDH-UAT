@@ -1320,6 +1320,50 @@
     background: rgba(56, 189, 248, 0.12);
 }
 
+.pace-team-card-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.pace-team-accounts-panel {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 0 0 1.25rem;
+}
+
+.pace-team-accounts-panel .autr-table-wrap {
+    width: 100%;
+}
+
+.pace-loading_compact {
+    padding: 0.75rem;
+}
+
+.pace-team-card__head-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.pace-team-card__expand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--pace-tap);
+    min-height: var(--pace-tap);
+    border: 1px solid var(--pace-surface-2);
+    border-radius: 8px;
+    background: var(--pace-surface-2);
+    color: var(--pace-text);
+    cursor: pointer;
+}
+
+.pace-team-card__expand:hover {
+    border-color: var(--pace-accent);
+    color: var(--pace-accent);
+}
+
 .pace-team-card {
     background: var(--pace-surface);
     border-radius: var(--pace-radius);

@@ -1,0 +1,132 @@
+.autr-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+    border: 1px solid var(--pace-surface-2, #334155);
+    background: var(--pace-surface, #0f172a);
+}
+
+.autr-table-wrap_compact {
+    margin-top: 0.5rem;
+}
+
+.autr-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+    font-size: 0.75rem;
+}
+
+.autr-th,
+.autr-td {
+    padding: 0.55rem 0.65rem;
+    text-align: left;
+    border-bottom: 1px solid var(--pace-surface-2, #334155);
+    white-space: nowrap;
+    color: var(--pace-text, #f1f5f9);
+}
+
+.autr-th {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--pace-muted, #94a3b8);
+    background: rgba(15, 23, 42, 0.45);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.autr-th_num,
+.autr-td_num {
+    text-align: right;
+}
+
+.autr-th_sortable {
+    padding: 0;
+}
+
+.autr-sort-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    width: 100%;
+    justify-content: flex-end;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.65rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+
+.autr-sort-btn:hover {
+    color: var(--pace-accent, #38bdf8);
+}
+
+.autr-th_sorted .autr-sort-btn {
+    color: var(--pace-accent, #38bdf8);
+}
+
+.autr-th_sorted-asc .autr-sort-btn::after {
+    content: ' ▲';
+    font-size: 0.55rem;
+}
+
+.autr-th_sorted-desc .autr-sort-btn::after {
+    content: ' ▼';
+    font-size: 0.55rem;
+}
+
+.autr-ach {
+    font-weight: 700;
+}
+
+.autr-ach_good {
+    color: var(--pace-ahead, #4ade80);
+}
+
+.autr-ach_bad {
+    color: var(--pace-critical, #f87171);
+}
+
+.autr-tr_region .autr-td_region {
+    background: rgba(30, 41, 59, 0.65);
+    font-weight: 700;
+}
+
+.autr-tr_account .autr-td {
+    background: rgba(15, 23, 42, 0.35);
+}
+
+.autr-tr_leaf .autr-td_indent {
+    padding-left: 1.5rem;
+    color: var(--pace-muted, #94a3b8);
+}
+
+.autr-group-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0.15rem 0;
+    min-height: 2.75rem;
+}
+
+.autr-group-btn_inline {
+    font-weight: 600;
+    min-height: auto;
+}
+
+.autr-group-btn__icon {
+    flex-shrink: 0;
+}

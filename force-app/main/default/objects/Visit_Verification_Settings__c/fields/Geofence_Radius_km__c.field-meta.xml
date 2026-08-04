@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Geofence_Radius_km__c</fullName>
+    <description>Max kilometers from Account geocode before tolerance is applied.</description>
+    <externalId>false</externalId>
+    <label>Geofence Radius (km)</label>
+    <precision>6</precision>
+    <required>false</required>
+    <scale>3</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

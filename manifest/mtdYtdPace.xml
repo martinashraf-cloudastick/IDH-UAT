@@ -1,39 +1,160 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
+
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
+
     <types>
-        <members>EmployeeTimeCardMtdYtdController</members>
-        <members>EmployeeTimeCardMtdYtdControllerTest</members>
-        <members>EmployeeTimeCardMtdYtdService</members>
-        <members>EmployeeTimeCardPaceController</members>
-        <members>EmployeeTimeCardPaceControllerTest</members>
-        <members>EmployeeTimeCardPaceExportController</members>
-        <members>EmployeeTimeCardPaceExportService</members>
-        <members>EmployeeTimeCardPaceExportServiceTest</members>
-        <members>EmployeeTimeCardPaceService</members>
-        <members>EmployeeTimeCardPaceTeamQuery</members>
-        <members>EmployeePaceHierarchyService</members>
-        <members>EmployeePaceHierarchyServiceTest</members>
-        <members>CommissionSchemeLookupServiceTest</members>
+
         <members>CommissionSchemeLookupService</members>
-        <members>ETCScoreCommissionService</members>
-        <members>EmployeeTimeCardTargetCalculationService</members>
-        <members>EmployeeTimeCardCommissionService</members>
-        <members>EmployeeTimeCardTargetAutrAggregator</members>
-        <members>ETCTargetAggCheckpointService</members>
-        <members>ETCTargetAggregationRunner</members>
+
+        <members>CommissionSchemeLookupServiceTest</members>
+
+        <members>EmployeePaceHierarchyService</members>
+
+        <members>EmployeePaceHierarchyServiceTest</members>
+
         <members>EmployeeTimeCardAutrAggQueueable</members>
+
         <members>EmployeeTimeCardAutrAggQueueableTest</members>
-        <members>EmployeeTimeCardTargetAutrAggregatorTest</members>
-        <members>ETCTargetAggregationRunnerTest</members>
-        <members>ETCTargetAggCheckpointSvcTest</members>
-        <members>ETCScoreCommissionSvcTest</members>
+
+        <members>EmployeeTimeCardCommissionService</members>
+
         <members>EmployeeTimeCardCommissionServiceTest</members>
+
+        <members>EmployeeTimeCardMtdYtdController</members>
+
+        <members>EmployeeTimeCardMtdYtdControllerTest</members>
+
+        <members>EmployeeTimeCardMtdYtdService</members>
+
+        <members>EmployeeTimeCardPaceController</members>
+
+        <members>EmployeeTimeCardPaceControllerTest</members>
+
+        <members>EmployeeTimeCardPaceExportController</members>
+
+        <members>EmployeeTimeCardPaceExportService</members>
+
+        <members>EmployeeTimeCardPaceExportServiceTest</members>
+
+        <members>EmployeeTimeCardPaceService</members>
+
+        <members>EmployeeTimeCardPaceTeamQuery</members>
+
+        <members>EmployeeTimeCardTargetAutrAggregator</members>
+
+        <members>EmployeeTimeCardTargetAutrAggregatorTest</members>
+
+        <members>EmployeeTimeCardTargetCalculationService</members>
+
+        <members>ETCScoreCommissionService</members>
+
+        <members>ETCScoreCommissionSvcTest</members>
+
+        <members>ETCTargetAggCheckpointService</members>
+
+        <members>ETCTargetAggCheckpointSvcTest</members>
+
+        <members>ETCTargetAggregationRunner</members>
+
+        <members>ETCTargetAggregationRunnerTest</members>
+
+        <members>PaceExecutiveReportController</members>
+
         <name>ApexClass</name>
+
     </types>
+
     <types>
-        <members>employeePaceMtdYtd</members>
-        <members>employeePaceDashboard</members>
-        <name>LightningComponentBundle</name>
+
+        <members>PaceExecutiveReport</members>
+
+        <name>ApexPage</name>
+
     </types>
-    <version>62.0</version>
+
+    <types>
+
+        <members>Account.Arabic_Name__c</members>
+
+        <members>Account.External_Id_Clean_Region__c</members>
+
+        <members>AssignedUserTargetRevenue__c.Account_External_ID__c</members>
+
+        <members>AssignedUserTargetRevenue__c.AccountArabicName__c</members>
+
+        <members>Employee_Time_Card__c.Corporate_Score_Commission__c</members>
+
+        <members>Employee_Time_Card__c.Final_Commission__c</members>
+
+        <members>Employee_Time_Card__c.Uncapped_Final_Commission__c</members>
+
+        <members>Employee_Time_Card__c.Walk_In_Score_Commission__c</members>
+
+        <name>CustomField</name>
+
+    </types>
+
+    <types>
+
+        <members>Manage_Monthly_Salaries</members>
+
+        <members>View_Employee_Pace_Team</members>
+
+        <name>CustomPermission</name>
+
+    </types>
+
+    <types>
+
+        <members>My_Pace</members>
+
+        <name>CustomTab</name>
+
+    </types>
+
+    <types>
+
+        <members>My_Pace</members>
+
+        <name>FlexiPage</name>
+
+    </types>
+
+    <types>
+
+        <members>companyBranding</members>
+
+        <members>employeePaceAccountsTable</members>
+
+        <members>employeePaceDashboard</members>
+
+        <members>employeePaceMtdYtd</members>
+
+        <members>reportDetailsFormat</members>
+
+        <name>LightningComponentBundle</name>
+
+    </types>
+
+    <types>
+
+        <members>Employee_Pace_Dashboard</members>
+
+        <members>Employee_Time_Card_Salary_Admin</members>
+
+        <name>PermissionSet</name>
+
+    </types>
+
+    <types>
+
+        <members>CloudastickLogo</members>
+
+        <name>StaticResource</name>
+
+    </types>
+
+    <version>65.0</version>
+
 </Package>
+

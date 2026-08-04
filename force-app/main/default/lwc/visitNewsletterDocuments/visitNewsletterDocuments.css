@@ -67,3 +67,38 @@
 .no-doc {
     margin-left: 4.6rem;
 }
+
+.select-wrap {
+    flex: 0 0 auto;
+    padding-top: 0.35rem;
+}
+
+.sent-badge {
+    color: #2e844a;
+}
+
+.send-ok {
+    color: #2e844a;
+    font-size: 0.75rem;
+}
+
+.send-fail {
+    color: #ba0517;
+    font-size: 0.75rem;
+}
+
+.confirm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9000;
+    padding: 1rem;
+}
+
+.confirm-box {
+    max-width: 22rem;
+    width: 100%;
+}

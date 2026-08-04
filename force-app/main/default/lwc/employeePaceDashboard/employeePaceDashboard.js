@@ -4,6 +4,7 @@ import { refreshApex } from '@salesforce/apex';
 import getFilterOptions from '@salesforce/apex/EmployeeTimeCardPaceController.getFilterOptions';
 import getPaceDetail from '@salesforce/apex/EmployeeTimeCardPaceController.getPaceDetail';
 import getPaceTeamGrid from '@salesforce/apex/EmployeeTimeCardPaceController.getPaceTeamGrid';
+import getMtdYtdDetail from '@salesforce/apex/EmployeeTimeCardMtdYtdController.getMtdYtdDetail';
 import getMonthlyPerformanceCsv from '@salesforce/apex/EmployeeTimeCardPaceExportController.getMonthlyPerformanceCsv';
 import getExecutiveReportPageUrl from '@salesforce/apex/EmployeeTimeCardPaceExportController.getExecutiveReportPageUrl';
 import hasSalaryPermission from '@salesforce/customPermission/Manage_Monthly_Salaries';
@@ -75,6 +76,9 @@ export default class EmployeePaceDashboard extends LightningElement {
     isExporting = false;
     errorMessage;
     wiredFilterResult;
+    teamAccountsExpanded = {};
+    teamAccountsCache = {};
+    _teamAccountsLoadSeq = 0;
 
     @wire(getFilterOptions)
     wiredFilters(result) {
@@ -96,6 +100,14 @@ export default class EmployeePaceDashboard extends LightningElement {
 
     get canViewTeam() {
         return this.filterOptions?.canViewTeam === true;
+    }
+
+    get teamAccountsMtdMode() {
+        return true;
+    }
+
+    get teamAccountsExpandRegions() {
+        return true;
     }
 
     get canExportPerformance() {
@@ -223,6 +235,10 @@ export default class EmployeePaceDashboard extends LightningElement {
 
     get hasTeamRows() {
         return (this.formattedTeamRows?.length ?? 0) > 0;
+    }
+
+    get teamAccountPanels() {
+        return (this.formattedTeamRows ?? []).filter((row) => row.accountsOpen);
     }
 
     get hasActiveTeamFilters() {
@@ -575,19 +591,131 @@ export default class EmployeePaceDashboard extends LightningElement {
     }
 
     get formattedTeamRows() {
-        return (this.teamGrid?.rows ?? []).map((row) => ({
-            timeCardId: row.timeCardId,
-            employeeUserId: row.employeeUserId,
-            employeeName: row.employeeName,
-            projectedWalkInRevenueAchPercent: Math.round(row.projectedWalkInRevenueAchPercent || 0),
-            projectedWalkInVisitsAchPercent: Math.round(row.projectedWalkInVisitsAchPercent || 0),
-            callRatePercent: Math.round(row.callRatePercent || 0),
-            badgeCountEarned: row.badgeCountEarned,
-            streakDays: row.streakDays,
-            timeOffDays: this.formatDecimal(row.timeOffDays || 0),
-            statusLabel: this.statusLabel(row.overallPaceStatus),
-            statusClass: this.statusClass(row.overallPaceStatus)
-        }));
+        return (this.teamGrid?.rows ?? []).map((row) => {
+            const userId = row.employeeUserId;
+            const accountsOpen = Boolean(this.teamAccountsExpanded[userId]);
+            const cacheKey = this.teamAccountsCacheKey(userId);
+            const bundle = this.teamAccountsCache[cacheKey];
+            return {
+                timeCardId: row.timeCardId,
+                employeeUserId: userId,
+                employeeName: row.employeeName,
+                projectedWalkInRevenueAchPercent: Math.round(row.projectedWalkInRevenueAchPercent || 0),
+                projectedWalkInVisitsAchPercent: Math.round(row.projectedWalkInVisitsAchPercent || 0),
+                callRatePercent: Math.round(row.callRatePercent || 0),
+                badgeCountEarned: row.badgeCountEarned,
+                streakDays: row.streakDays,
+                timeOffDays: this.formatDecimal(row.timeOffDays || 0),
+                statusLabel: this.statusLabel(row.overallPaceStatus),
+                statusClass: this.statusClass(row.overallPaceStatus),
+                accountsOpen,
+                accountsExpandIcon: accountsOpen ? 'utility:dash' : 'utility:add',
+                accountsExpandLabel: accountsOpen
+                    ? `Collapse accounts for ${row.employeeName}`
+                    : `Show accounts for ${row.employeeName}`,
+                accountsLoading: accountsOpen && bundle?.loading === true,
+                accountsError: bundle?.error,
+                accountsRows: bundle?.accountRows,
+                accountsPaceRatio: bundle?.paceRatio ?? 1,
+                accountsHasRows: (bundle?.accountRows?.length ?? 0) > 0,
+                accountsLoaded: bundle && bundle.loading !== true && !bundle.error
+            };
+        });
+    }
+
+    teamAccountsCacheKey(userId) {
+        if (!userId || !this.selectedMonth) {
+            return '';
+        }
+        const { year, month } = this.parseMonth(this.selectedMonth);
+        return `${userId}-${year}-${month}`;
+    }
+
+    clearTeamAccountsState() {
+        this._teamAccountsLoadSeq += 1;
+        this.teamAccountsExpanded = {};
+        this.teamAccountsCache = {};
+    }
+
+    handleTeamAccountsToggle(event) {
+        event.stopPropagation();
+        const userId = event.currentTarget.dataset.userId;
+        if (!userId) {
+            return;
+        }
+        if (this.teamAccountsExpanded[userId]) {
+            const next = { ...this.teamAccountsExpanded };
+            delete next[userId];
+            this.teamAccountsExpanded = next;
+            const cacheKey = this.teamAccountsCacheKey(userId);
+            if (cacheKey && this.teamAccountsCache[cacheKey]?.loading) {
+                const nextCache = { ...this.teamAccountsCache };
+                delete nextCache[cacheKey];
+                this.teamAccountsCache = nextCache;
+            }
+            return;
+        }
+        this.teamAccountsExpanded = { ...this.teamAccountsExpanded, [userId]: true };
+        this.loadTeamMemberAccounts(userId);
+    }
+
+    stopTeamAccountsBubble(event) {
+        event.stopPropagation();
+    }
+
+    async loadTeamMemberAccounts(userId) {
+        const cacheKey = this.teamAccountsCacheKey(userId);
+        if (!cacheKey) {
+            return;
+        }
+        const existing = this.teamAccountsCache[cacheKey];
+        if (existing?.accountRows) {
+            return;
+        }
+        const loadSeq = ++this._teamAccountsLoadSeq;
+        this.teamAccountsCache = {
+            ...this.teamAccountsCache,
+            [cacheKey]: { loading: true }
+        };
+        try {
+            const { year, month } = this.parseMonth(this.selectedMonth);
+            const data = await getMtdYtdDetail({ year, month, userId });
+            if (loadSeq !== this._teamAccountsLoadSeq) {
+                return;
+            }
+            if (!this.teamAccountsExpanded[userId]) {
+                return;
+            }
+            if (this.teamAccountsCacheKey(userId) !== cacheKey) {
+                return;
+            }
+            const pct = data?.workingDays?.mtdWdPercent;
+            const paceRatio = pct != null && pct > 0 ? pct / 100 : 1;
+            this.teamAccountsCache = {
+                ...this.teamAccountsCache,
+                [cacheKey]: {
+                    loading: false,
+                    accountRows: data?.accountRows ?? [],
+                    paceRatio
+                }
+            };
+        } catch (error) {
+            if (loadSeq !== this._teamAccountsLoadSeq) {
+                return;
+            }
+            if (this.teamAccountsCacheKey(userId) !== cacheKey) {
+                return;
+            }
+            this.teamAccountsCache = {
+                ...this.teamAccountsCache,
+                [cacheKey]: {
+                    loading: false,
+                    error: this.reduceError(error),
+                    accountRows: [],
+                    paceRatio: 1
+                }
+            };
+        }
     }
 
     get visitsProgressStyle() {
@@ -719,6 +847,7 @@ export default class EmployeePaceDashboard extends LightningElement {
     handleMonthChange(event) {
         this.selectedMonth = event.detail.value;
         this.teamPage = 1;
+        this.clearTeamAccountsState();
         this.loadView();
     }
 
@@ -727,6 +856,7 @@ export default class EmployeePaceDashboard extends LightningElement {
         if (idx >= 0 && idx < this.monthOptions.length - 1) {
             this.selectedMonth = this.monthOptions[idx + 1].value;
             this.teamPage = 1;
+            this.clearTeamAccountsState();
             this.loadView();
         }
     }
@@ -736,6 +866,7 @@ export default class EmployeePaceDashboard extends LightningElement {
         if (idx > 0) {
             this.selectedMonth = this.monthOptions[idx - 1].value;
             this.teamPage = 1;
+            this.clearTeamAccountsState();
             this.loadView();
         }
     }
@@ -757,6 +888,7 @@ export default class EmployeePaceDashboard extends LightningElement {
 
     handleRefresh() {
         refreshApex(this.wiredFilterResult);
+        this.clearTeamAccountsState();
         this.loadView();
     }
 

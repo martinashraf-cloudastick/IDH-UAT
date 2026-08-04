@@ -239,7 +239,7 @@
             <label>Missing Time Card 2b created</label>
         </rules>
     </decisions>
-    <description>On May 2026</description>
+    <description>Creates ETCs for the current month (TheReferenceDate = $Flow.CurrentDate).</description>
     <environments>Default</environments>
     <formulas>
         <name>DayEntryDefinitionFormula</name>
@@ -284,7 +284,7 @@ IF(WEEKDAY({!DayEntryFormula})=6,&quot;Friday&quot;,&quot;Saturday&quot;))))))</
     <formulas>
         <name>TheReferenceDate</name>
         <dataType>Date</dataType>
-        <expression>ADDMONTHS({!$Flow.CurrentDate},-1)</expression>
+        <expression>{!$Flow.CurrentDate}</expression>
     </formulas>
     <interviewLabel>Employee time tracking: Monthly Time Card Creation {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Employee time tracking: Monthly Time Card Creation</label>

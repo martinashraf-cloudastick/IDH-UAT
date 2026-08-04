@@ -26,3 +26,10 @@
     opacity: 0.95;
     margin-top: 0.15rem;
 }
+
+.resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}

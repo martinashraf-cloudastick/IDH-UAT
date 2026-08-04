@@ -1,23 +1,34 @@
 import { LightningElement, api } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { getRecordNotifyChange } from 'lightning/uiRecordApi';
+import recordDocumentViewSession from '@salesforce/apex/NewsletterViewTimeController.recordDocumentViewSession';
 import {
     readPopupSession,
     shouldReopenPopup,
     markReopenInProgress,
     clearReopenInProgress,
-    hasParkedSession
+    hasParkedSession,
+    isReopenSuppressed,
+    markIntentionalClose,
+    enqueuePendingFlush,
+    readPendingFlushes,
+    removePendingFlushById,
+    subtractPendingFlush
 } from 'c/visitNewsletterSession';
 
 const RETRY_MS = 800;
 const RETRY_WINDOW_MS = 20000;
 const STUCK_REOPEN_MS = 5000;
 const TICK_MS = 1000;
+const MAX_PENDING_MINUTES = 240;
 
 export default class VisitNewsletterSessionWatcher extends NavigationMixin(LightningElement) {
     @api recordId;
 
     showResumeBanner = false;
     sessionElapsedLabel = '0.00 min';
+    isSaving = false;
 
     _reopenTimer;
     _stuckTimer;
@@ -47,6 +58,9 @@ export default class VisitNewsletterSessionWatcher extends NavigationMixin(Light
         if (document.visibilityState && document.visibilityState !== 'visible') {
             return;
         }
+        if (this.isSaving) {
+            return;
+        }
         this.refreshBannerFromStorage();
         this._retryUntilMs = Date.now() + RETRY_WINDOW_MS;
         this._navigateAttempts = 0;
@@ -55,7 +69,8 @@ export default class VisitNewsletterSessionWatcher extends NavigationMixin(Light
 
     refreshBannerFromStorage() {
         const session = readPopupSession();
-        const active = hasParkedSession(session, this.recordId);
+        const active =
+            hasParkedSession(session, this.recordId) && !isReopenSuppressed(this.recordId);
         this.showResumeBanner = !!active;
         if (active) {
             this._sessionStartMs = Number(session.startMs);
@@ -67,6 +82,9 @@ export default class VisitNewsletterSessionWatcher extends NavigationMixin(Light
     }
 
     scheduleReopenCheck(delayMs = RETRY_MS) {
+        if (this.isSaving) {
+            return;
+        }
         if (this._reopenTimer) {
             window.clearTimeout(this._reopenTimer);
         }
@@ -76,6 +94,15 @@ export default class VisitNewsletterSessionWatcher extends NavigationMixin(Light
     }
 
     tryReopenPopup() {
+        if (this.isSaving) {
+            return;
+        }
+        // An intentional Close suppresses reopen — this is what breaks the loop.
+        if (isReopenSuppressed(this.recordId)) {
+            this.showResumeBanner = false;
+            this.stopTicker();
+            return;
+        }
         this.refreshBannerFromStorage();
         const session = readPopupSession();
         if (!shouldReopenPopup(session, this.recordId)) {
@@ -111,6 +138,9 @@ export default class VisitNewsletterSessionWatcher extends NavigationMixin(Light
     }
 
     handleResumeClick() {
+        if (this.isSaving) {
+            return;
+        }
         const session = readPopupSession();
         if (!session || session.visitId !== this.recordId) {
             this.showResumeBanner = false;
@@ -119,6 +149,101 @@ export default class VisitNewsletterSessionWatcher extends NavigationMixin(Light
         clearReopenInProgress(this.recordId);
         markReopenInProgress(this.recordId);
         this.navigateToNewsletterAction(1);
+    }
+
+    async handleSaveAndClose() {
+        if (this.isSaving) {
+            return;
+        }
+        this.isSaving = true;
+        this.clearTimers();
+        this._retryUntilMs = 0;
+
+        const session = readPopupSession();
+        if (!session || session.visitId !== this.recordId) {
+            this.showResumeBanner = false;
+            this.isSaving = false;
+            return;
+        }
+
+        const visitId = session.visitId;
+        const visitNewsletterId = session.visitNewsletterId;
+        const segmentStartMs = Number(session.segmentStartMs) || Number(session.startMs);
+        const durationMinutes =
+            Number.isFinite(segmentStartMs) && segmentStartMs > 0
+                ? Math.min(
+                      MAX_PENDING_MINUTES,
+                      Math.round((Math.max(0, Date.now() - segmentStartMs) / 60000) * 100) / 100
+                  )
+                : 0;
+
+        if (durationMinutes > 0 && visitNewsletterId) {
+            enqueuePendingFlush({ visitId, visitNewsletterId, durationMinutes });
+        }
+
+        // End session and block auto-reopen before draining.
+        markIntentionalClose(visitId);
+        this.showResumeBanner = false;
+        this.stopTicker();
+
+        try {
+            await this.drainPendingFlushes();
+            getRecordNotifyChange([{ recordId: visitId }]);
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Newsletter session saved',
+                    message: 'View time was saved. Session closed.',
+                    variant: 'success'
+                })
+            );
+        } catch (error) {
+            this.dispatchEvent(
+                new ShowToastEvent({
+                    title: 'Could not save all view time',
+                    message: this.reduceError(error),
+                    variant: 'error'
+                })
+            );
+        } finally {
+            this.isSaving = false;
+        }
+    }
+
+    async drainPendingFlushes() {
+        const pending = readPendingFlushes();
+        if (!pending.length) {
+            return;
+        }
+        const errors = [];
+        for (const item of pending) {
+            const visitId = item.visitId;
+            const visitNewsletterId = item.visitNewsletterId;
+            const durationMinutes = Number(item.durationMinutes);
+            const sliceId = item.id || null;
+            if (!visitId || !visitNewsletterId || !(durationMinutes > 0)) {
+                if (sliceId) {
+                    removePendingFlushById(sliceId);
+                }
+                continue;
+            }
+            try {
+                await recordDocumentViewSession({
+                    visitId,
+                    visitNewsletterId,
+                    durationMinutes
+                });
+                if (sliceId) {
+                    removePendingFlushById(sliceId);
+                } else {
+                    subtractPendingFlush(visitId, visitNewsletterId, durationMinutes);
+                }
+            } catch (error) {
+                errors.push(this.reduceError(error));
+            }
+        }
+        if (errors.length) {
+            throw new Error(errors[0]);
+        }
     }
 
     navigateToNewsletterAction(attempt) {
@@ -169,5 +294,21 @@ export default class VisitNewsletterSessionWatcher extends NavigationMixin(Light
             this._stuckTimer = undefined;
         }
         this.stopTicker();
+    }
+
+    reduceError(error) {
+        if (!error) {
+            return 'Unknown error';
+        }
+        if (Array.isArray(error.body)) {
+            return error.body.map((e) => e.message).join(', ');
+        }
+        if (error.body && typeof error.body.message === 'string') {
+            return error.body.message;
+        }
+        if (typeof error.message === 'string') {
+            return error.message;
+        }
+        return 'Unexpected error';
     }
 }

@@ -204,6 +204,14 @@ public with sharing class NewsletterViewTimeController {
     }
 
     @AuraEnabled
+    public static Map<Id, String> getPublicDocumentUrls(List<Id> contentVersionIds) {
+        if (contentVersionIds == null || contentVersionIds.isEmpty()) {
+            return new Map<Id, String>();
+        }
+        return NewsletterViewTimeWriter.resolvePublicViewUrls(new Set<Id>(contentVersionIds));
+    }
+
+    @AuraEnabled
     public static DocumentPreview getDocumentPreview(Id contentVersionId) {
         if (contentVersionId == null) {
             throw new AuraHandledException('Content version Id is required.');

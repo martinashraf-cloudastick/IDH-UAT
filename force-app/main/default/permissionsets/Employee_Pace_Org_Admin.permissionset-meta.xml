@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>View_Employee_Pace_Team</name>
+    </customPermissions>
+    <description>Org-wide My Pace team visibility. Assign only to roles that must see all employees (e.g. commercial planning).</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Employee Pace Org Admin</label>
+</PermissionSet>

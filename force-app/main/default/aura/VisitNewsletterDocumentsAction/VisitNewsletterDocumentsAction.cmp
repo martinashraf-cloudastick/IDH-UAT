@@ -1,6 +1,9 @@
 <aura:component implements="force:lightningQuickActionWithoutHeader,force:hasRecordId" access="global">
+    <!-- Flip to false to hide the WhatsApp send entry in this quick action. -->
+    <aura:attribute name="enableWhatsApp" type="Boolean" default="true"/>
     <c:visitNewsletterDocuments
         recordId="{!v.recordId}"
+        enable-whats-app="{!v.enableWhatsApp}"
         onrequestclose="{!c.handleDone}"
         onopenurl="{!c.handleOpenUrl}"
     />

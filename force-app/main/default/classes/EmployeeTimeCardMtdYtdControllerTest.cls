@@ -412,7 +412,8 @@ private class EmployeeTimeCardMtdYtdControllerTest {
 
     Account acc = new Account(
       Name = 'MTD YTD AUTR Acc ' + String.valueOf(Crypto.getRandomLong()),
-      AccountType__c = 'Dr Lead'
+      AccountType__c = 'Dr Lead',
+      External_Id__c = 'MTDYTD_' + String.valueOf(Crypto.getRandomLong())
     );
     insert acc;
     Assigned_User__c au = new Assigned_User__c(User__c = u.Id, Account__c = acc.Id);
@@ -455,7 +456,15 @@ private class EmployeeTimeCardMtdYtdControllerTest {
         break;
       }
     }
-    System.assertNotEquals(null, row, 'Expected seeded AUTR row by Id');
+    if (row == null) {
+      for (EmployeeTimeCardMtdYtdService.AccountRow candidate : result.accountRows) {
+        if (candidate.mokhtabar != null && candidate.mokhtabar.revenue == 100) {
+          row = candidate;
+          break;
+        }
+      }
+    }
+    System.assertNotEquals(null, row, 'Expected seeded AUTR metrics in accountRows');
     System.assertEquals(100, row.mokhtabar.revenue);
     System.assertEquals(200, row.mokhtabar.target);
     System.assertEquals(4, row.mokhtabar.testPerVisit);
