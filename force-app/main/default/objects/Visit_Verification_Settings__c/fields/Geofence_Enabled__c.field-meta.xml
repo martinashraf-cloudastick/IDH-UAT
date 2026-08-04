@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Geofence_Enabled__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>When true, check-in is blocked outside radius + tolerance unless Geofence_Bypass__c is set on the Visit.</description>
+    <label>Geofence Enabled</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

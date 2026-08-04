@@ -237,7 +237,23 @@
                             >
                                 <div class="pace-team-card__head">
                                     <span class="pace-team-card__name">{row.employeeName}</span>
-                                    <span class={row.statusClass}>{row.statusLabel}</span>
+                                    <div class="pace-team-card__head-actions">
+                                        <button
+                                            type="button"
+                                            class="pace-team-card__expand"
+                                            data-user-id={row.employeeUserId}
+                                            onclick={handleTeamAccountsToggle}
+                                            aria-expanded={row.accountsOpen}
+                                            aria-label={row.accountsExpandLabel}
+                                            title="Accounts"
+                                        >
+                                            <lightning-icon
+                                                icon-name={row.accountsExpandIcon}
+                                                size="x-small"
+                                            ></lightning-icon>
+                                        </button>
+                                        <span class={row.statusClass}>{row.statusLabel}</span>
+                                    </div>
                                 </div>
                                 <div class="pace-team-card__stats">
                                     <span>Proj. rev {row.projectedWalkInRevenueAchPercent}%</span>
@@ -251,6 +267,45 @@
                             </article>
                         </template>
                     </div>
+                    <template for:each={teamAccountPanels} for:item="panel">
+                        <section
+                            key={panel.employeeUserId}
+                            class="pace-team-accounts-panel"
+                            aria-label="Accounts"
+                            onclick={stopTeamAccountsBubble}
+                        >
+                            <h3 class="pace-section-title">
+                                {panel.employeeName} — Accounts
+                            </h3>
+                            <template if:true={panel.accountsLoading}>
+                                <div class="pace-loading pace-loading_compact">
+                                    <lightning-spinner
+                                        alternative-text="Loading accounts"
+                                        size="small"
+                                    ></lightning-spinner>
+                                </div>
+                            </template>
+                            <template if:true={panel.accountsError}>
+                                <p class="pace-alert pace-alert_error" role="alert">
+                                    {panel.accountsError}
+                                </p>
+                            </template>
+                            <template if:true={panel.accountsLoaded}>
+                                <template if:true={panel.accountsHasRows}>
+                                    <c-employee-pace-accounts-table
+                                        account-rows={panel.accountsRows}
+                                        active-brand-key="total"
+                                        is-mtd-mode={teamAccountsMtdMode}
+                                        pace-ratio={panel.accountsPaceRatio}
+                                        expand-regions-default={teamAccountsExpandRegions}
+                                    ></c-employee-pace-accounts-table>
+                                </template>
+                                <template if:false={panel.accountsHasRows}>
+                                    <p class="pace-hint">No accounts for this month.</p>
+                                </template>
+                            </template>
+                        </section>
+                    </template>
                     </template>
                     <template if:false={hasTeamRows}>
                         <div class="pace-empty">

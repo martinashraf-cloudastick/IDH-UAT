@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Manager reasons --></label>
+    <name>Manager_reasons__c</name>
+    <picklistValues>
+        <masterLabel>Check visit</masterLabel>
+        <translation><!-- Check visit --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Coaching And Learning</masterLabel>
+        <translation><!-- Coaching And Learning --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Feedback and improvement visit</masterLabel>
+        <translation><!-- Feedback and improvement visit --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Performance Review</masterLabel>
+        <translation><!-- Performance Review --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Team collaboration visit</masterLabel>
+        <translation><!-- Team collaboration visit --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

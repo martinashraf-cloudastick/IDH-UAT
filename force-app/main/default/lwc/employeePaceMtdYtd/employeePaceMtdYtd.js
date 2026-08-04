@@ -4,8 +4,6 @@ import hasSalaryPermission from '@salesforce/customPermission/Manage_Monthly_Sal
 
 const CURRENCY_CODE = 'EGP';
 const CURRENCY_LOCALE = 'en-EG';
-const REV_ACH_THRESHOLD = 89.5;
-const VISIT_ACH_THRESHOLD = 99.5;
 
 const BRANDS = [
     { key: 'total', label: 'Total' },
@@ -26,8 +24,6 @@ export default class EmployeePaceMtdYtd extends LightningElement {
     errorMessage;
     mode = 'mtd';
     activeBrandKey = 'total';
-    accountSortKey = 'achPercent';
-    accountSortDir = 'desc';
     _loadSeq = 0;
 
     @api
@@ -497,81 +493,12 @@ export default class EmployeePaceMtdYtd extends LightningElement {
         return (this.result?.accountRows?.length ?? 0) > 0;
     }
 
-    get achPercentColumnLabel() {
-        return this.isYtdMode ? 'YTD Ach%' : 'MTD Ach%';
+    get showEmployeeAccountColumns() {
+        return false;
     }
 
-    get revenueColumnLabel() {
-        return this.isYtdMode ? 'YTD Revenue' : 'MTD Revenue';
-    }
-
-    get targetColumnLabel() {
-        return this.isYtdMode ? 'YTD Target' : 'MTD Target';
-    }
-
-    get visitsColumnLabel() {
-        return this.isYtdMode ? 'YTD Visits' : 'MTD Visits';
-    }
-
-    get visitTargetColumnLabel() {
-        return this.isYtdMode ? 'YTD Visit Target' : 'MTD Visit Target';
-    }
-
-    get visitAchColumnLabel() {
-        return this.isYtdMode ? 'YTD Visits Ach%' : 'MTD Visits Ach%';
-    }
-
-    get achSortHeaderClass() {
-        return this.accountSortHeaderClass('achPercent');
-    }
-
-    get visitAchSortHeaderClass() {
-        return this.accountSortHeaderClass('visitAchPercent');
-    }
-
-    get accountTableRows() {
-        const raw = this.result?.accountRows ?? [];
-        const brandKey = this.activeBrandKey;
-        const ratio = this.isMtdMode ? this.paceRatio : 1;
-        const rows = raw.map((r, index) => {
-            const metrics = r[brandKey] || r.total || {};
-            const revenue = metrics.revenue ?? 0;
-            const target = metrics.target ?? 0;
-            const visits = metrics.visits ?? 0;
-            const visitTarget = metrics.visitTarget ?? 0;
-            const mtdTarget = ratio > 0 ? target * ratio : target;
-            const mtdVisitTarget = ratio > 0 ? visitTarget * ratio : visitTarget;
-            const achPercent = this.achievementPercent(revenue, mtdTarget);
-            const visitAchPercent = this.achievementPercent(visits, mtdVisitTarget);
-            const extId = r.accountExtId || '—';
-            const region = r.accountRegion;
-            const accountExtIdLabel =
-                region && extId !== '—' ? `${extId} · ${region}` : extId;
-            return {
-                key: r.autrId || `${r.accountExtId || 'row'}-${index}`,
-                employeeName: r.employeeName || '—',
-                profileName: r.profileName || '—',
-                accountExtId: accountExtIdLabel,
-                accountName: r.accountName || '—',
-                specialty: r.specialty || '—',
-                category: r.category || '—',
-                revenueLabel: this.formatCurrency(revenue),
-                targetLabel: this.formatCurrency(mtdTarget),
-                achPercent,
-                achPercentLabel: this.formatPercent(achPercent),
-                achClass: this.revAchClass(achPercent),
-                visitsLabel: this.formatNumber(visits),
-                visitTargetLabel: this.formatNumber(mtdVisitTarget),
-                visitAchPercent,
-                visitAchPercentLabel: this.formatPercent(visitAchPercent),
-                visitAchClass: this.visitAchClass(visitAchPercent),
-                testPerVisitLabel:
-                    metrics.testPerVisit != null
-                        ? this.formatDecimal(metrics.testPerVisit)
-                        : '—'
-            };
-        });
-        return this.sortAccountRows(rows);
+    get expandAccountRegionsDefault() {
+        return true;
     }
 
     handleModeChip(event) {
@@ -584,55 +511,6 @@ export default class EmployeePaceMtdYtd extends LightningElement {
 
     handleBrandTab(event) {
         this.activeBrandKey = event.currentTarget.dataset.key;
-    }
-
-    handleAccountSort(event) {
-        const key = event.currentTarget.dataset.sortKey;
-        if (!key) {
-            return;
-        }
-        if (this.accountSortKey === key) {
-            this.accountSortDir = this.accountSortDir === 'asc' ? 'desc' : 'asc';
-        } else {
-            this.accountSortKey = key;
-            this.accountSortDir = 'desc';
-        }
-    }
-
-    accountSortHeaderClass(key) {
-        const base = 'autr-th autr-th_sortable';
-        if (this.accountSortKey !== key) {
-            return base;
-        }
-        return `${base} autr-th_sorted autr-th_sorted-${this.accountSortDir}`;
-    }
-
-    sortAccountRows(rows) {
-        const key = this.accountSortKey;
-        const dir = this.accountSortDir === 'asc' ? 1 : -1;
-        return [...rows].sort((a, b) => {
-            const av = a[key] ?? 0;
-            const bv = b[key] ?? 0;
-            if (av === bv) {
-                return (a.accountName || '').localeCompare(b.accountName || '');
-            }
-            return av > bv ? dir : -dir;
-        });
-    }
-
-    achievementPercent(actual, target) {
-        if (target == null || target === 0) {
-            return 0;
-        }
-        return (actual / target) * 100;
-    }
-
-    revAchClass(pct) {
-        return pct < REV_ACH_THRESHOLD ? 'autr-ach autr-ach_bad' : 'autr-ach autr-ach_good';
-    }
-
-    visitAchClass(pct) {
-        return pct < VISIT_ACH_THRESHOLD ? 'autr-ach autr-ach_bad' : 'autr-ach autr-ach_good';
     }
 
     formatDecimal(value) {

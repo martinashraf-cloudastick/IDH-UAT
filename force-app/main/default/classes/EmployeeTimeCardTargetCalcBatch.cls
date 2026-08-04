@@ -1,21 +1,10 @@
 /**
  * Processes Employee Time Cards flagged Target_Calculation_Pending__c (or explicit Ids).
- * One AUTR aggregation pass per execute(); chains in finish() when more work remains.
+ * Runs AUTR aggregation to completion without enqueueing from inside async work.
  */
-public class EmployeeTimeCardTargetCalcBatch implements Database.Batchable<SObject>, Database.Stateful {
-
-    private class BatchSchedulingException extends Exception {
-    }
-
-    @TestVisible
-    private static Boolean forceExceptionForTest = false;
-    @TestVisible
-    private static Boolean forceFinishBatchLimitForTest = false;
-    @TestVisible
-    private static Boolean allowFinishForTest = false;
+public class EmployeeTimeCardTargetCalcBatch implements Database.Batchable<SObject> {
 
     private final List<Id> explicitTimeCardIds;
-    private Set<Id> needsContinuation = new Set<Id>();
 
     public EmployeeTimeCardTargetCalcBatch() {
         this.explicitTimeCardIds = null;
@@ -36,8 +25,9 @@ public class EmployeeTimeCardTargetCalcBatch implements Database.Batchable<SObje
         return Database.getQueryLocator([
             SELECT Id
             FROM Employee_Time_Card__c
-            WHERE Target_Calculation_Pending__c = TRUE
-               OR Target_Agg_Pass_Count__c > 0
+            WHERE
+                Target_Calculation_Pending__c = TRUE
+                AND Do_Not_Calculate_Targets__c = FALSE
         ]);
     }
 
@@ -48,100 +38,49 @@ public class EmployeeTimeCardTargetCalcBatch implements Database.Batchable<SObje
     }
 
     public void finish(Database.BatchableContext context) {
-        if (needsContinuation == null || needsContinuation.isEmpty()) {
-            return;
-        }
-        if (Test.isRunningTest() && !allowFinishForTest) {
-            return;
-        }
-        try {
-            if (forceFinishBatchLimitForTest) {
-                throw new BatchSchedulingException('Org has reached the limit of batch jobs');
-            }
-            Database.executeBatch(
-                new EmployeeTimeCardTargetCalcBatch(new List<Id>(needsContinuation)),
-                1
-            );
-        } catch (Exception ex) {
-            if (isBatchLimitException(ex) || forceFinishBatchLimitForTest) {
-                for (Id timeCardId : needsContinuation) {
-                    ETCTargetAggCheckpointService.LoadedCheckpoint checkpoint =
-                        ETCTargetAggCheckpointService.load(timeCardId);
-                    EmployeeTimeCardTargetCalculationService.markTargetCalculationFailed(
-                        timeCardId,
-                        'Could not chain target calculation batch (platform batch job limit).',
-                        checkpoint.partial,
-                        checkpoint.lastAutrId
-                    );
-                }
-                return;
-            }
-            throw ex;
-        }
     }
 
     @TestVisible
     private static void processTimeCard(Id timeCardId) {
-        EmployeeTimeCardTargetCalcBatch batchInstance = new EmployeeTimeCardTargetCalcBatch();
-        batchInstance.processTimeCardInstance(timeCardId);
-    }
+        List<Employee_Time_Card__c> cards = [
+            SELECT Id, Employee__c, Time_Card_Month_Start_Date__c
+            FROM Employee_Time_Card__c
+            WHERE Id = :timeCardId
+            LIMIT 1
+        ];
+        if (cards.isEmpty() || cards[0].Employee__c == null || cards[0].Time_Card_Month_Start_Date__c == null) {
+            return;
+        }
 
-    private void processTimeCardInstance(Id timeCardId) {
-        try {
-            if (Test.isRunningTest() && forceExceptionForTest) {
-                throw new IllegalArgumentException('Simulated batch failure.');
-            }
+        Employee_Time_Card__c etc = cards[0];
+        Date monthStart = etc.Time_Card_Month_Start_Date__c;
+        Integer month = monthStart.month();
+        Integer year = monthStart.year();
 
-            ETCTargetAggregationRunner.RunResult result =
-                ETCTargetAggregationRunner.runForTimeCard(timeCardId);
+        Id lastAutrId = null;
+        EmployeeTimeCardTargetAutrAggregator.Result partial =
+            EmployeeTimeCardTargetAutrAggregator.zeroResultForTest();
+        Integer guard = 0;
 
-            if (result.outcome == ETCTargetAggregationRunner.Outcome.QUEUED) {
-                needsContinuation.add(timeCardId);
-            } else if (
-                result.outcome == ETCTargetAggregationRunner.Outcome.FAILED
-                && String.isNotBlank(result.errorMessage)
-            ) {
-                EmployeeTimeCardTargetCalculationService.markTargetCalculationFailed(
-                    timeCardId,
-                    result.errorMessage
+        while (guard < 200) {
+            guard++;
+            EmployeeTimeCardTargetAutrAggregator.AggregationState state =
+                EmployeeTimeCardTargetAutrAggregator.continueByAssignedUser(
+                    etc.Employee__c,
+                    month,
+                    year,
+                    etc.Id,
+                    lastAutrId,
+                    partial
                 );
+
+            if (state.completionStatus == EmployeeTimeCardTargetAutrAggregator.STATUS_COMPLETE) {
+                EmployeeTimeCardTargetCalculationService.applyAchievementsToTimeCard(etc.Id, state.result);
+                return;
             }
-        } catch (Exception ex) {
-            EmployeeTimeCardTargetCalculationService.markTargetCalculationFailed(
-                timeCardId,
-                formatException(ex)
-            );
-        }
-    }
 
-    @TestVisible
-    static void testFinishContinuationFailure(Set<Id> timeCardIds) {
-        EmployeeTimeCardTargetCalcBatch batch = new EmployeeTimeCardTargetCalcBatch();
-        batch.needsContinuation = timeCardIds == null ? new Set<Id>() : new Set<Id>(timeCardIds);
-        EmployeeTimeCardTargetCalcBatch.allowFinishForTest = true;
-        EmployeeTimeCardTargetCalcBatch.forceFinishBatchLimitForTest = true;
-        try {
-            batch.finish(null);
-        } finally {
-            EmployeeTimeCardTargetCalcBatch.allowFinishForTest = false;
-            EmployeeTimeCardTargetCalcBatch.forceFinishBatchLimitForTest = false;
+            lastAutrId = state.lastAutrId;
+            partial = state.result;
         }
-    }
-
-    @TestVisible
-    private static String formatException(Exception ex) {
-        if (ex == null) {
-            return 'Unknown error during target calculation.';
-        }
-        String message = ex.getMessage();
-        if (String.isBlank(message)) {
-            message = ex.getTypeName();
-        }
-        return message;
-    }
-
-    private static Boolean isBatchLimitException(Exception ex) {
-        return ex.getMessage() != null
-            && ex.getMessage().contains('batch jobs');
     }
 }

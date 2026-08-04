@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>EmployeeTimeCardMtdYtdController</members>
+        <members>EmployeeTimeCardMtdYtdControllerTest</members>
+        <members>EmployeeTimeCardPaceController</members>
+        <members>EmployeeTimeCardPaceControllerTest</members>
+        <members>EmployeeTimeCardPaceTeamQuery</members>
+        <members>EmployeePaceHierarchyService</members>
+        <members>EmployeePaceHierarchyServiceTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Employee_Pace_Dashboard</members>
+        <members>Employee_Pace_Org_Admin</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>65.0</version>
+</Package>

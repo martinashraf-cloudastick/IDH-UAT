@@ -12,6 +12,10 @@
         </sections>
     </layouts>
     <quickActions>
+        <label><!-- Activity --></label>
+        <name>Activity</name>
+    </quickActions>
+    <quickActions>
         <label><!-- Approve Doctor --></label>
         <name>Approve_Doctor</name>
     </quickActions>

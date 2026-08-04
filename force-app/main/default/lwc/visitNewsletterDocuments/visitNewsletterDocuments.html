@@ -1,42 +1,86 @@
 <template>
-    <lightning-quick-action-panel header="Newsletter Documents">
+    <lightning-quick-action-panel header={panelHeader}>
         <div class="panel-body">
-            <p class="slds-text-body_small slds-m-bottom_x-small visit-total">
-                Visit total view time:
-                <span class="slds-text-title_bold">{visitTotalMinutes}</span>
-            </p>
-            <template if:true={showSessionTimer}>
-                <p class="slds-text-body_small slds-m-bottom_small session-total">
-                    Current session:
-                    <span class="slds-text-title_bold">{sessionElapsedMinutes}</span>
+            <template if:false={isWhatsAppUiActive}>
+                <p class="slds-text-body_small slds-m-bottom_x-small visit-total">
+                    Visit total view time:
+                    <span class="slds-text-title_bold">{visitTotalMinutes}</span>
                 </p>
-            </template>
-
-            <template if:true={showTimerStopped}>
-                <div class="slds-notify slds-notify_alert slds-theme_success slds-m-bottom_small" role="status">
-                    Timer has been stopped. View time saved. Press Close to return to the Visit.
-                </div>
-            </template>
-
-            <template if:true={documentOpenedHint}>
-                <div class="slds-notify slds-notify_alert slds-theme_info slds-m-bottom_small" role="status">
-                    Document opened in another tab. Close it to return here, then press Save when finished.
-                </div>
-            </template>
-
-            <template if:true={showOpenFallback}>
-                <div class="slds-box slds-theme_shade slds-m-bottom_small">
-                    <p class="slds-text-body_small slds-m-bottom_x-small">
-                        If the document did not open automatically, tap below (timer keeps running):
+                <template if:true={showSessionTimer}>
+                    <p class="slds-text-body_small slds-m-bottom_small session-total">
+                        Current session:
+                        <span class="slds-text-title_bold">{sessionElapsedMinutes}</span>
                     </p>
-                    <a
-                        href={pendingDocumentUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="slds-button slds-button_brand"
-                    >
-                        Open document
-                    </a>
+                </template>
+
+                <template if:true={showTimerStopped}>
+                    <div class="slds-notify slds-notify_alert slds-theme_success slds-m-bottom_small" role="status">
+                        Timer has been stopped. View time saved. Press Close to return to the Visit.
+                    </div>
+                </template>
+
+                <template if:true={documentOpenedHint}>
+                    <div class="slds-notify slds-notify_alert slds-theme_info slds-m-bottom_small" role="status">
+                        Document opened in another tab. Close it to return here, then press Save when finished.
+                    </div>
+                </template>
+
+                <template if:true={showOpenFallback}>
+                    <div class="slds-box slds-theme_shade slds-m-bottom_small">
+                        <p class="slds-text-body_small slds-m-bottom_x-small">
+                            If the document did not open automatically, tap below (timer keeps running):
+                        </p>
+                        <a
+                            href={pendingDocumentUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="slds-button slds-button_brand"
+                        >
+                            Open document
+                        </a>
+                    </div>
+                </template>
+            </template>
+
+            <template if:true={isWhatsAppUiActive}>
+                <template if:true={whatsAppConfigMessage}>
+                    <div class="slds-notify slds-notify_alert slds-theme_warning slds-m-bottom_small" role="status">
+                        {whatsAppConfigMessage} You can still select recipients and document selection; send will fail until Meta is configured.
+                    </div>
+                </template>
+
+                <template if:true={accountName}>
+                    <p class="slds-text-body_small slds-m-bottom_x-small">
+                        Doctor: <span class="slds-text-title_bold">{accountName}</span>
+                    </p>
+                </template>
+
+                <div class="slds-m-bottom_small">
+                    <lightning-input
+                        type="tel"
+                        label="WhatsApp number"
+                        value={recipientPhone}
+                        placeholder="+2010xxxxxxxx"
+                        onchange={handleRecipientPhoneChange}
+                    ></lightning-input>
+                    <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                        Defaults to Account Mobile (+20). You can override with any number.
+                    </p>
+                </div>
+
+                <div class="slds-grid slds-grid_align-spread slds-m-bottom_x-small">
+                    <lightning-button
+                        label="Select All"
+                        variant="base"
+                        onclick={handleSelectAll}
+                        disabled={selectAllDisabled}
+                    ></lightning-button>
+                    <lightning-button
+                        label="Clear All"
+                        variant="base"
+                        onclick={handleClearAll}
+                        disabled={clearAllDisabled}
+                    ></lightning-button>
                 </div>
             </template>
 
@@ -46,6 +90,16 @@
 
             <template if:true={isOpeningDocument}>
                 <lightning-spinner alternative-text="Opening document" size="small"></lightning-spinner>
+            </template>
+
+            <template if:true={isPreparing}>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small" role="status">
+                    Preparing documents…
+                </p>
+            </template>
+
+            <template if:true={isSendingWhatsApp}>
+                <lightning-spinner alternative-text="Sending WhatsApp" size="small"></lightning-spinner>
             </template>
 
             <template if:true={errorMessage}>
@@ -59,15 +113,36 @@
 
                 <template if:true={hasNewsletters}>
                     <ul class="slds-has-dividers_bottom-space">
-                        <template for:each={newsletters} for:item="item">
+                        <template for:each={displayNewsletters} for:item="item">
                             <li
                                 key={item.documentKey}
                                 class={item.rowClass}
                                 data-key={item.documentKey}
                                 data-has-document={item.hasDocument}
-                                onclick={handleDocumentTap}
+                                data-document-key={item.documentKey}
+                                data-visit-newsletter-id={item.visitNewsletterId}
+                                role={item.rowRole}
+                                tabindex={item.rowTabIndex}
+                                aria-pressed={item.rowAriaPressed}
+                                onclick={handleRowActivate}
+                                onkeydown={handleWhatsAppRowKeydown}
                             >
                                 <div class="newsletter-row-inner">
+                                    <template if:true={isWhatsAppUiActive}>
+                                        <div class="select-wrap" onclick={handleCheckboxStop}>
+                                            <lightning-input
+                                                type="checkbox"
+                                                name={item.documentKey}
+                                                label={item.documentTitle}
+                                                variant="label-hidden"
+                                                checked={item.selected}
+                                                disabled={item.selectDisabled}
+                                                data-document-key={item.documentKey}
+                                                onchange={handleToggleSelect}
+                                            ></lightning-input>
+                                        </div>
+                                    </template>
+
                                     <div class="thumbnail-wrap">
                                         <template if:true={item.thumbnailSrc}>
                                             <img
@@ -87,6 +162,12 @@
                                     <div class="newsletter-info">
                                         <div class="slds-text-title_bold document-title">{item.documentTitle}</div>
                                         <div class="slds-text-body_small slds-text-color_weak">{item.newsletterName}</div>
+                                        <template if:true={item.whatsAppSent}>
+                                            <div class="slds-text-body_small sent-badge">Sent via WhatsApp</div>
+                                        </template>
+                                        <template if:true={item.sendResultLabel}>
+                                            <div class={item.sendResultClass}>{item.sendResultLabel}</div>
+                                        </template>
                                     </div>
                                 </div>
                                 <template if:false={item.hasDocument}>
@@ -99,15 +180,73 @@
                     </ul>
                 </template>
             </template>
+
+            <template if:true={showConfirmSend}>
+                <div
+                    class="confirm-overlay"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="whatsapp-confirm-title"
+                    onkeydown={handleConfirmKeydown}
+                >
+                    <div class="confirm-box slds-box slds-theme_default">
+                        <p id="whatsapp-confirm-title" class="slds-text-body_regular slds-m-bottom_small">{confirmMessage}</p>
+                        <div class="slds-grid slds-grid_align-end slds-gutters_x-small">
+                            <div class="slds-col">
+                                <lightning-button
+                                    class="cancel-button"
+                                    label="Cancel"
+                                    onclick={handleCancelConfirm}
+                                ></lightning-button>
+                            </div>
+                            <div class="slds-col">
+                                <lightning-button
+                                    variant="brand"
+                                    label="Send"
+                                    onclick={handleConfirmSend}
+                                    disabled={isSendingWhatsApp}
+                                ></lightning-button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
         </div>
 
         <div slot="footer">
-            <lightning-button
-                variant="brand"
-                label={saveButtonLabel}
-                disabled={isClosing}
-                onclick={handleDone}
-            ></lightning-button>
+            <template if:false={isWhatsAppUiActive}>
+                <template if:true={showWhatsAppEntry}>
+                    <lightning-button
+                        class="slds-m-right_x-small"
+                        variant="neutral"
+                        label="Send to WhatsApp"
+                        disabled={whatsAppEntryDisabled}
+                        onclick={handleEnterWhatsAppMode}
+                    ></lightning-button>
+                </template>
+                <lightning-button
+                    variant="brand"
+                    label={saveButtonLabel}
+                    disabled={isClosing}
+                    onclick={handleDone}
+                ></lightning-button>
+            </template>
+            <template if:true={isWhatsAppUiActive}>
+                <lightning-button
+                    class="slds-m-right_x-small"
+                    variant="neutral"
+                    label="Cancel"
+                    disabled={footerCancelDisabled}
+                    onclick={handleExitWhatsAppMode}
+                ></lightning-button>
+                <lightning-button
+                    class="send-trigger"
+                    variant="brand"
+                    label={sendButtonLabel}
+                    disabled={sendButtonDisabled}
+                    onclick={handleSendWhatsAppClick}
+                ></lightning-button>
+            </template>
         </div>
     </lightning-quick-action-panel>
 </template>

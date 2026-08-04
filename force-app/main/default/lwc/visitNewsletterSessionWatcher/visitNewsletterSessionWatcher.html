@@ -3,13 +3,25 @@
         <div class="resume-banner">
             <div class="resume-text">
                 <div class="resume-title">Newsletter session in progress</div>
-                <div class="resume-sub">Session: {sessionElapsedLabel} — tap Resume to return to the document list</div>
+                <div class="resume-sub">
+                    Session: {sessionElapsedLabel} — Resume to return to documents, or Save and Close to end here.
+                </div>
             </div>
-            <lightning-button
-                variant="brand"
-                label="Resume Newsletter"
-                onclick={handleResumeClick}
-            ></lightning-button>
+            <div class="resume-actions">
+                <lightning-button
+                    variant="neutral"
+                    label="Save and Close"
+                    onclick={handleSaveAndClose}
+                    disabled={isSaving}
+                    class="slds-m-right_x-small"
+                ></lightning-button>
+                <lightning-button
+                    variant="brand"
+                    label="Resume Newsletter"
+                    onclick={handleResumeClick}
+                    disabled={isSaving}
+                ></lightning-button>
+            </div>
         </div>
     </template>
 </template>

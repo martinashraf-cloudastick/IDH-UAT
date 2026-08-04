@@ -1,0 +1,134 @@
+<template>
+    <template if:true={hasRows}>
+        <div class={tableWrapClass}>
+            <table class="autr-table">
+                <thead>
+                    <tr>
+                        <template if:true={showEmployeeColumns}>
+                            <th scope="col" class="autr-th">Employee</th>
+                            <th scope="col" class="autr-th">Profile</th>
+                        </template>
+                        <th scope="col" class="autr-th">Account Ext ID Clean Region</th>
+                        <th scope="col" class="autr-th">Account</th>
+                        <th scope="col" class="autr-th">Specialty</th>
+                        <th scope="col" class="autr-th">Category</th>
+                        <th scope="col" class="autr-th autr-th_num">{revenueColumnLabel}</th>
+                        <th scope="col" class="autr-th autr-th_num">{targetColumnLabel}</th>
+                        <th scope="col" class={achSortHeaderClass}>
+                            <button
+                                type="button"
+                                class="autr-sort-btn"
+                                data-sort-key="achPercent"
+                                onclick={handleAccountSort}
+                            >
+                                {achPercentColumnLabel}
+                            </button>
+                        </th>
+                        <th scope="col" class="autr-th autr-th_num">{visitsColumnLabel}</th>
+                        <th scope="col" class="autr-th autr-th_num">{visitTargetColumnLabel}</th>
+                        <th scope="col" class={visitAchSortHeaderClass}>
+                            <button
+                                type="button"
+                                class="autr-sort-btn"
+                                data-sort-key="visitAchPercent"
+                                onclick={handleAccountSort}
+                            >
+                                {visitAchColumnLabel}
+                            </button>
+                        </th>
+                        <th scope="col" class="autr-th autr-th_num">Test / visit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={bodyRows} for:item="row">
+                        <template lwc:if={row.isData}>
+                            <tr key={row.key} class={row.rowClass}>
+                                <template if:true={showEmployeeColumns}>
+                                    <td class="autr-td">{row.employeeName}</td>
+                                    <td class="autr-td">{row.profileName}</td>
+                                </template>
+                                <td class="autr-td">{row.accountExtId}</td>
+                                <td class="autr-td">{row.accountName}</td>
+                                <td class="autr-td">{row.specialty}</td>
+                                <td class="autr-td">{row.category}</td>
+                                <td class="autr-td autr-td_num">{row.revenueLabel}</td>
+                                <td class="autr-td autr-td_num">{row.targetLabel}</td>
+                                <td class="autr-td autr-td_num">
+                                    <span class={row.achClass}>{row.achPercentLabel}</span>
+                                </td>
+                                <td class="autr-td autr-td_num">{row.visitsLabel}</td>
+                                <td class="autr-td autr-td_num">{row.visitTargetLabel}</td>
+                                <td class="autr-td autr-td_num">
+                                    <span class={row.visitAchClass}>{row.visitAchPercentLabel}</span>
+                                </td>
+                                <td class="autr-td autr-td_num">{row.testPerVisitLabel}</td>
+                            </tr>
+                        </template>
+                        <template lwc:elseif={row.isMulti}>
+                            <tr key={row.key} class={row.rowClass}>
+                                <template if:true={showEmployeeColumns}>
+                                    <td class="autr-td">{row.employeeName}</td>
+                                    <td class="autr-td">{row.profileName}</td>
+                                </template>
+                                <td class="autr-td">{row.accountExtId}</td>
+                                <td class="autr-td">
+                                    <button
+                                        type="button"
+                                        class="autr-group-btn autr-group-btn_inline"
+                                        data-key={row.accountExpandKey}
+                                        onclick={handleToggleAccount}
+                                        aria-expanded={row.accountExpanded}
+                                        aria-label={row.expandAriaLabel}
+                                    >
+                                        <lightning-icon
+                                            icon-name={row.expandIcon}
+                                            size="xx-small"
+                                            class="autr-group-btn__icon"
+                                        ></lightning-icon>
+                                        <span>{row.accountName}</span>
+                                    </button>
+                                </td>
+                                <td class="autr-td">{row.specialty}</td>
+                                <td class="autr-td">{row.category}</td>
+                                <td class="autr-td autr-td_num">{row.revenueLabel}</td>
+                                <td class="autr-td autr-td_num">{row.targetLabel}</td>
+                                <td class="autr-td autr-td_num">
+                                    <span class={row.achClass}>{row.achPercentLabel}</span>
+                                </td>
+                                <td class="autr-td autr-td_num">{row.visitsLabel}</td>
+                                <td class="autr-td autr-td_num">{row.visitTargetLabel}</td>
+                                <td class="autr-td autr-td_num">
+                                    <span class={row.visitAchClass}>{row.visitAchPercentLabel}</span>
+                                </td>
+                                <td class="autr-td autr-td_num">{row.testPerVisitLabel}</td>
+                            </tr>
+                        </template>
+                        <template lwc:else>
+                            <tr key={row.key} class={row.rowClass}>
+                                <template if:true={showEmployeeColumns}>
+                                    <td class="autr-td">{row.employeeName}</td>
+                                    <td class="autr-td">{row.profileName}</td>
+                                </template>
+                                <td class="autr-td autr-td_indent">{row.accountExtId}</td>
+                                <td class="autr-td autr-td_indent">{row.accountName}</td>
+                                <td class="autr-td">{row.specialty}</td>
+                                <td class="autr-td">{row.category}</td>
+                                <td class="autr-td autr-td_num">{row.revenueLabel}</td>
+                                <td class="autr-td autr-td_num">{row.targetLabel}</td>
+                                <td class="autr-td autr-td_num">
+                                    <span class={row.achClass}>{row.achPercentLabel}</span>
+                                </td>
+                                <td class="autr-td autr-td_num">{row.visitsLabel}</td>
+                                <td class="autr-td autr-td_num">{row.visitTargetLabel}</td>
+                                <td class="autr-td autr-td_num">
+                                    <span class={row.visitAchClass}>{row.visitAchPercentLabel}</span>
+                                </td>
+                                <td class="autr-td autr-td_num">{row.testPerVisitLabel}</td>
+                            </tr>
+                        </template>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </template>
+</template>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Sales rep reasons --></label>
+    <name>Sales_rep_reasons__c</name>
+    <picklistValues>
+        <masterLabel>Add service</masterLabel>
+        <translation><!-- Add service --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Gift Distribution</masterLabel>
+        <translation><!-- Gift Distribution --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Group Meeting</masterLabel>
+        <translation><!-- Group Meeting --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Healthy Day</masterLabel>
+        <translation><!-- Healthy Day --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Market feedback</masterLabel>
+        <translation><!-- Market feedback --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Prospection</masterLabel>
+        <translation><!-- Prospection --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Regular follow up</masterLabel>
+        <translation><!-- Regular follow up --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Renewal</masterLabel>
+        <translation><!-- Renewal --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

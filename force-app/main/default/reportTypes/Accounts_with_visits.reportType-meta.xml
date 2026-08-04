@@ -763,6 +763,11 @@
         </columns>
         <columns>
             <checkedByDefault>false</checkedByDefault>
+            <field>Voucher_Name__c</field>
+            <table>Account.Visits__r</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
             <field>CurrencyIsoCode</field>
             <table>Account.Visits__r</table>
         </columns>

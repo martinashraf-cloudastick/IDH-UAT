@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Default</label>
+    <protected>false</protected>
+    <values>
+        <field>Access_Token__c</field>
+        <value xsi:type="xsd:string">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbiI6IjA1YjBjZjM4MjNjNWY3MDkwNGM4ZjRmMzZjNDQ5YTI2MGY5OTNlZjkxYzAwZjI4ZjQwNTNhMGU5Mzg0NjA1Nzc1MDc1MjNjOTc0Nzc5NjY5NzJkMjMxNmQxNTE3NjhjODBiM2JlYzNlMWIxZGYzMGYyNjdhZjRkNmMyNjg2NThiNTg5M2EzODFhOWZlOGZmM2VlYmMzMzJmMTVmNWVhYjEiLCJpYXQiOjE3ODA1NTU5NDEsImV4cCI6MzM1ODQzNTk0MX0.80dMxaPcHB_S4kk9ovVEbFh4ZL6HdiAJBGj0UEsqpfU</value>
+    </values>
+    <values>
+        <field>Api_Version__c</field>
+        <value xsi:type="xsd:string">v21.0</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Phone_Number_Id__c</field>
+        <value xsi:type="xsd:string">877801965413805</value>
+    </values>
+    <values>
+        <field>Template_Language__c</field>
+        <value xsi:type="xsd:string">en</value>
+    </values>
+    <values>
+        <field>Template_Name__c</field>
+        <value xsi:type="xsd:string">mk_newsletter_share</value>
+    </values>
+</CustomMetadata>

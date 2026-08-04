@@ -82,6 +82,7 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     @AuraEnabled public String accountExtId { get; set; }
     @AuraEnabled public String accountRegion { get; set; }
     @AuraEnabled public String accountName { get; set; }
+    @AuraEnabled public String accountArabicName { get; set; }
     @AuraEnabled public String specialty { get; set; }
     @AuraEnabled public String category { get; set; }
     @AuraEnabled public AccountBrandMetrics total { get; set; }
@@ -252,6 +253,7 @@ public with sharing class EmployeeTimeCardMtdYtdService {
         Account_External_ID__c,
         AccountRegion__c,
         AccountName__c,
+        AccountArabicName__c,
         Specialty__c,
         Category__c,
         AlMokhtabarWalkInRevenue__c,
@@ -292,6 +294,7 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     row.accountExtId = autr.Account_External_ID__c;
     row.accountRegion = autr.AccountRegion__c;
     row.accountName = autr.AccountName__c;
+    row.accountArabicName = autr.AccountArabicName__c;
     row.specialty = autr.Specialty__c;
     row.category = autr.Category__c;
     row.mokhtabar = buildAccountBrandMetrics(
@@ -330,6 +333,10 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     List<AccountRow> withoutExtId = new List<AccountRow>();
     for (AccountRow row : rows) {
       String key = String.isNotBlank(row.accountExtId) ? row.accountExtId.trim() : null;
+      // ponytail: BlankAsZero formulas often surface blank as "0" — do not merge unrelated AUTRs
+      if (key == '0') {
+        key = null;
+      }
       if (key == null) {
         withoutExtId.add(row);
         continue;

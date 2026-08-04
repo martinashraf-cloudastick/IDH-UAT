@@ -3,7 +3,7 @@
     <apiVersion>65.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>Visit Newsletter Documents</masterLabel>
-    <description>Quick action popup to browse visit newsletters and track view time.</description>
+    <description>Quick action popup to browse visit newsletters, track view time, and notify via WhatsApp (text list, no attachments).</description>
     <targets>
         <target>lightning__RecordAction</target>
     </targets>

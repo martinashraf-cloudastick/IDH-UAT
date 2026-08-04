@@ -141,68 +141,14 @@
                     <template if:true={showAccountTable}>
                         <section class="autr-section" aria-label="Account targets">
                             <h3 class="pace-section-title">Accounts</h3>
-                            <div class="autr-table-wrap">
-                                <table class="autr-table">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col" class="autr-th">Employee</th>
-                                            <th scope="col" class="autr-th">Profile</th>
-                                            <th scope="col" class="autr-th">Account Ext ID Clean Region</th>
-                                            <th scope="col" class="autr-th">Account</th>
-                                            <th scope="col" class="autr-th">Specialty</th>
-                                            <th scope="col" class="autr-th">Category</th>
-                                            <th scope="col" class="autr-th autr-th_num">{revenueColumnLabel}</th>
-                                            <th scope="col" class="autr-th autr-th_num">{targetColumnLabel}</th>
-                                            <th scope="col" class={achSortHeaderClass}>
-                                                <button
-                                                    type="button"
-                                                    class="autr-sort-btn"
-                                                    data-sort-key="achPercent"
-                                                    onclick={handleAccountSort}
-                                                >
-                                                    {achPercentColumnLabel}
-                                                </button>
-                                            </th>
-                                            <th scope="col" class="autr-th autr-th_num">{visitsColumnLabel}</th>
-                                            <th scope="col" class="autr-th autr-th_num">{visitTargetColumnLabel}</th>
-                                            <th scope="col" class={visitAchSortHeaderClass}>
-                                                <button
-                                                    type="button"
-                                                    class="autr-sort-btn"
-                                                    data-sort-key="visitAchPercent"
-                                                    onclick={handleAccountSort}
-                                                >
-                                                    {visitAchColumnLabel}
-                                                </button>
-                                            </th>
-                                            <th scope="col" class="autr-th autr-th_num">Test / visit</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <template for:each={accountTableRows} for:item="row">
-                                            <tr key={row.key}>
-                                                <td class="autr-td">{row.employeeName}</td>
-                                                <td class="autr-td">{row.profileName}</td>
-                                                <td class="autr-td">{row.accountExtId}</td>
-                                                <td class="autr-td">{row.accountName}</td>
-                                                <td class="autr-td">{row.specialty}</td>
-                                                <td class="autr-td">{row.category}</td>
-                                                <td class="autr-td autr-td_num">{row.revenueLabel}</td>
-                                                <td class="autr-td autr-td_num">{row.targetLabel}</td>
-                                                <td class="autr-td autr-td_num">
-                                                    <span class={row.achClass}>{row.achPercentLabel}</span>
-                                                </td>
-                                                <td class="autr-td autr-td_num">{row.visitsLabel}</td>
-                                                <td class="autr-td autr-td_num">{row.visitTargetLabel}</td>
-                                                <td class="autr-td autr-td_num">
-                                                    <span class={row.visitAchClass}>{row.visitAchPercentLabel}</span>
-                                                </td>
-                                                <td class="autr-td autr-td_num">{row.testPerVisitLabel}</td>
-                                            </tr>
-                                        </template>
-                                    </tbody>
-                                </table>
-                            </div>
+                            <c-employee-pace-accounts-table
+                                account-rows={result.accountRows}
+                                active-brand-key={activeBrandKey}
+                                is-mtd-mode={isMtdMode}
+                                pace-ratio={paceRatio}
+                                show-employee-columns={showEmployeeAccountColumns}
+                                expand-regions-default={expandAccountRegionsDefault}
+                            ></c-employee-pace-accounts-table>
                         </section>
                     </template>
                 </template>

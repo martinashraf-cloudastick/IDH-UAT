@@ -119,6 +119,66 @@ public without sharing class NewsletterViewTimeWriter {
         return pickDistributionUrl(distribution);
     }
 
+    /**
+     * Bulk-resolve public view URLs for many ContentVersions in a single transaction.
+     * Reuses existing ContentDistributions and creates any missing ones in one insert,
+     * so the LWC can pre-resolve on load and open documents inside the tap gesture (iOS).
+     */
+    public static Map<Id, String> resolvePublicViewUrls(Set<Id> contentVersionIds) {
+        Map<Id, String> urlByCv = new Map<Id, String>();
+        if (contentVersionIds == null || contentVersionIds.isEmpty()) {
+            return urlByCv;
+        }
+
+        Map<Id, ContentDistribution> existingByCv = new Map<Id, ContentDistribution>();
+        for (ContentDistribution cd : [
+            SELECT ContentVersionId, DistributionPublicUrl, ContentDownloadUrl
+            FROM ContentDistribution
+            WHERE ContentVersionId IN :contentVersionIds
+            ORDER BY CreatedDate ASC
+        ]) {
+            existingByCv.put(cd.ContentVersionId, cd);
+        }
+
+        List<ContentDistribution> toInsert = new List<ContentDistribution>();
+        for (Id cvId : contentVersionIds) {
+            if (existingByCv.containsKey(cvId)) {
+                String url = pickDistributionUrl(existingByCv.get(cvId));
+                if (String.isNotBlank(url)) {
+                    urlByCv.put(cvId, url);
+                }
+                continue;
+            }
+            ContentDistribution cd = new ContentDistribution();
+            cd.Name = 'Newsletter View';
+            cd.ContentVersionId = cvId;
+            cd.PreferencesAllowViewInBrowser = true;
+            cd.PreferencesAllowOriginalDownload = true;
+            cd.PreferencesNotifyOnVisit = false;
+            toInsert.add(cd);
+        }
+
+        if (!toInsert.isEmpty()) {
+            insert toInsert;
+            Set<Id> insertedIds = new Set<Id>();
+            for (ContentDistribution cd : toInsert) {
+                insertedIds.add(cd.Id);
+            }
+            for (ContentDistribution cd : [
+                SELECT ContentVersionId, DistributionPublicUrl, ContentDownloadUrl
+                FROM ContentDistribution
+                WHERE Id IN :insertedIds
+            ]) {
+                String url = pickDistributionUrl(cd);
+                if (String.isNotBlank(url)) {
+                    urlByCv.put(cd.ContentVersionId, url);
+                }
+            }
+        }
+
+        return urlByCv;
+    }
+
     private static String normalizePublicUrl(String url) {
         if (String.isBlank(url)) {
             return null;
