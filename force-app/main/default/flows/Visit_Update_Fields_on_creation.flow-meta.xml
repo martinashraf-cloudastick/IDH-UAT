@@ -23,6 +23,11 @@
             <stringValue>LightningFlowBuilder</stringValue>
         </value>
     </processMetadataValues>
+    <formulas>
+        <name>DefaultDoctorMobile</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!$Record.Account__r.Mobile__c}), {!$Record.Account__r.Phone}, {!$Record.Account__r.Mobile__c})</expression>
+    </formulas>
     <processType>AutoLaunchedFlow</processType>
     <recordUpdates>
         <name>Update_Record_Fields</name>
@@ -38,7 +43,7 @@
         <inputAssignments>
             <field>Doctor_mobile_number__c</field>
             <value>
-                <elementReference>$Record.Account__r.Phone</elementReference>
+                <elementReference>DefaultDoctorMobile</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>

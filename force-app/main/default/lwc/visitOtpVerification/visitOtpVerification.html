@@ -1,0 +1,40 @@
+<template>
+    <lightning-card title="Doctor OTP Verification" icon-name="utility:sms">
+        <div class="slds-p-around_medium">
+            <lightning-input type="tel" label="Doctor Mobile Number" value={displayPhone} onchange={handlePhoneChange}
+                required>
+            </lightning-input>
+
+            <div class="slds-m-top_medium">
+                <lightning-button variant="brand" label="Send OTP" onclick={handleSendOtp} disabled={isBusy}>
+                </lightning-button>
+            </div>
+
+            <lightning-input class="slds-m-top_medium" type="text" label="OTP Code" value={otpCode} maxlength="6"
+                onchange={handleOtpChange} required>
+            </lightning-input>
+
+            <p class="slds-text-body_small slds-m-top_x-small slds-text-color_weak">
+                Enter the code from the doctor, then click Check In to verify.
+            </p>
+
+            <div class="slds-m-top_small">
+                <lightning-button variant="destructive-text" label="Unable to Verify" onclick={handleMarkFaulty}
+                    disabled={isBusy}>
+                </lightning-button>
+            </div>
+
+            <template if:true={infoMessage}>
+                <div class="slds-m-top_small slds-text-color_success">{infoMessage}</div>
+            </template>
+            <template if:true={errorMessage}>
+                <div class="slds-m-top_small slds-text-color_error">{errorMessage}</div>
+            </template>
+            <template if:true={isBusy}>
+                <div class="slds-is-relative slds-m-top_medium">
+                    <lightning-spinner size="small" alternative-text="Processing"></lightning-spinner>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

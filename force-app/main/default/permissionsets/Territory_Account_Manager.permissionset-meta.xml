@@ -5,6 +5,10 @@
         <visible>true</visible>
     </applicationVisibilities>
     <classAccesses>
+        <apexClass>VisitOtpController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>mrmDistanceCalculateInvocable</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -2208,6 +2212,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Visit__c.Doctor_mobile_number__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Visit__c.OTP_Code__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Visit__c.OTP_Expires_At__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

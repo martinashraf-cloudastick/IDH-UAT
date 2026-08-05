@@ -124,7 +124,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Create_Check_In_Task</targetReference>
+            <targetReference>Get_Existing_Check_In_Task</targetReference>
         </connector>
     </assignments>
     <customProperties>
@@ -133,6 +133,31 @@
             <stringValue>{&quot;location&quot;:&quot;top&quot;,&quot;type&quot;:&quot;simple&quot;}</stringValue>
         </value>
     </customProperties>
+    <decisions>
+        <name>Has_Existing_Check_In_Task</name>
+        <label>Has Existing Check In Task</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Create_Check_In_Task</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Create Task</defaultConnectorLabel>
+        <rules>
+            <name>Task_Already_Exists</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>ExistingCheckInTask.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Sync_Visit_Checked_In</targetReference>
+            </connector>
+            <label>Task Already Exists</label>
+        </rules>
+    </decisions>
     <decisions>
         <name>Check_if_Account_has_location</name>
         <label>Check if Account has location</label>
@@ -185,6 +210,11 @@
     </decisions>
     <environments>Default</environments>
     <formulas>
+        <name>DefaultDoctorPhone</name>
+        <dataType>String</dataType>
+        <expression>IF(NOT(ISBLANK({!VisitForPhone.Doctor_mobile_number__c})), {!VisitForPhone.Doctor_mobile_number__c}, IF(NOT(ISBLANK({!AccountForPhone.Mobile__c})), {!AccountForPhone.Mobile__c}, {!AccountForPhone.Phone}))</expression>
+    </formulas>
+    <formulas>
         <name>UserAccuracym</name>
         <dataType>Number</dataType>
         <expression>IF(ISNULL({!userlocation.userAccuracy}), 0,VALUE({!userlocation.userAccuracy}))</expression>
@@ -223,6 +253,78 @@
         </value>
     </processMetadataValues>
     <processType>Flow</processType>
+    <recordLookups>
+        <name>Get_Existing_Check_In_Task</name>
+        <label>Get Existing Check In Task</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Has_Existing_Check_In_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Task</object>
+        <outputReference>ExistingCheckInTask</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Status</queriedFields>
+        <queriedFields>Subject</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Account_For_Phone</name>
+        <label>Get Account For Phone</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>ConfirmationScreen</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>VisitForPhone.Account__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Account</object>
+        <outputReference>AccountForPhone</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Mobile__c</queriedFields>
+        <queriedFields>Phone</queriedFields>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Visit_For_Phone</name>
+        <label>Get Visit For Phone</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Get_Account_For_Phone</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Visit__c</object>
+        <outputReference>VisitForPhone</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Doctor_mobile_number__c</queriedFields>
+        <queriedFields>Account__c</queriedFields>
+    </recordLookups>
     <recordCreates>
         <name>Create_Check_In_Task</name>
         <label>Create Check In Task</label>
@@ -236,6 +338,30 @@
         </faultConnector>
         <inputReference>TaskRecord</inputReference>
     </recordCreates>
+    <recordUpdates>
+        <name>Sync_Visit_Checked_In</name>
+        <label>Sync Visit Checked In</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_In_Message</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Checked_In__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <object>Visit__c</object>
+    </recordUpdates>
     <recordRollbacks>
         <name>Rollback</name>
         <label>Rollback</label>
@@ -342,6 +468,34 @@
                 </width>
             </styleProperties>
         </fields>
+        <fields>
+            <name>visitOtpVerification</name>
+            <extensionName>c:visitOtpVerification</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>visitId</name>
+                <value>
+                    <elementReference>recordId.Id</elementReference>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>defaultPhoneNumber</name>
+                <value>
+                    <elementReference>DefaultDoctorPhone</elementReference>
+                </value>
+            </inputParameters>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+        </fields>
         <nextOrFinishButtonLabel>Check In</nextOrFinishButtonLabel>
         <showFooter>true</showFooter>
         <showHeader>false</showHeader>
@@ -374,10 +528,34 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>ConfirmationScreen</targetReference>
+            <targetReference>Get_Visit_For_Phone</targetReference>
         </connector>
     </start>
     <status>Active</status>
+    <variables>
+        <name>ExistingCheckInTask</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+    <variables>
+        <name>AccountForPhone</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Account</objectType>
+    </variables>
+    <variables>
+        <name>VisitForPhone</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Visit__c</objectType>
+    </variables>
     <variables>
         <name>recordId</name>
         <dataType>SObject</dataType>
