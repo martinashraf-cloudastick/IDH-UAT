@@ -1038,6 +1038,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>VisitCheckInVerificationInvocable</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>VisitSettingControllerTest</apexClass>
         <enabled>false</enabled>
     </classAccesses>

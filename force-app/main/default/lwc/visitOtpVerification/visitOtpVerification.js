@@ -1,4 +1,4 @@
-import { LightningElement, api, track } from 'lwc';
+import { LightningElement, api, track, wire } from 'lwc';
 import { FlowAttributeChangeEvent } from 'lightning/flowSupport';
 import getDefaultPhone from '@salesforce/apex/VisitOtpController.getDefaultPhone';
 import sendOtp from '@salesforce/apex/VisitOtpController.sendOtp';
@@ -13,13 +13,13 @@ export default class VisitOtpVerification extends LightningElement {
     @api otpSent = false;
 
     @track displayPhone = '';
+    @track phoneInputKey = 0;
     @track otpCode = '';
     @track infoMessage = '';
     @track errorMessage = '';
     @track isBusy = false;
 
     userEditedPhone = false;
-    apexLoadAttempted = false;
 
     @api
     get visitId() {
@@ -27,7 +27,7 @@ export default class VisitOtpVerification extends LightningElement {
     }
     set visitId(value) {
         this._visitId = value;
-        this.tryLoadPhone();
+        this.schedulePhoneInit();
     }
 
     @api
@@ -36,11 +36,7 @@ export default class VisitOtpVerification extends LightningElement {
     }
     set defaultPhoneNumber(value) {
         this._defaultPhoneNumber = value;
-        if (value) {
-            this.applyPhone(value);
-        } else {
-            this.tryLoadPhone();
-        }
+        this.schedulePhoneInit();
     }
 
     @api
@@ -49,39 +45,58 @@ export default class VisitOtpVerification extends LightningElement {
     }
     set phoneNumber(value) {
         // Flow may re-bind stored output as empty; do not clear a loaded value.
-        if (value && !this.userEditedPhone) {
+        if (value && !this.userEditedPhone && !this.displayPhone) {
             this.applyPhone(value);
         }
     }
 
-    applyPhone(phone) {
-        if (!phone || this.userEditedPhone) {
+    @wire(getDefaultPhone, { visitId: '$visitId' })
+    wiredDefaultPhone({ data, error }) {
+        if (this.userEditedPhone || this.displayPhone || this.getFlowPhone()) {
             return;
         }
-        this.displayPhone = phone;
-        this.emitChange('phoneNumber', phone);
-    }
-
-    tryLoadPhone() {
-        if (this.displayPhone || this.userEditedPhone || this._defaultPhoneNumber) {
-            return;
-        }
-        if (!this._visitId || this.apexLoadAttempted) {
-            return;
-        }
-        this.apexLoadAttempted = true;
-        this.loadPhoneFromApex();
-    }
-
-    async loadPhoneFromApex() {
-        try {
-            const phone = await getDefaultPhone({ visitId: this._visitId });
-            if (phone) {
-                this.applyPhone(phone);
-            }
-        } catch (error) {
+        if (data) {
+            this.applyPhone(data);
+        } else if (error) {
             this.errorMessage = this.parseError(error);
         }
+    }
+
+    renderedCallback() {
+        this.schedulePhoneInit();
+    }
+
+    schedulePhoneInit() {
+        Promise.resolve().then(() => this.initializePhone());
+    }
+
+    getFlowPhone() {
+        const phone = (this._defaultPhoneNumber || '').trim();
+        return phone || null;
+    }
+
+    initializePhone() {
+        if (this.userEditedPhone || this.displayPhone) {
+            return;
+        }
+
+        const flowPhone = this.getFlowPhone();
+        if (flowPhone) {
+            this.applyPhone(flowPhone);
+        }
+    }
+
+    applyPhone(phone) {
+        const normalized = (phone || '').trim();
+        if (!normalized || this.userEditedPhone) {
+            return;
+        }
+        if (this.displayPhone === normalized) {
+            return;
+        }
+        this.displayPhone = normalized;
+        this.phoneInputKey += 1;
+        this.emitChange('phoneNumber', normalized);
     }
 
     handlePhoneChange(event) {

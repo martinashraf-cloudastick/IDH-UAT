@@ -21,6 +21,7 @@ private class VisitOtpServiceTest {
         Visit_Verification_Settings__c settings = Visit_Verification_Settings__c.getOrgDefaults();
         settings.SetupOwnerId = UserInfo.getOrganizationId();
         settings.Otp_Enabled__c = true;
+        settings.Geofence_Enabled__c = true;
         settings.Otp_Ttl_Minutes__c = 10;
         settings.Test_Mode__c = true;
         settings.Named_Credential__c = 'IDH_Integrations_Test';
@@ -96,6 +97,54 @@ private class VisitOtpServiceTest {
 
     @IsTest
     static void testGeofenceOutsideRadiusBlocked() {
+        Account doctor = new Account(
+            Name = 'Dr Far',
+            ShippingLatitude = 30.1406367,
+            ShippingLongitude = 31.3776263
+        );
+        insert doctor;
+        Visit__c visit = new Visit__c(Account__c = doctor.Id, Visit_Date__c = Date.today());
+        insert visit;
+
+        Test.startTest();
+        VisitOtpService.GeofenceResult geo = VisitOtpService.evaluateGeofence(
+            visit.Id,
+            null,
+            33.6844,
+            73.0479
+        );
+        Test.stopTest();
+
+        System.assertEquals(false, geo.allowed);
+        System.assertEquals(true, geo.otpEnabled);
+        System.assert(geo.distanceKm > 1000, 'Expected long-distance check-in to be blocked.');
+    }
+
+    @IsTest
+    static void testGeofenceInsideRadiusAllowed() {
+        Account doctor = new Account(
+            Name = 'Dr Near',
+            ShippingLatitude = 30.1406367,
+            ShippingLongitude = 31.3776263
+        );
+        insert doctor;
+        Visit__c visit = new Visit__c(Account__c = doctor.Id, Visit_Date__c = Date.today());
+        insert visit;
+
+        Test.startTest();
+        VisitOtpService.GeofenceResult geo = VisitOtpService.evaluateGeofence(
+            visit.Id,
+            null,
+            30.1407,
+            31.3777
+        );
+        Test.stopTest();
+
+        System.assertEquals(true, geo.allowed);
+    }
+
+    @IsTest
+    static void testGeofenceOutsideRadiusBlockedWithDistanceMi() {
         Account doctor = new Account(Name = 'Dr Far');
         insert doctor;
         Visit__c visit = new Visit__c(Account__c = doctor.Id, Visit_Date__c = Date.today());

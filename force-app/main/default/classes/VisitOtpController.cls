@@ -55,6 +55,24 @@ public with sharing class VisitOtpController {
     }
 
     @AuraEnabled
+    public static VisitOtpService.GeofenceResult evaluateGeofenceForCheckIn(
+        Id visitId,
+        Decimal userLatitude,
+        Decimal userLongitude
+    ) {
+        try {
+            return VisitOtpService.evaluateGeofence(
+                visitId,
+                null,
+                userLatitude,
+                userLongitude
+            );
+        } catch (Exception ex) {
+            throw new AuraHandledException(ex.getMessage());
+        }
+    }
+
+    @AuraEnabled
     public static void markFaultyVisit(Id visitId, String phoneNumber) {
         try {
             VisitOtpService.markFaultyVisit(visitId, phoneNumber);

@@ -8,7 +8,9 @@ public with sharing class VisitOtpService {
 
     public class CheckInConfig {
         public Boolean otpEnabled;
+        public Boolean geofenceEnabled;
         public Decimal geofenceRadiusKm;
+        public Decimal geofenceToleranceKm;
         public Integer expiryMinutes;
         public String messageTemplate;
         public String namedCredential;
@@ -26,11 +28,12 @@ public with sharing class VisitOtpService {
     }
 
     public class GeofenceResult {
-        public Boolean allowed;
-        public Boolean otpEnabled;
-        public String message;
-        public Decimal distanceKm;
-        public Decimal effectiveRadiusKm;
+        @AuraEnabled public Boolean allowed;
+        @AuraEnabled public Boolean otpEnabled;
+        @AuraEnabled public String message;
+        @AuraEnabled public Decimal distanceMi;
+        @AuraEnabled public Decimal distanceKm;
+        @AuraEnabled public Decimal effectiveRadiusKm;
     }
 
     public class OtpResult {
@@ -52,7 +55,9 @@ public with sharing class VisitOtpService {
     private static CheckInConfig buildDefaultConfig() {
         CheckInConfig config = new CheckInConfig();
         config.otpEnabled = true;
+        config.geofenceEnabled = true;
         config.geofenceRadiusKm = DEFAULT_GEOFENCE_RADIUS_KM;
+        config.geofenceToleranceKm = 0;
         config.expiryMinutes = DEFAULT_EXPIRY_MINUTES;
         config.messageTemplate = DEFAULT_MESSAGE_TEMPLATE;
         config.authEndpointPath = '/Api/v2/Auth/Callerlogin';
@@ -78,8 +83,14 @@ public with sharing class VisitOtpService {
         if (settings.Otp_Enabled__c != null) {
             config.otpEnabled = settings.Otp_Enabled__c;
         }
+        if (settings.Geofence_Enabled__c != null) {
+            config.geofenceEnabled = settings.Geofence_Enabled__c;
+        }
         if (settings.Geofence_Radius_km__c != null) {
             config.geofenceRadiusKm = settings.Geofence_Radius_km__c;
+        }
+        if (settings.Geofence_Tolerance_km__c != null) {
+            config.geofenceToleranceKm = settings.Geofence_Tolerance_km__c;
         }
         if (settings.Otp_Ttl_Minutes__c != null) {
             config.expiryMinutes = Integer.valueOf(settings.Otp_Ttl_Minutes__c.intValue());
@@ -126,29 +137,69 @@ public with sharing class VisitOtpService {
     }
 
     public static GeofenceResult evaluateGeofence(Id visitId, Decimal distanceMi) {
+        return evaluateGeofence(visitId, distanceMi, null, null);
+    }
+
+    public static GeofenceResult evaluateGeofence(
+        Id visitId,
+        Decimal distanceMi,
+        Decimal userLatitude,
+        Decimal userLongitude
+    ) {
         CheckInConfig config = getConfig();
         GeofenceResult result = new GeofenceResult();
         result.otpEnabled = config.otpEnabled;
-        result.effectiveRadiusKm = config.geofenceRadiusKm;
         result.allowed = true;
         result.message = '';
+
+        if (config.geofenceEnabled != true) {
+            result.message = 'Geofence disabled.';
+            return result;
+        }
+
+        Visit__c visit = [
+            SELECT Id, Geofence_Bypass__c,
+                   Account__r.ShippingLatitude, Account__r.ShippingLongitude
+            FROM Visit__c
+            WHERE Id = :visitId
+            LIMIT 1
+        ];
+        if (visit.Geofence_Bypass__c == true) {
+            result.message = 'Geofence bypassed for this visit.';
+            return result;
+        }
+
+        Decimal baseRadiusKm = config.geofenceRadiusKm != null ? config.geofenceRadiusKm : 0;
+        Decimal toleranceKm = config.geofenceToleranceKm != null ? config.geofenceToleranceKm : 0;
+        result.effectiveRadiusKm = baseRadiusKm + toleranceKm;
+
+        if (baseRadiusKm <= 0) {
+            result.message = 'Geofence disabled.';
+            return result;
+        }
+
+        if (distanceMi == null && userLatitude != null && userLongitude != null) {
+            Decimal accountLat = visit.Account__r.ShippingLatitude;
+            Decimal accountLon = visit.Account__r.ShippingLongitude;
+            if (accountLat != null && accountLon != null) {
+                Location userLocation = Location.newInstance(userLatitude, userLongitude);
+                Location accountLocation = Location.newInstance(accountLat, accountLon);
+                distanceMi = Location.getDistance(userLocation, accountLocation, 'mi');
+            }
+        }
 
         if (distanceMi == null) {
             result.message = 'Account location unavailable. Continuing check-in.';
             return result;
         }
 
+        result.distanceMi = distanceMi;
         result.distanceKm = distanceMi * MILES_TO_KM;
 
-        if (config.geofenceRadiusKm == null || config.geofenceRadiusKm <= 0) {
-            result.message = 'Geofence disabled.';
-            return result;
-        }
-
-        if (result.distanceKm > config.geofenceRadiusKm) {
+        if (result.distanceKm > result.effectiveRadiusKm) {
             result.allowed = false;
             result.message = 'You are outside the allowed check-in radius ('
-                + String.valueOf(config.geofenceRadiusKm.setScale(3))
+                + String.valueOf(result.effectiveRadiusKm.setScale(3))
                 + ' km). Current distance: '
                 + String.valueOf(result.distanceKm.setScale(3))
                 + ' km.';

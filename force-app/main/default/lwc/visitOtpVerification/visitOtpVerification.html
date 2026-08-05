@@ -1,8 +1,8 @@
 <template>
     <lightning-card title="Doctor OTP Verification" icon-name="utility:sms">
         <div class="slds-p-around_medium">
-            <lightning-input type="tel" label="Doctor Mobile Number" value={displayPhone} onchange={handlePhoneChange}
-                required>
+            <lightning-input key={phoneInputKey} type="tel" label="Doctor Mobile Number" value={displayPhone}
+                onchange={handlePhoneChange} required>
             </lightning-input>
 
             <div class="slds-m-top_medium">
