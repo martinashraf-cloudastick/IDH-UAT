@@ -658,4 +658,21 @@ private class WhatsAppSendControllerTest {
         Map<String, Object> tmplNoDoc = (Map<String, Object>) payloadNoDoc.get('template');
         System.assertEquals(0, ((List<Object>) tmplNoDoc.get('components')).size());
     }
+
+    @isTest
+    static void resolveCompanyForConfig_idhUsesAlMokhtabar() {
+        System.assertEquals(
+            'Al Mokhtabar',
+            WhatsAppMessagingService.resolveCompanyForConfig('IDH')
+        );
+        System.assertEquals(
+            'Al Mokhtabar',
+            WhatsAppMessagingService.resolveCompanyForConfig('idh')
+        );
+        System.assertEquals(
+            'Al Borg',
+            WhatsAppMessagingService.resolveCompanyForConfig('Al Borg')
+        );
+        System.assertEquals(null, WhatsAppMessagingService.resolveCompanyForConfig(null));
+    }
 }

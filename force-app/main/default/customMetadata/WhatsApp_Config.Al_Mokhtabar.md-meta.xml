@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Al Mokhtabar</label>
+    <protected>false</protected>
+    <values>
+        <field>Access_Token__c</field>
+        <value xsi:type="xsd:string">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbiI6IjA1YjBjZjM4MjNjNWY3MDkwNGM4ZjRmMzZjNDQ5YTI2MGY5OTNlZjkxYzAwZjI4ZjQwNTNhMGU5Mzg0NjA1Nzc1NWUzMGIwN2Q3ZjM3YzQzNGEyZjZkYTczZWZjZDQzOTY2MWYwZDllOTU0NzA3YjE0YTUxNzRhOGFiYjZmYzMzODg2MWI5YzE2M2MyNmZiOWNiNmY3NDY1YmRlMGUwOWZjNDRkY2I3ZjZiM2M0MmRmYjc0MDViMTFkZjZlODYwYzY5YmNkZGE5YjZmM2RiNThiMzhhYTU2NDVhNWViOGRmN2E1ZTZjMmQ3MDYyMzc1YzgxMGJiYTZlMzMyOGJkYjBjYWM0MWVlN2M3MjcwOTRmOTU4Y2MxYzJlYTdhNTYxM2IwY2JiMWNkMDJmNjFiYWQ4MDkxOTI4NzhlM2E3NTAxMmJmNDQ5NTMxYmJjYTllMDgwZDk1MTFiNmFiODhlMDFmMTVmZDBjZTY2MTI3M2MzMWJjNDI3M2JhZmIzMTIzMmVhNjNmMWUxY2NlNzFiZTA0MDcyYWU4NTcyZDhlNGFjZTg3ODA5NDNiNTkyNjU5MzYyNjcxYjg2ZTA3ZGVlZGNkYjEzNDZiMjVlOTlkZWUwMjA1YjM2YTMzMDY0ZjI3YzYzYTc0YTM3OTBhNDU4NTA0ZWQyYzUzOTA3YmUxM2M4NDA1NDcyNmNkODI3ZWE5YWY2YTFjZTI2ZjJkYzRiMDk2OGJlZmViNjkwYjIwNmQ2NWRhOTk5YTc0ZjBhZmY2NmRiZWY1NWVkM2VlMzc0YmJjOTFhYmFiYmU1NGFkMGVmNWI0MDQyYzQ0MmFhMTIyZDBiYWU0ZmFmYTIzNmZlMzZmN2IwMzljMTcwYjc3ZjY3MzYxZjNiZmRmMjk0Yjk5NCIsImlhdCI6MTc2MzAyMTMxOSwiZXhwIjozMzQwOTAxMzE5fQ.5C3na5ARExWptyW3Zwv0OhkEo6qTqwys-1ky3Sv9iBw</value>
+    </values>
+    <values>
+        <field>Api_Version__c</field>
+        <value xsi:type="xsd:string">v21.0</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Phone_Number_Id__c</field>
+        <value xsi:type="xsd:string">201064728059</value>
+    </values>
+    <values>
+        <field>Template_Language__c</field>
+        <value xsi:type="xsd:string">en_US</value>
+    </values>
+    <values>
+        <field>Template_Name__c</field>
+        <value xsi:type="xsd:string">mk_newsletter_share</value>
+    </values>
+    <values>
+        <field>User_Company__c</field>
+        <value xsi:type="xsd:string">Al Mokhtabar</value>
+    </values>
+</CustomMetadata>

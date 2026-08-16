@@ -217,6 +217,17 @@ public with sharing class WhatsAppMessagingService {
     }
 
     /**
+     * User.Company__c 'IDH' has no WhatsApp_Config__mdt row — use Al Mokhtabar.
+     */
+    @TestVisible
+    public static String resolveCompanyForConfig(String company) {
+        if (company != null && company.trim().equalsIgnoreCase('IDH')) {
+            return 'Al Mokhtabar';
+        }
+        return company;
+    }
+
+    /**
      * Load the active CMDT config for the given User.Company__c value.
      * Returns null when no active record exists for that company.
      * ponytail: SOQL (not getInstance) because lookup is by User_Company__c, not DeveloperName.
@@ -226,6 +237,7 @@ public with sharing class WhatsAppMessagingService {
         if (Test.isRunningTest() && testConfigOverride != null) {
             return testConfigOverride;
         }
+        String configCompany = resolveCompanyForConfig(company);
         List<WhatsApp_Config__mdt> rows = [
             SELECT Is_Active__c,
                    Phone_Number_Id__c,
@@ -235,7 +247,7 @@ public with sharing class WhatsAppMessagingService {
                    Api_Version__c,
                    User_Company__c
             FROM WhatsApp_Config__mdt
-            WHERE User_Company__c = :company
+            WHERE User_Company__c = :configCompany
             ORDER BY DeveloperName ASC
             LIMIT 1
         ];
