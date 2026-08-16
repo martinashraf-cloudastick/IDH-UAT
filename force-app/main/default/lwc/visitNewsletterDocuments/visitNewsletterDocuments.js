@@ -76,6 +76,7 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
     accountName;
     whatsAppConfigMessage;
     recipientPhone = '';
+    phoneInputKey = 0;
     selectedIds = {};
     sendResultById = {};
     _sendStatusMap = {};
@@ -290,10 +291,10 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
 
     get displayNewsletters() {
         return this.newsletters.map((item) => {
-            const whatsAppSent = this._isSent(item.visitNewsletterId);
+            const whatsAppSent = this._isSent(item.documentKey);
             const selected = !!this.selectedIds[item.documentKey];
             const selectDisabled = !item.hasDocument || this.isSendingWhatsApp || whatsAppSent;
-            const sendResult = this.sendResultById[item.visitNewsletterId];
+            const sendResult = this.sendResultById[item.documentKey];
             let rowClass = item.rowClass;
             if (this.isWhatsAppUiActive) {
                 rowClass = selectDisabled
@@ -327,11 +328,11 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
     }
 
     get selectedCount() {
-        return this.getSelectedVisitNewsletterIds().length;
+        return this.getSelectedDocumentSelections().length;
     }
 
     get hasSelectableNewsletters() {
-        return this.newsletters.some((n) => n.hasDocument && !this._isSent(n.visitNewsletterId));
+        return this.newsletters.some((n) => n.hasDocument && !this._isSent(n.documentKey));
     }
 
     get selectAllDisabled() {
@@ -377,7 +378,7 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
     }
 
     get confirmMessage() {
-        return `Notify ${this.recipientPhone} about ${this.selectedCount} newsletter(s) via company WhatsApp?`;
+        return `Notify ${this.recipientPhone} about ${this.selectedCount} document(s) via company WhatsApp?`;
     }
 
     mapNewsletterRows(rows) {
@@ -492,7 +493,7 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
 
     toggleSelection(documentKey) {
         const item = this.newsletters.find((n) => n.documentKey === documentKey);
-        if (!item || !item.hasDocument || this._isSent(item.visitNewsletterId)) {
+        if (!item || !item.hasDocument || this._isSent(item.documentKey)) {
             return;
         }
         const next = { ...this.selectedIds };
@@ -504,8 +505,8 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
         this.selectedIds = next;
     }
 
-    _isSent(visitNewsletterId) {
-        return !!((this._sendStatusMap || {})[visitNewsletterId]?.whatsAppSent);
+    _isSent(documentKey) {
+        return !!((this._sendStatusMap || {})[documentKey]?.whatsAppSent);
     }
 
     handleCheckboxStop(event) {
@@ -525,7 +526,7 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
                 ? event.detail.checked
                 : event.target.checked;
         const item = this.newsletters.find((n) => n.documentKey === documentKey);
-        if (item && this._isSent(item.visitNewsletterId)) {
+        if (item && this._isSent(item.documentKey)) {
             return;
         }
         const next = { ...this.selectedIds };
@@ -543,7 +544,7 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
         }
         const next = {};
         this.newsletters.forEach((n) => {
-            if (n.hasDocument && n.documentKey && !this._isSent(n.visitNewsletterId)) {
+            if (n.hasDocument && n.documentKey && !this._isSent(n.documentKey)) {
                 next[n.documentKey] = true;
             }
         });
@@ -582,6 +583,7 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
         this.sendResultById = {};
         this.whatsAppConfigMessage = undefined;
         this.recipientPhone = '';
+        this.phoneInputKey += 1;
     }
 
     async loadWhatsAppContext() {
@@ -595,9 +597,13 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
             this.accountName = ctx.accountName;
             this.whatsAppConfigMessage = ctx.isConfigured ? undefined : ctx.configurationMessage;
             this.recipientPhone = ctx.defaultPhone || '';
+            this.phoneInputKey += 1;
             const statusMap = {};
             (ctx.sendStatuses || []).forEach((s) => {
-                statusMap[s.visitNewsletterId] = s;
+                const key = s.documentKey || s.visitNewsletterId;
+                if (key) {
+                    statusMap[key] = s;
+                }
             });
             this._sendStatusMap = statusMap;
         } catch (error) {
@@ -667,16 +673,23 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
         }
     }
 
-    getSelectedVisitNewsletterIds() {
-        const ids = [];
-        const seen = new Set();
+    getSelectedDocumentSelections() {
+        const selections = [];
         this.newsletters.forEach((n) => {
-            if (this.selectedIds[n.documentKey] && n.visitNewsletterId && !seen.has(n.visitNewsletterId)) {
-                seen.add(n.visitNewsletterId);
-                ids.push(n.visitNewsletterId);
+            if (
+                this.selectedIds[n.documentKey] &&
+                n.visitNewsletterId &&
+                n.hasDocument &&
+                !this._isSent(n.documentKey)
+            ) {
+                selections.push({
+                    visitNewsletterId: n.visitNewsletterId,
+                    contentDocumentId: n.contentDocumentId || null,
+                    documentKey: n.documentKey
+                });
             }
         });
-        return ids;
+        return selections;
     }
 
     async handleConfirmSend() {
@@ -686,10 +699,10 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
         }
         this.isSendingWhatsApp = true;
         try {
-            const visitNewsletterIds = this.getSelectedVisitNewsletterIds();
+            const selections = this.getSelectedDocumentSelections();
             const result = await sendNewslettersToDoctor({
                 visitId: this.recordId,
-                visitNewsletterIds,
+                selections,
                 recipientPhoneE164: this.recipientPhone
             });
             if (!this._connected) {
@@ -698,10 +711,12 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
             const nextResults = { ...this.sendResultById };
             const nextStatus = { ...(this._sendStatusMap || {}) };
             (result.items || []).forEach((item) => {
-                nextResults[item.visitNewsletterId] = item;
+                const key = item.documentKey || item.visitNewsletterId;
+                nextResults[key] = item;
                 if (item.success) {
-                    nextStatus[item.visitNewsletterId] = {
+                    nextStatus[key] = {
                         visitNewsletterId: item.visitNewsletterId,
+                        documentKey: item.documentKey,
                         whatsAppSent: true
                     };
                 }
@@ -711,7 +726,7 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
             if (result.sentCount > 0) {
                 this.showToast(
                     'WhatsApp',
-                    `Sent ${result.sentCount} of ${visitNewsletterIds.length} newsletter(s) via WhatsApp.`,
+                    `Sent ${result.sentCount} of ${selections.length} document(s) via WhatsApp.`,
                     result.failedCount > 0 ? 'warning' : 'success'
                 );
             } else {

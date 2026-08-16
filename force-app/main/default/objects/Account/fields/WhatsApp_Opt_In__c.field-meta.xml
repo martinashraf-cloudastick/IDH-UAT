@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WhatsApp_Opt_In__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Doctor consented to receive WhatsApp business messages (newsletters).</description>
+    <externalId>false</externalId>
+    <label>WhatsApp Opt-In</label>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Checkbox</type>
+</CustomField>

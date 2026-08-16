@@ -3,6 +3,7 @@
     <fullName>WhatsApp_Sent__c</fullName>
     <defaultValue>false</defaultValue>
     <description>Newsletter document was sent via WhatsApp during this visit.</description>
+    <externalId>false</externalId>
     <label>WhatsApp Sent</label>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>

@@ -3,6 +3,7 @@
     <fullName>Is_Active__c</fullName>
     <defaultValue>false</defaultValue>
     <description>When false, send calls fail with a clear not-configured message. Enable after Meta credentials are set.</description>
+    <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Is Active</label>
     <type>Checkbox</type>

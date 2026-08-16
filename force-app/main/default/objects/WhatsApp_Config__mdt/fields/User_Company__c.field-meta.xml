@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>User_Company__c</fullName>
+    <description>Maps to User.Company__c. Routes WhatsApp send calls to the correct Business account per company (Al Mokhtabar, Al Borg, Borgscan). Leave blank on any row not tied to a specific company.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>User Company</label>
+    <length>50</length>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

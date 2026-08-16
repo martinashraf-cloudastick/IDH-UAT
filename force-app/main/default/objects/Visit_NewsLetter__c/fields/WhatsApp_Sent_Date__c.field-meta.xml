@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>WhatsApp_Sent_Date__c</fullName>
     <description>When this newsletter was last sent via WhatsApp for this visit.</description>
+    <externalId>false</externalId>
     <label>WhatsApp Sent Date</label>
     <required>false</required>
     <trackTrending>false</trackTrending>

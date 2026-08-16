@@ -1,7 +1,9 @@
 /**
- * Meta WhatsApp Cloud API callout layer (template notify).
- * Activate via WhatsApp_Config__mdt.Default after Phone Number Id, Access Token,
- * Template Name and Template Language are set in the org.
+ * Cequens WhatsApp Business API callout layer (template notify).
+ * Endpoint: https://apis.cequens.com/conversation/wab/v1/messages/
+ * Auth:     Bearer token from WhatsApp_Config__mdt, looked up by User_Company__c.
+ * Config:   One WhatsApp_Config__mdt record per company — set Is_Active, Access_Token,
+ *           Template_Name, Template_Language, User_Company__c (e.g. 'Al Mokhtabar').
  */
 public with sharing class WhatsAppMessagingService {
     public class SendResult {
@@ -14,56 +16,42 @@ public with sharing class WhatsAppMessagingService {
     @TestVisible
     private static WhatsApp_Config__mdt testConfigOverride;
 
-    @TestVisible
-    private static Boolean skipCalloutInTest = false;
-
-    /** Last request body — tests assert type=template and no components/body. */
+    /** Last request body captured for test assertions. */
     @TestVisible
     private static String lastRequestBody;
 
-    public static Boolean isConfigured() {
-        WhatsApp_Config__mdt config = getConfig();
-        return config != null
-            && config.Is_Active__c == true
-            && String.isNotBlank(config.Phone_Number_Id__c)
-            && String.isNotBlank(config.Access_Token__c)
-            && String.isNotBlank(config.Template_Name__c)
-            && String.isNotBlank(config.Template_Language__c);
+    private static final String NC_ENDPOINT = 'callout:Cequens_WhatsApp/conversation/wab/v1/messages/';
+
+    public static Boolean isConfigured(String company) {
+        return isConfiguredWith(getConfigForCompany(company));
     }
 
-    public static String configurationGapMessage() {
-        WhatsApp_Config__mdt config = getConfig();
-        if (config == null) {
-            return 'WhatsApp is not configured. Create WhatsApp Config custom metadata record Default.';
-        }
-        List<String> gaps = new List<String>();
-        if (config.Is_Active__c != true) {
-            gaps.add('Is Active = true');
-        }
-        if (String.isBlank(config.Phone_Number_Id__c)) {
-            gaps.add('Phone Number Id');
-        }
-        if (String.isBlank(config.Access_Token__c)) {
-            gaps.add('Access Token');
-        }
-        if (String.isBlank(config.Template_Name__c)) {
-            gaps.add('Template Name');
-        }
-        if (String.isBlank(config.Template_Language__c)) {
-            gaps.add('Template Language');
-        }
-        if (gaps.isEmpty()) {
-            return null;
-        }
-        return 'WhatsApp Meta setup incomplete. Provide: ' + String.join(gaps, ', ') + '.';
+    public static String configurationGapMessage(String company) {
+        return gapMessage(getConfigForCompany(company), company);
     }
 
-    public static SendResult sendTemplateMessage(String recipientPhoneE164) {
+    /**
+     * Send one Cequens template message to a recipient.
+     * @param recipientPhoneE164  E.164 phone string, e.g. "+201272782195"
+     * @param documentUrl         Public URL for the DOCUMENT header component (required by
+     *                            templates that have a document header, e.g. mk_newsletter_share).
+     *                            Pass null/blank for templates with no header or a text header.
+     * @param documentFilename    Filename shown in WhatsApp (e.g. "Newsletter Q3.pdf").
+     *                            Ignored when documentUrl is blank.
+     * @param company             User.Company__c of the sending rep — selects the correct CMDT row.
+     */
+    public static SendResult sendTemplateMessage(
+        String recipientPhoneE164,
+        String documentUrl,
+        String documentFilename,
+        String company
+    ) {
         SendResult result = new SendResult();
         result.success = false;
 
-        if (!isConfigured()) {
-            result.errorMessage = configurationGapMessage();
+        WhatsApp_Config__mdt config = getConfigForCompany(company);
+        if (!isConfiguredWith(config)) {
+            result.errorMessage = gapMessage(config, company);
             return result;
         }
         if (String.isBlank(recipientPhoneE164)) {
@@ -71,35 +59,21 @@ public with sharing class WhatsAppMessagingService {
             return result;
         }
 
-        if (Test.isRunningTest() && skipCalloutInTest) {
-            result.success = true;
-            result.metaMessageId = 'test-message-id';
-            result.statusCode = 200;
-            lastRequestBody = JSON.serialize(buildTemplatePayload(recipientPhoneE164, 'test', 'en'));
-            return result;
-        }
-
-        WhatsApp_Config__mdt config = getConfig();
-        String apiVersion = String.isNotBlank(config.Api_Version__c) ? config.Api_Version__c : 'v21.0';
-        String endpoint =
-            'https://graph.facebook.com/'
-            + apiVersion
-            + '/'
-            + config.Phone_Number_Id__c.trim()
-            + '/messages';
-
-        Map<String, Object> body = buildTemplatePayload(
+        Map<String, Object> body = buildCequensPayload(
             recipientPhoneE164,
             config.Template_Name__c,
-            config.Template_Language__c
+            config.Template_Language__c,
+            documentUrl,
+            documentFilename
         );
         String serialized = JSON.serialize(body);
         lastRequestBody = serialized;
 
         HttpRequest req = new HttpRequest();
-        req.setEndpoint(endpoint);
+        req.setEndpoint(NC_ENDPOINT);
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/json');
+        req.setHeader('accept', 'application/json');
         req.setHeader('Authorization', 'Bearer ' + config.Access_Token__c.trim());
         req.setTimeout(20000);
         req.setBody(serialized);
@@ -112,9 +86,7 @@ public with sharing class WhatsAppMessagingService {
                 result.success = true;
                 result.metaMessageId = extractMessageId(responseBody);
             } else {
-                result.errorMessage = enrichMetaError(
-                    extractErrorMessage(responseBody, res.getStatus())
-                );
+                result.errorMessage = extractErrorMessage(responseBody, res.getStatus());
             }
         } catch (Exception e) {
             result.errorMessage = e.getMessage();
@@ -122,56 +94,79 @@ public with sharing class WhatsAppMessagingService {
         return result;
     }
 
-    /** Clarify common Meta template-send errors. */
-    private static String enrichMetaError(String message) {
-        if (String.isBlank(message)) {
-            return message;
-        }
-        String lower = message.toLowerCase();
-        if (
-            lower.contains('131030')
-            || lower.contains('132000')
-            || lower.contains('132001')
-            || lower.contains('template')
-        ) {
-            return message
-                + ' Verify the Meta template is APPROVED and Template_Name__c / Template_Language__c '
-                + 'match exactly; template approval can take time.';
-        }
-        return message;
-    }
-
+    /**
+     * Cequens WAB template payload.
+     * Includes a DOCUMENT header component when documentUrl is provided (required by
+     * templates like mk_newsletter_share that have a document header).
+     */
     @TestVisible
-    private static Map<String, Object> buildTemplatePayload(
+    private static Map<String, Object> buildCequensPayload(
         String recipientPhoneE164,
         String templateName,
-        String templateLanguage
+        String templateLanguage,
+        String documentUrl,
+        String documentFilename
     ) {
-        return new Map<String, Object>{
-            'messaging_product' => 'whatsapp',
-            'recipient_type' => 'individual',
-            'to' => digitsOnly(recipientPhoneE164),
-            'type' => 'template',
-            'template' => new Map<String, Object>{
-                'name' => templateName,
-                'language' => new Map<String, Object>{
-                    'code' => String.isNotBlank(templateLanguage) ? templateLanguage : 'en'
+        List<Object> components = new List<Object>();
+        if (String.isNotBlank(documentUrl)) {
+            Map<String, Object> docParam = new Map<String, Object>{
+                'type'     => 'document',
+                'document' => new Map<String, Object>{
+                    'link'     => documentUrl,
+                    'filename' => String.isNotBlank(documentFilename) ? documentFilename : 'newsletter.pdf'
                 }
-            }
+            };
+            components.add(new Map<String, Object>{
+                'type'       => 'header',
+                'parameters' => new List<Object>{ docParam }
+            });
+        }
+
+        return new Map<String, Object>{
+            'type'           => 'template',
+            'to'             => digitsOnly(recipientPhoneE164),
+            'recipient_type' => 'individual',
+            'template'       => new Map<String, Object>{
+                'name'       => templateName,
+                'language'   => new Map<String, Object>{
+                    'policy' => 'deterministic',
+                    'code'   => String.isNotBlank(templateLanguage) ? templateLanguage : 'en_US'
+                },
+                'components' => components
+            },
+            'isTemplateWithFlow' => false
         };
     }
 
-    private static String digitsOnly(String phoneE164) {
-        if (String.isBlank(phoneE164)) {
-            return phoneE164;
+    private static Boolean isConfiguredWith(WhatsApp_Config__mdt config) {
+        return config != null
+            && config.Is_Active__c == true
+            && String.isNotBlank(config.Access_Token__c)
+            && String.isNotBlank(config.Template_Name__c)
+            && String.isNotBlank(config.Template_Language__c);
+    }
+
+    private static String gapMessage(WhatsApp_Config__mdt config, String company) {
+        if (config == null) {
+            String label = String.isNotBlank(company) ? company : 'this company';
+            return 'WhatsApp is not configured for ' + label
+                + '. Create a WhatsApp_Config__mdt record with User Company = \'' + label + '\'.';
         }
+        List<String> gaps = new List<String>();
+        if (config.Is_Active__c != true)                 { gaps.add('Is Active = true'); }
+        if (String.isBlank(config.Access_Token__c))      { gaps.add('Access Token'); }
+        if (String.isBlank(config.Template_Name__c))     { gaps.add('Template Name'); }
+        if (String.isBlank(config.Template_Language__c)) { gaps.add('Template Language'); }
+        return gaps.isEmpty() ? null : 'WhatsApp setup incomplete. Provide: ' + String.join(gaps, ', ') + '.';
+    }
+
+    private static String digitsOnly(String phoneE164) {
+        if (String.isBlank(phoneE164)) { return phoneE164; }
         return phoneE164.replaceAll('[^0-9]', '');
     }
 
     private static String extractMessageId(String responseBody) {
-        if (String.isBlank(responseBody)) {
-            return null;
-        }
+        if (String.isBlank(responseBody)) { return null; }
         try {
             Map<String, Object> root = (Map<String, Object>) JSON.deserializeUntyped(responseBody);
             Object messagesObj = root.get('messages');
@@ -191,12 +186,26 @@ public with sharing class WhatsAppMessagingService {
         if (String.isNotBlank(responseBody)) {
             try {
                 Map<String, Object> root = (Map<String, Object>) JSON.deserializeUntyped(responseBody);
+                // Meta-style: {"error":{"message":"..."}}
                 Object errObj = root.get('error');
                 if (errObj instanceof Map<String, Object>) {
-                    Map<String, Object> err = (Map<String, Object>) errObj;
-                    Object message = err.get('message');
-                    if (message != null) {
-                        return String.valueOf(message);
+                    Object message = ((Map<String, Object>) errObj).get('message');
+                    if (message != null) { return String.valueOf(message); }
+                }
+                // Cequens-style: {"errors":[{"message":"...","details":"..."}]}
+                Object errorsObj = root.get('errors');
+                if (errorsObj instanceof List<Object>) {
+                    List<Object> errors = (List<Object>) errorsObj;
+                    if (!errors.isEmpty() && errors[0] instanceof Map<String, Object>) {
+                        Map<String, Object> first = (Map<String, Object>) errors[0];
+                        Object message = first.get('message');
+                        Object details = first.get('details');
+                        if (message != null && details != null) {
+                            return String.valueOf(message) + ' — ' + String.valueOf(details);
+                        }
+                        if (message != null) {
+                            return String.valueOf(message);
+                        }
                     }
                 }
             } catch (Exception e) {
@@ -207,7 +216,13 @@ public with sharing class WhatsAppMessagingService {
         return 'WhatsApp API error: ' + httpStatus;
     }
 
-    private static WhatsApp_Config__mdt getConfig() {
+    /**
+     * Load the active CMDT config for the given User.Company__c value.
+     * Returns null when no active record exists for that company.
+     * ponytail: SOQL (not getInstance) because lookup is by User_Company__c, not DeveloperName.
+     *           ORDER BY DeveloperName keeps the result deterministic if duplicates exist.
+     */
+    private static WhatsApp_Config__mdt getConfigForCompany(String company) {
         if (Test.isRunningTest() && testConfigOverride != null) {
             return testConfigOverride;
         }
@@ -217,9 +232,11 @@ public with sharing class WhatsAppMessagingService {
                    Access_Token__c,
                    Template_Name__c,
                    Template_Language__c,
-                   Api_Version__c
+                   Api_Version__c,
+                   User_Company__c
             FROM WhatsApp_Config__mdt
-            WHERE DeveloperName = 'Default'
+            WHERE User_Company__c = :company
+            ORDER BY DeveloperName ASC
             LIMIT 1
         ];
         return rows.isEmpty() ? null : rows[0];
