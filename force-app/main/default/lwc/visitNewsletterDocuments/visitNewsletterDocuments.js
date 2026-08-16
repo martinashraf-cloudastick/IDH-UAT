@@ -79,7 +79,7 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
     phoneInputKey = 0;
     selectedIds = {};
     sendResultById = {};
-    _sendStatusMap = {};
+    _sendStatusesByKey = {};
 
     _wiredVisitResult;
     _tickHandle;
@@ -506,7 +506,32 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
     }
 
     _isSent(documentKey) {
-        return !!((this._sendStatusMap || {})[documentKey]?.whatsAppSent);
+        const recipientDigits = this._phoneDigits(this.recipientPhone);
+        if (!recipientDigits || !documentKey) {
+            return false;
+        }
+        return (this._sendStatusesByKey[documentKey] || []).some(
+            (status) =>
+                status.whatsAppSent &&
+                this._phonesMatch(status.whatsAppRecipientPhone, recipientDigits)
+        );
+    }
+
+    _phoneDigits(phone) {
+        return (phone || '').replace(/\D/g, '');
+    }
+
+    _phonesMatch(left, rightDigits) {
+        const leftDigits = typeof left === 'string' ? this._phoneDigits(left) : '';
+        const targetDigits =
+            typeof rightDigits === 'string' ? this._phoneDigits(rightDigits) : '';
+        return !!leftDigits && leftDigits === targetDigits;
+    }
+
+    _appendSendStatus(documentKey, status) {
+        const next = { ...this._sendStatusesByKey };
+        next[documentKey] = [...(next[documentKey] || []), status];
+        this._sendStatusesByKey = next;
     }
 
     handleCheckboxStop(event) {
@@ -560,6 +585,18 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
 
     handleRecipientPhoneChange(event) {
         this.recipientPhone = event.detail.value;
+        this.sendResultById = {};
+        const next = { ...this.selectedIds };
+        let changed = false;
+        this.newsletters.forEach((item) => {
+            if (next[item.documentKey] && this._isSent(item.documentKey)) {
+                delete next[item.documentKey];
+                changed = true;
+            }
+        });
+        if (changed) {
+            this.selectedIds = next;
+        }
     }
 
     async handleEnterWhatsAppMode() {
@@ -598,14 +635,18 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
             this.whatsAppConfigMessage = ctx.isConfigured ? undefined : ctx.configurationMessage;
             this.recipientPhone = ctx.defaultPhone || '';
             this.phoneInputKey += 1;
-            const statusMap = {};
+            const byKey = {};
             (ctx.sendStatuses || []).forEach((s) => {
                 const key = s.documentKey || s.visitNewsletterId;
-                if (key) {
-                    statusMap[key] = s;
+                if (!key) {
+                    return;
                 }
+                if (!byKey[key]) {
+                    byKey[key] = [];
+                }
+                byKey[key].push(s);
             });
-            this._sendStatusMap = statusMap;
+            this._sendStatusesByKey = byKey;
         } catch (error) {
             if (this._connected) {
                 this.showToast('WhatsApp', this.reduceError(error), 'error');
@@ -709,20 +750,20 @@ export default class VisitNewsletterDocuments extends NavigationMixin(LightningE
                 return;
             }
             const nextResults = { ...this.sendResultById };
-            const nextStatus = { ...(this._sendStatusMap || {}) };
+            const sentPhone = this.recipientPhone;
             (result.items || []).forEach((item) => {
                 const key = item.documentKey || item.visitNewsletterId;
                 nextResults[key] = item;
                 if (item.success) {
-                    nextStatus[key] = {
+                    this._appendSendStatus(key, {
                         visitNewsletterId: item.visitNewsletterId,
                         documentKey: item.documentKey,
-                        whatsAppSent: true
-                    };
+                        whatsAppSent: true,
+                        whatsAppRecipientPhone: sentPhone
+                    });
                 }
             });
             this.sendResultById = nextResults;
-            this._sendStatusMap = nextStatus;
             if (result.sentCount > 0) {
                 this.showToast(
                     'WhatsApp',
