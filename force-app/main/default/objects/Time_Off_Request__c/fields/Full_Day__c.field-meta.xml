@@ -3,6 +3,7 @@
     <fullName>Full_Day__c</fullName>
     <defaultValue>false</defaultValue>
     <description>Deprecated—use Span Type (Hours vs Full day). Default false; not on page layout. Delete this field in a later release when integrations allow.</description>
+    <externalId>false</externalId>
     <label>Full day (deprecated)</label>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

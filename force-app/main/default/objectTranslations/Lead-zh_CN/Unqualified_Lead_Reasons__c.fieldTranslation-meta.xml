@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Unqualified Lead Reasons --></label>
+    <name>Unqualified_Lead_Reasons__c</name>
+    <picklistValues>
+        <masterLabel>Insufficient documents</masterLabel>
+        <translation><!-- Insufficient documents --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>clients requirements</masterLabel>
+        <translation><!-- clients requirements --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>national health over 50%</masterLabel>
+        <translation><!-- national health over 50% --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>non-potential lead</masterLabel>
+        <translation><!-- non-potential lead --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

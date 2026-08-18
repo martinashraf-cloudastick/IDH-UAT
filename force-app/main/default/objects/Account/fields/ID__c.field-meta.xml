@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ID__c</fullName>
+    <externalId>false</externalId>
+    <formula>CASE(
+    AccountType__c,
+    &quot;Dr Lead&quot;, &quot;IDH-&quot; &amp; Speciality__r.Abbreviation__c &amp; &quot;-&quot; &amp; TEXT(Region__c) &amp; &quot;-&quot; &amp; TEXT(Area__c) &amp; &quot;-&quot; &amp; SerialNumber__c,
+    &quot;Corporate Lead&quot;, &quot;IDH.Corp.&quot; &amp; TEXT(Category__c) &amp; &quot;.&quot; &amp; SerialNumber__c,
+    &quot;Hospital Lead&quot;, &quot;IDH.Hosp.&quot; &amp; SerialNumber__c,
+    &quot;Lab Lead&quot;, &quot;IDH.Hosp.&quot; &amp; SerialNumber__c,
+    &quot;Clinic Lead&quot;, &quot;IDH.Clinic.&quot; &amp; SerialNumber__c,
+    &quot;Partner Lead&quot;, &quot;IDH.Partner.&quot; &amp; TEXT(Category__c) &amp; &quot;.&quot; &amp; SerialNumber__c,
+    &quot;&quot;
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>ID</label>
+    <required>false</required>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -3,6 +3,7 @@
     <fullName>Do_Not_Calculate_Targets__c</fullName>
     <defaultValue>false</defaultValue>
     <description>When true, excludes this time card from target calculation batch runs and indicates the month is locked for edits.</description>
+    <externalId>false</externalId>
     <label>Do Not Calculate Targets</label>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

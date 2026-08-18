@@ -3,6 +3,7 @@
     <fullName>Applies_To_Product_Allocation__c</fullName>
     <defaultValue>true</defaultValue>
     <description>If true, line items with this Product_Type_Code__c are skipped by BatchUpdateProductTargetRevenue and deAllocateProductTargetRevenue.</description>
+    <externalId>false</externalId>
     <fieldManageability>SubscriberControlled</fieldManageability>
     <label>Applies To Product Allocation</label>
     <type>Checkbox</type>

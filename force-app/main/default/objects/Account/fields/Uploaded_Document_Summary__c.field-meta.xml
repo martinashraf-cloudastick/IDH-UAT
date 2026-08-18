@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Uploaded_Document_Summary__c</fullName>
+    <description>Summary of document categories uploaded for this Account (e.g. Dr&apos;s Business Card: 2; Sample Prescription: 1). Updated automatically when documents are uploaded via Account Documents.</description>
+    <externalId>false</externalId>
+    <label>Uploaded Document Summary</label>
+    <length>255</length>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

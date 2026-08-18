@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>TotalCommission2_Total__c</fullName>
+    <externalId>false</externalId>
     <label>Total Commission (All Accounts)</label>
     <summarizedField>AssignedUserTargetRevenue__c.CommissionAmount2__c</summarizedField>
     <summaryForeignKey>AssignedUserTargetRevenue__c.Assigned_User__c</summaryForeignKey>

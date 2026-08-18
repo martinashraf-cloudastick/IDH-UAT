@@ -30,7 +30,6 @@
             </value>
         </inputParameters>
         <nameSegment>FlowBatchService</nameSegment>
-        <offset>0</offset>
     </actionCalls>
     <actionCalls>
         <name>execute_Revenue</name>
@@ -62,10 +61,8 @@
             </value>
         </inputParameters>
         <nameSegment>FlowBatchService</nameSegment>
-        <offset>0</offset>
     </actionCalls>
     <apiVersion>66.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <choices>
         <name>Rerunassigneduserallocation</name>
         <choiceText>Re-run assigned user allocation</choiceText>
@@ -149,14 +146,6 @@
             <fieldType>RadioButtons</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
         </fields>
         <fields>
             <name>input_Month</name>
@@ -166,14 +155,6 @@
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <scale>0</scale>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
             <validationRule>
                 <errorMessage>&lt;p&gt;&quot;Please enter a valid month between &lt;strong&gt;1&lt;/strong&gt; and &lt;strong&gt;12&lt;/strong&gt;.&quot;&lt;/p&gt;</errorMessage>
                 <formulaExpression>AND({!input_Month} &gt;= 1, {!input_Month} &lt;= 12)</formulaExpression>
@@ -187,14 +168,6 @@
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <scale>0</scale>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
         </fields>
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>
@@ -211,14 +184,6 @@
             <name>successMessage</name>
             <fieldText>&lt;p style=&quot;text-align: center;&quot;&gt;&lt;strong style=&quot;color: rgb(0, 166, 8); font-size: 20px;&quot;&gt;Successfully started calculation job!&lt;/strong&gt;&lt;/p&gt;&lt;p style=&quot;text-align: center;&quot;&gt;&lt;em style=&quot;color: rgb(0, 0, 0); font-size: 14px;&quot;&gt;You can now close this page.&lt;/em&gt;&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
         </fields>
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>

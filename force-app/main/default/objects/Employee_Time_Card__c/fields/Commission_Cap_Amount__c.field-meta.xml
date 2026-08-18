@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Commission_Cap_Amount__c</fullName>
     <description>Maximum allowed commission for this role (cap months x salary). Cap months mirror Commission_Salary_Cap__mdt.</description>
+    <externalId>false</externalId>
     <formula>Salary_This_Month__c * CASE(
   Employee_Profile__c,
   &quot;Territory Manager&quot;, $CustomMetadata.Commission_Salary_Cap__mdt.Territory_Manager.Cap_Months__c,

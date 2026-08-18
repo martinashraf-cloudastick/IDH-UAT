@@ -71,4 +71,8 @@
         <label><!-- Set_Route_Visit_Window --></label>
         <name>Set_Route_Visit_Window</name>
     </webLinks>
+    <webLinks>
+        <label>Okna wizyt Maps Advanced</label>
+        <name>maps__AdvRouteVisitWindows</name>
+    </webLinks>
 </CustomObjectTranslation>

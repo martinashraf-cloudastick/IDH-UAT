@@ -3,6 +3,7 @@
     <fullName>Applies_To_Account_Allocation__c</fullName>
     <defaultValue>true</defaultValue>
     <description>If true, line items with this Product_Type_Code__c are excluded from AllocateAccountRevenueBatch and deAllocateAccountRevenue.</description>
+    <externalId>false</externalId>
     <fieldManageability>SubscriberControlled</fieldManageability>
     <label>Applies To Account Allocation</label>
     <type>Checkbox</type>

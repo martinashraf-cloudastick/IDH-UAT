@@ -4,5 +4,4 @@
     <enableDynamicStreamingChannel>false</enableDynamicStreamingChannel>
     <enableEventLogGeneration>false</enableEventLogGeneration>
     <enableStreamingApi>true</enableStreamingApi>
-    <eventLogRetentionDuration>0</eventLogRetentionDuration>
 </EventSettings>

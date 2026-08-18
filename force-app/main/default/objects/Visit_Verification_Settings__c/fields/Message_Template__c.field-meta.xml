@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Message_Template__c</fullName>
+    <defaultValue>&quot;Your IDH visit verification code is {0}. Valid for {1} minutes.&quot;</defaultValue>
+    <description>SMS body template. Use {0} for OTP code and {1} for expiry minutes.</description>
+    <externalId>false</externalId>
+    <label>Message Template</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

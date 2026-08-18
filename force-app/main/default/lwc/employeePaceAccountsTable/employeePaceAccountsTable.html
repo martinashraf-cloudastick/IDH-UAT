@@ -1,4 +1,7 @@
 <template>
+    <template if:true={showEmptyScoped}>
+        <p class="autr-scope-empty">{emptyScopedMessage}</p>
+    </template>
     <template if:true={hasRows}>
         <div class={tableWrapClass}>
             <table class="autr-table">
@@ -36,7 +39,6 @@
                                 {visitAchColumnLabel}
                             </button>
                         </th>
-                        <th scope="col" class="autr-th autr-th_num">Test / visit</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -61,7 +63,6 @@
                                 <td class="autr-td autr-td_num">
                                     <span class={row.visitAchClass}>{row.visitAchPercentLabel}</span>
                                 </td>
-                                <td class="autr-td autr-td_num">{row.testPerVisitLabel}</td>
                             </tr>
                         </template>
                         <template lwc:elseif={row.isMulti}>
@@ -100,7 +101,6 @@
                                 <td class="autr-td autr-td_num">
                                     <span class={row.visitAchClass}>{row.visitAchPercentLabel}</span>
                                 </td>
-                                <td class="autr-td autr-td_num">{row.testPerVisitLabel}</td>
                             </tr>
                         </template>
                         <template lwc:else>
@@ -123,7 +123,6 @@
                                 <td class="autr-td autr-td_num">
                                     <span class={row.visitAchClass}>{row.visitAchPercentLabel}</span>
                                 </td>
-                                <td class="autr-td autr-td_num">{row.testPerVisitLabel}</td>
                             </tr>
                         </template>
                     </template>

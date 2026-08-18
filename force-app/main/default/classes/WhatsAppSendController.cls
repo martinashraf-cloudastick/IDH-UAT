@@ -169,7 +169,7 @@ public with sharing class WhatsAppSendController {
             );
         }
 
-        Set<String> alreadySentKeys = loadAlreadySentDocumentKeys(visitId, junctionIds);
+        Set<String> alreadySentKeys = loadAlreadySentDocumentKeys(visitId, junctionIds, normalizedPhone);
         List<DocumentSelection> toSend = new List<DocumentSelection>();
         for (DocumentSelection sel : uniqueSelections) {
             if (!alreadySentKeys.contains(sel.documentKey)) {
@@ -342,15 +342,22 @@ public with sharing class WhatsAppSendController {
         return String.valueOf(visitNewsletterId) + '-' + suffix;
     }
 
-    private static Set<String> loadAlreadySentDocumentKeys(Id visitId, Set<Id> junctionIds) {
+    private static Set<String> loadAlreadySentDocumentKeys(
+        Id visitId,
+        Set<Id> junctionIds,
+        String normalizedPhone
+    ) {
         Set<String> keys = new Set<String>();
         for (WhatsApp_Send_Log__c logRow : [
-            SELECT Visit_Newsletter__c, Content_Document_Id__c
+            SELECT Visit_Newsletter__c, Content_Document_Id__c, Recipient_Phone__c
             FROM WhatsApp_Send_Log__c
             WHERE Visit__c = :visitId
               AND Visit_Newsletter__c IN :junctionIds
               AND Status__c = 'Sent'
         ]) {
+            if (!phonesMatch(logRow.Recipient_Phone__c, normalizedPhone)) {
+                continue;
+            }
             keys.add(buildDocumentKey(logRow.Visit_Newsletter__c, logRow.Content_Document_Id__c));
         }
         return keys;
@@ -395,6 +402,15 @@ public with sharing class WhatsAppSendController {
         }
         Database.insert(retryLogs, false);
         return retryBatch;
+    }
+
+    @TestVisible
+    private static Set<String> loadAlreadySentDocumentKeysForTest(
+        Id visitId,
+        Set<Id> junctionIds,
+        String normalizedPhone
+    ) {
+        return loadAlreadySentDocumentKeys(visitId, junctionIds, normalizedPhone);
     }
 
     /** Best-effort; never throws after a successful Cequens send. */
@@ -691,5 +707,15 @@ public with sharing class WhatsAppSendController {
             return '+' + EGYPT_COUNTRY_CODE + digits.substring(1);
         }
         return '+' + EGYPT_COUNTRY_CODE + digits;
+    }
+
+    private static String phoneDigits(String phone) {
+        return String.isBlank(phone) ? '' : phone.replaceAll('[^0-9]', '');
+    }
+
+    private static Boolean phonesMatch(String left, String right) {
+        String leftDigits = phoneDigits(left);
+        String rightDigits = phoneDigits(right);
+        return String.isNotBlank(leftDigits) && leftDigits == rightDigits;
     }
 }

@@ -39,7 +39,6 @@
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
-        <offset>0</offset>
     </actionCalls>
     <actionCalls>
         <name>Submit_Approval_For_Legal</name>
@@ -65,11 +64,9 @@
             </value>
         </inputParameters>
         <nameSegment>submit</nameSegment>
-        <offset>0</offset>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
     <apiVersion>63.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
         <name>Assign_Recipients_Ids</name>
         <label>Assign Recipients Ids</label>
@@ -86,12 +83,6 @@
             <targetReference>Notify_Legal</targetReference>
         </connector>
     </assignments>
-    <customProperties>
-        <name>ScreenProgressIndicator</name>
-        <value>
-            <stringValue>{&quot;location&quot;:&quot;top&quot;,&quot;type&quot;:&quot;simple&quot;}</stringValue>
-        </value>
-    </customProperties>
     <environments>Default</environments>
     <interviewLabel>Opportunity : Send Approval Request Back to Legal {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Opportunity : Send Approval Request Back to Legal</label>
@@ -178,14 +169,6 @@
             <name>ScreenMessage</name>
             <fieldText>&lt;p style=&quot;text-align: center;&quot;&gt;&lt;span style=&quot;font-size: 14px;&quot;&gt;Submit Approval Request to Legal Team !&lt;span class=&quot;ql-cursor&quot;&gt;﻿&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
         </fields>
         <nextOrFinishButtonLabel>Submit Request</nextOrFinishButtonLabel>
         <showFooter>true</showFooter>

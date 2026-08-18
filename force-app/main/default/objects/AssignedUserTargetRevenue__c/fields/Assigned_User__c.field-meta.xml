@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Assigned_User__c</fullName>
+    <externalId>false</externalId>
     <label>Assigned User</label>
     <referenceTo>Assigned_User__c</referenceTo>
     <relationshipLabel>Assigned Users Target Revenue</relationshipLabel>

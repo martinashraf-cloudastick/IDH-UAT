@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>MTDAlBorgScanTarget__c</fullName>
+    <externalId>false</externalId>
     <formula>MTDAlBorgScanWalkInRevenueTarget__c + MTDAlBorgScanCorporateRevenueTarget__c</formula>
     <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
     <label>MTD Al Borg Scan Target</label>

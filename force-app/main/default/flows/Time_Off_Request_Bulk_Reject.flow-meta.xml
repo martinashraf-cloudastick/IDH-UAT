@@ -30,11 +30,9 @@
             </value>
         </inputParameters>
         <nameSegment>TimeOffRequestBulkReject</nameSegment>
-        <offset>0</offset>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
     <apiVersion>63.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <description>Mass action from list view: reject selected time-off requests where you are the creator&apos;s manager (same reason for all).</description>
     <environments>Default</environments>
     <interviewLabel>Time Off: Bulk Reject {!$Flow.CurrentDateTime}</interviewLabel>
@@ -76,14 +74,6 @@
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
         </fields>
         <nextOrFinishButtonLabel>Reject selected</nextOrFinishButtonLabel>
         <showFooter>true</showFooter>
@@ -101,14 +91,6 @@
             <name>Result_Text</name>
             <fieldText>&lt;p&gt;{!Run_Bulk_Reject.message}&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
         </fields>
         <nextOrFinishButtonLabel>Done</nextOrFinishButtonLabel>
         <showFooter>true</showFooter>

@@ -21,10 +21,8 @@
             </value>
         </inputParameters>
         <nameSegment>AnnualPlanningController</nameSegment>
-        <offset>0</offset>
     </actionCalls>
     <apiVersion>65.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <choices>
         <name>Account</name>
         <choiceText>Account</choiceText>
@@ -100,14 +98,6 @@
             <name>warning</name>
             <fieldText>&lt;p&gt;&lt;span style=&quot;color: rgb(2, 2, 2); font-size: 16px;&quot;&gt;By proceeding, you would confirm the planned targets of every sub-company. &lt;/span&gt;&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
         </fields>
         <fields>
             <name>Yes_I_am_sure</name>
@@ -116,14 +106,6 @@
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
         </fields>
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>

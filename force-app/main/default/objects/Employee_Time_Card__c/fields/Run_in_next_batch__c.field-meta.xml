@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Run_in_next_batch__c</fullName>
+    <externalId>false</externalId>
     <formula>OR(
 AND(
   NOT(ISBLANK(Targets_Last_Updated__c)),

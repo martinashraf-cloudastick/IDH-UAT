@@ -1,3 +1,9 @@
+import {
+    getMetricsForScope,
+    rowHasScopedActivity,
+    __scopeSelfCheck
+} from './employeePaceAccountScope';
+
 const REV_ACH_THRESHOLD = 89.5;
 const VISIT_ACH_THRESHOLD = 99.5;
 
@@ -58,8 +64,32 @@ export function sumMetricLeaves(leaves) {
     };
 }
 
-export function buildLeafMetrics(raw, brandKey, paceRatio, isMtdMode) {
-    const metrics = raw[brandKey] || raw.total || {};
+/**
+ * Build leaf metrics from scoped brand keys + channel (or legacy single brandKey).
+ */
+export function buildLeafMetrics(raw, brandKeysOrKey, channelOrPaceRatio, paceRatioOrIsMtd, maybeIsMtd) {
+    let brandKeys;
+    let channel;
+    let paceRatio;
+    let isMtdMode;
+
+    // New signature: (raw, brandKeys[], channel, paceRatio, isMtdMode)
+    // Legacy: (raw, brandKey, paceRatio, isMtdMode)
+    if (Array.isArray(brandKeysOrKey) || maybeIsMtd !== undefined) {
+        brandKeys = Array.isArray(brandKeysOrKey)
+            ? brandKeysOrKey
+            : [brandKeysOrKey || 'total'];
+        channel = channelOrPaceRatio || 'walkin';
+        paceRatio = paceRatioOrIsMtd;
+        isMtdMode = maybeIsMtd;
+    } else {
+        brandKeys = [brandKeysOrKey || 'total'];
+        channel = 'walkin';
+        paceRatio = channelOrPaceRatio;
+        isMtdMode = paceRatioOrIsMtd;
+    }
+
+    const metrics = getMetricsForScope(raw, brandKeys, channel);
     const revenue = metrics.revenue ?? 0;
     const target = metrics.target ?? 0;
     const visits = metrics.visits ?? 0;
@@ -82,10 +112,51 @@ export function buildLeafMetrics(raw, brandKey, paceRatio, isMtdMode) {
     };
 }
 
-export function buildLeavesFromAccountRows(accountRows, brandKey, paceRatio, isMtdMode) {
+/**
+ * @param {object[]} accountRows
+ * @param {string|string[]} brandKeysOrKey brand keys array or legacy single key
+ * @param {string|number} channelOrPaceRatio channel string or legacy paceRatio
+ * @param {number|boolean} paceRatioOrIsMtd
+ * @param {boolean} [isMtdMode]
+ * @param {boolean} [filterZeroRows] when true, drop rows with no scoped activity
+ */
+export function buildLeavesFromAccountRows(
+    accountRows,
+    brandKeysOrKey,
+    channelOrPaceRatio,
+    paceRatioOrIsMtd,
+    isMtdMode,
+    filterZeroRows
+) {
+    let brandKeys;
+    let channel;
+    let paceRatio;
+    let mtdMode;
+    let filterZeros = false;
+
+    if (Array.isArray(brandKeysOrKey) || typeof channelOrPaceRatio === 'string') {
+        brandKeys = Array.isArray(brandKeysOrKey)
+            ? brandKeysOrKey
+            : [brandKeysOrKey || 'total'];
+        channel = channelOrPaceRatio || 'walkin';
+        paceRatio = paceRatioOrIsMtd;
+        mtdMode = isMtdMode;
+        filterZeros = filterZeroRows === true;
+    } else {
+        // Legacy: (rows, brandKey, paceRatio, isMtdMode)
+        brandKeys = [brandKeysOrKey || 'total'];
+        channel = 'walkin';
+        paceRatio = channelOrPaceRatio;
+        mtdMode = paceRatioOrIsMtd;
+        filterZeros = false;
+    }
+
     const leaves = [];
     (accountRows || []).forEach((r, index) => {
-        const m = buildLeafMetrics(r, brandKey, paceRatio, isMtdMode);
+        if (filterZeros && !rowHasScopedActivity(r, brandKeys, channel)) {
+            return;
+        }
+        const m = buildLeafMetrics(r, brandKeys, channel, paceRatio, mtdMode);
         const extId = (r.accountExtId || '').trim() || '—';
         const accountDisplayName = (r.accountName || '').trim() || '—';
         const groupKey = accountGroupKey(r);
@@ -163,4 +234,5 @@ export function __groupingSelfCheck() {
     const grouped = groupLeavesByAccountName(leaves);
     console.assert(grouped.length === 1 && grouped[0].multi === true);
     console.assert(grouped[0].leaves.length === 2);
+    __scopeSelfCheck();
 }

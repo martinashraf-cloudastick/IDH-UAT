@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Place_Potentiality_location_wise__c</fullName>
+    <externalId>false</externalId>
+    <label>Place Potentiality - location wise</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Low population</fullName>
+                <default>false</default>
+                <label>Low population</label>
+            </value>
+            <value>
+                <fullName>Medium population</fullName>
+                <default>false</default>
+                <label>Medium population</label>
+            </value>
+            <value>
+                <fullName>High population</fullName>
+                <default>false</default>
+                <label>High population</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

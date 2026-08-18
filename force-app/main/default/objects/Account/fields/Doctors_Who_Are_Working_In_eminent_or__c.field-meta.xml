@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Doctors_Who_Are_Working_In_eminent_or__c</fullName>
+    <externalId>false</externalId>
+    <label>Doctors Who Are Working In (eminent or</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Eminent</fullName>
+                <default>false</default>
+                <label>Eminent</label>
+            </value>
+            <value>
+                <fullName>Junior</fullName>
+                <default>false</default>
+                <label>Junior</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

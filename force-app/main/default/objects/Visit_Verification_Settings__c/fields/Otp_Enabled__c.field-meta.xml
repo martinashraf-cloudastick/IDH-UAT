@@ -3,6 +3,7 @@
     <fullName>Otp_Enabled__c</fullName>
     <defaultValue>true</defaultValue>
     <description>When true, check-in sends SMS OTP to the doctor and prompts the rep to enter it.</description>
+    <externalId>false</externalId>
     <label>OTP Enabled</label>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>

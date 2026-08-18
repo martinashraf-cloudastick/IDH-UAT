@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Preferable Network Company --></label>
+    <name>Preferable_network_company__c</name>
+    <picklistValues>
+        <masterLabel>Etisalat</masterLabel>
+        <translation><!-- Etisalat --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Orange</masterLabel>
+        <translation><!-- Orange --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Vodafone</masterLabel>
+        <translation><!-- Vodafone --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

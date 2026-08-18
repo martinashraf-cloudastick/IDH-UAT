@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Cashback_Per_Sub_Company__c</fullName>
+    <externalId>false</externalId>
+    <label>Cashback Per Sub Company</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Yes ( -1 in LMS /commission flag field)</fullName>
+                <default>false</default>
+                <label>Yes ( -1 in LMS /commission flag field)</label>
+            </value>
+            <value>
+                <fullName>No (0 in LMS)</fullName>
+                <default>false</default>
+                <label>No (0 in LMS)</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

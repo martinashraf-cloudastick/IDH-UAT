@@ -3,6 +3,7 @@
     <fullName>Is_Active__c</fullName>
     <defaultValue>true</defaultValue>
     <description>If unchecked, this record is ignored by AllocationExclusionService. Use to disable an exclusion without deleting the record.</description>
+    <externalId>false</externalId>
     <fieldManageability>SubscriberControlled</fieldManageability>
     <label>Is Active</label>
     <type>Checkbox</type>

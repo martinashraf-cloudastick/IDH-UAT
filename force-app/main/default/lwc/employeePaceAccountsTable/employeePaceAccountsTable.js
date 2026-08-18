@@ -7,6 +7,10 @@ import {
     achClass,
     visitAchClass
 } from './employeePaceAccountRows';
+import {
+    resolveScopeFromContext,
+    scopedMetricColumnLabel
+} from './employeePaceAccountScope';
 
 const CURRENCY_CODE = 'EGP';
 const CURRENCY_LOCALE = 'en-EG';
@@ -28,42 +32,56 @@ export default class EmployeePaceAccountsTable extends LightningElement {
     @api showEmployeeColumns = false;
     @api expandRegionsDefault = false;
     @api compact = false;
+    @api accountViewContext;
 
     accountSortKey = 'achPercent';
     accountSortDir = 'desc';
     expandedAccounts = {};
     _expansionSignature;
 
-    get colSpan() {
-        return this.showEmployeeColumns ? 13 : 11;
+    get resolvedScope() {
+        return resolveScopeFromContext(this.accountViewContext, this.activeBrandKey);
     }
 
     get hasRows() {
-        return (this._accountRows?.length ?? 0) > 0;
+        return this.bodyRows.length > 0;
     }
 
-    get achPercentColumnLabel() {
-        return this.isMtdMode ? 'MTD Ach%' : 'YTD Ach%';
+    get showEmptyScoped() {
+        return (
+            (this._accountRows?.length ?? 0) > 0 &&
+            this.bodyRows.length === 0 &&
+            this.resolvedScope.hasContext
+        );
+    }
+
+    get emptyScopedMessage() {
+        const label = this.accountViewContext?.scopeLabel || 'this scope';
+        return `No accounts with targets for ${label} this month.`;
     }
 
     get revenueColumnLabel() {
-        return this.isMtdMode ? 'MTD Revenue' : 'YTD Revenue';
+        return scopedMetricColumnLabel(this.accountViewContext, 'Revenue');
     }
 
     get targetColumnLabel() {
-        return this.isMtdMode ? 'MTD Target' : 'YTD Target';
+        return scopedMetricColumnLabel(this.accountViewContext, 'Target');
+    }
+
+    get achPercentColumnLabel() {
+        return scopedMetricColumnLabel(this.accountViewContext, 'Revenue Ach%');
     }
 
     get visitsColumnLabel() {
-        return this.isMtdMode ? 'MTD Visits' : 'YTD Visits';
+        return scopedMetricColumnLabel(this.accountViewContext, 'Visits');
     }
 
     get visitTargetColumnLabel() {
-        return this.isMtdMode ? 'MTD Visit Target' : 'YTD Visit Target';
+        return scopedMetricColumnLabel(this.accountViewContext, 'Visit Target');
     }
 
     get visitAchColumnLabel() {
-        return this.isMtdMode ? 'MTD Visits Ach%' : 'YTD Visits Ach%';
+        return scopedMetricColumnLabel(this.accountViewContext, 'Visits Ach%');
     }
 
     get tableWrapClass() {
@@ -79,11 +97,14 @@ export default class EmployeePaceAccountsTable extends LightningElement {
     }
 
     get accountGroups() {
+        const scope = this.resolvedScope;
         const leaves = buildLeavesFromAccountRows(
             this._accountRows,
-            this.activeBrandKey,
+            scope.brandKeys,
+            scope.channel,
             this.paceRatio,
-            this.isMtdMode
+            this.isMtdMode,
+            scope.hasContext
         );
         const grouped = groupLeavesByAccountName(leaves);
         return grouped.map((group) => {
@@ -169,7 +190,8 @@ export default class EmployeePaceAccountsTable extends LightningElement {
     }
 
     ensureGroupExpansion() {
-        const sig = `${this._accountRows?.length ?? 0}-${this.activeBrandKey}-${this.isMtdMode}-${this.paceRatio}`;
+        const scope = this.resolvedScope;
+        const sig = `${this._accountRows?.length ?? 0}-${scope.brandKeys.join(',')}-${scope.channel}-${this.isMtdMode}-${this.paceRatio}`;
         if (sig === this._expansionSignature) {
             return;
         }
@@ -178,9 +200,10 @@ export default class EmployeePaceAccountsTable extends LightningElement {
 
     resetGroupExpansion(signature) {
         this.expandedAccounts = {};
+        const scope = this.resolvedScope;
         this._expansionSignature =
             signature ??
-            `${this._accountRows?.length ?? 0}-${this.activeBrandKey}-${this.isMtdMode}-${this.paceRatio}`;
+            `${this._accountRows?.length ?? 0}-${scope.brandKeys.join(',')}-${scope.channel}-${this.isMtdMode}-${this.paceRatio}`;
     }
 
     leafToDisplayRow(leaf) {
@@ -212,9 +235,7 @@ export default class EmployeePaceAccountsTable extends LightningElement {
             visitTargetLabel: this.formatNumber(metrics.visitTarget),
             visitAchPercent: metrics.visitAchPercent,
             visitAchPercentLabel: this.formatPercent(metrics.visitAchPercent),
-            visitAchClass: visitAchClass(metrics.visitAchPercent),
-            testPerVisitLabel:
-                metrics.testPerVisit != null ? this.formatDecimal(metrics.testPerVisit) : '—'
+            visitAchClass: visitAchClass(metrics.visitAchPercent)
         };
     }
 
@@ -281,15 +302,5 @@ export default class EmployeePaceAccountsTable extends LightningElement {
             currency: CURRENCY_CODE,
             maximumFractionDigits: 0
         }).format(value ?? 0);
-    }
-
-    formatDecimal(value) {
-        if (value == null) {
-            return '0';
-        }
-        return new Intl.NumberFormat(undefined, {
-            maximumFractionDigits: 2,
-            minimumFractionDigits: 0
-        }).format(value);
     }
 }

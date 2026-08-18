@@ -596,6 +596,13 @@ export default class EmployeePaceDashboard extends LightningElement {
             const accountsOpen = Boolean(this.teamAccountsExpanded[userId]);
             const cacheKey = this.teamAccountsCacheKey(userId);
             const bundle = this.teamAccountsCache[cacheKey];
+            const brand = this.teamBrandLabel(row.employeeCompany);
+            const channel = this.teamChannelLabel(row.businessSegment);
+            const visitsAch = Math.round(row.scopedVisitsAchPercent ?? row.projectedWalkInVisitsAchPercent ?? 0);
+            const revenueAch = Math.round(
+                row.scopedRevenueAchPercent ?? row.projectedWalkInRevenueAchPercent ?? 0
+            );
+            const expectedComm = Math.round(row.expectedCommissionPercent || 0);
             return {
                 timeCardId: row.timeCardId,
                 employeeUserId: userId,
@@ -606,6 +613,9 @@ export default class EmployeePaceDashboard extends LightningElement {
                 badgeCountEarned: row.badgeCountEarned,
                 streakDays: row.streakDays,
                 timeOffDays: this.formatDecimal(row.timeOffDays || 0),
+                visitsAchBrief: `${brand} ${channel} Visits Ach% ${visitsAch}%`,
+                revenueAchBrief: `${brand} ${channel} Revenue Ach% ${revenueAch}%`,
+                expectedCommissionBrief: `Expected Commission% ${expectedComm}%`,
                 statusLabel: this.statusLabel(row.overallPaceStatus),
                 statusClass: this.statusClass(row.overallPaceStatus),
                 accountsOpen,
@@ -616,11 +626,41 @@ export default class EmployeePaceDashboard extends LightningElement {
                 accountsLoading: accountsOpen && bundle?.loading === true,
                 accountsError: bundle?.error,
                 accountsRows: bundle?.accountRows,
+                accountsViewContext: bundle?.accountViewContext,
                 accountsPaceRatio: bundle?.paceRatio ?? 1,
                 accountsHasRows: (bundle?.accountRows?.length ?? 0) > 0,
                 accountsLoaded: bundle && bundle.loading !== true && !bundle.error
             };
         });
+    }
+
+    teamBrandLabel(company) {
+        if (company === 'Al Mokhtabar') {
+            return 'Al Mokhtabar';
+        }
+        if (company === 'Al Borg') {
+            return 'Al Borg';
+        }
+        if (company === 'Borgscan') {
+            return 'Al Borg-Scan';
+        }
+        if (company === 'IDH') {
+            return 'IDH';
+        }
+        return company || 'Company';
+    }
+
+    teamChannelLabel(businessSegment) {
+        if (!businessSegment) {
+            return 'Walk-in';
+        }
+        if (businessSegment === 'Borg Scan' || businessSegment.startsWith('PM')) {
+            return 'Walk-in';
+        }
+        if (businessSegment === 'B2B' || businessSegment.startsWith('AM')) {
+            return 'Corporate';
+        }
+        return 'Walk-in';
     }
 
     teamAccountsCacheKey(userId) {
@@ -696,6 +736,7 @@ export default class EmployeePaceDashboard extends LightningElement {
                 [cacheKey]: {
                     loading: false,
                     accountRows: data?.accountRows ?? [],
+                    accountViewContext: data?.accountViewContext ?? null,
                     paceRatio
                 }
             };
@@ -712,6 +753,7 @@ export default class EmployeePaceDashboard extends LightningElement {
                     loading: false,
                     error: this.reduceError(error),
                     accountRows: [],
+                    accountViewContext: null,
                     paceRatio: 1
                 }
             };

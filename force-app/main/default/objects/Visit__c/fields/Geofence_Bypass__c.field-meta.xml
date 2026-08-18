@@ -3,6 +3,7 @@
     <fullName>Geofence_Bypass__c</fullName>
     <defaultValue>false</defaultValue>
     <description>Management-only: skip geofence enforcement for this visit.</description>
+    <externalId>false</externalId>
     <label>Geofence Bypass</label>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

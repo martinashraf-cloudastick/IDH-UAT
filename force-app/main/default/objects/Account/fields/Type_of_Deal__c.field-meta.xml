@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Type_of_Deal__c</fullName>
+    <externalId>false</externalId>
+    <label>Type of Deal</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Full Lab</fullName>
+                <default>false</default>
+                <label>Full Lab</label>
+            </value>
+            <value>
+                <fullName>Outpatient Clinic booth</fullName>
+                <default>false</default>
+                <label>Outpatient Clinic booth</label>
+            </value>
+            <value>
+                <fullName>Lab to lab</fullName>
+                <default>false</default>
+                <label>Lab to lab</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

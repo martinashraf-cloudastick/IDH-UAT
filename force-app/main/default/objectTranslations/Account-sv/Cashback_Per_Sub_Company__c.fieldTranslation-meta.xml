@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Cashback Per Sub Company --></label>
+    <name>Cashback_Per_Sub_Company__c</name>
+    <picklistValues>
+        <masterLabel>No (0 in LMS)</masterLabel>
+        <translation><!-- No (0 in LMS) --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Yes ( -1 in LMS /commission flag field)</masterLabel>
+        <translation><!-- Yes ( -1 in LMS /commission flag field) --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

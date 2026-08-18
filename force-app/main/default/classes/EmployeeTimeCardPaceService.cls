@@ -134,6 +134,9 @@ public with sharing class EmployeeTimeCardPaceService {
     @AuraEnabled public String overallPaceStatus { get; set; }
     @AuraEnabled public Decimal projectedWalkInRevenueAchPercent { get; set; }
     @AuraEnabled public Decimal projectedWalkInVisitsAchPercent { get; set; }
+    @AuraEnabled public Decimal scopedRevenueAchPercent { get; set; }
+    @AuraEnabled public Decimal scopedVisitsAchPercent { get; set; }
+    @AuraEnabled public Decimal expectedCommissionPercent { get; set; }
     @AuraEnabled public Decimal projectedFinalCommission { get; set; }
     @AuraEnabled public Integer badgeCountEarned { get; set; }
     @AuraEnabled public Integer streakDays { get; set; }
@@ -327,8 +330,16 @@ public with sharing class EmployeeTimeCardPaceService {
     row.projectedWalkInVisitsAchPercent = detail.rollupWalkInVisits != null
       ? detail.rollupWalkInVisits.projectedAchPercent
       : 0;
+    Boolean corporate = isCorporateBusinessSegment(row.businessSegment);
+    Decimal[] scoped = sumScopedProjectedAch(detail.brands, corporate);
+    row.scopedRevenueAchPercent = scoped[0];
+    row.scopedVisitsAchPercent = scoped[1];
     row.projectedFinalCommission = detail.commissions != null
       ? detail.commissions.projectedFinalCommission
+      : 0;
+    Decimal salary = detail.commissions != null ? nvl(detail.commissions.salaryThisMonth) : 0;
+    row.expectedCommissionPercent = salary > 0
+      ? (nvl(row.projectedFinalCommission) / salary) * 100
       : 0;
     row.streakDays = detail.streakDays;
     row.callRatePercent = detail.activitySummary != null
@@ -340,11 +351,52 @@ public with sharing class EmployeeTimeCardPaceService {
     row.badgeCountEarned = countEarnedBadges(detail.badges);
     row.overallPaceStatus = worstStatus(
       new List<String>{
-        detail.rollupWalkInRevenue != null ? detail.rollupWalkInRevenue.paceStatus : STATUS_BEHIND,
-        detail.rollupWalkInVisits != null ? detail.rollupWalkInVisits.paceStatus : STATUS_BEHIND
+        paceStatusFromProjected(row.scopedRevenueAchPercent),
+        paceStatusFromProjected(row.scopedVisitsAchPercent)
       }
     );
     return row;
+  }
+
+  @TestVisible
+  private static Boolean isCorporateBusinessSegment(String businessSegment) {
+    if (String.isBlank(businessSegment)) {
+      return false;
+    }
+    return businessSegment == 'B2B' || businessSegment.startsWith('AM');
+  }
+
+  /**
+   * Sum applicable brand projected actual/target for walk-in or corporate channel.
+   * Returns [revenueAchPercent, visitsAchPercent].
+   */
+  @TestVisible
+  private static Decimal[] sumScopedProjectedAch(List<PaceBrand> brands, Boolean corporate) {
+    Decimal projRev = 0;
+    Decimal tgtRev = 0;
+    Decimal projVis = 0;
+    Decimal tgtVis = 0;
+    if (brands != null) {
+      for (PaceBrand brand : brands) {
+        if (brand == null || brand.applicable != true) {
+          continue;
+        }
+        PaceMetric rev = corporate == true ? brand.corpRevenue : brand.walkInRevenue;
+        PaceMetric vis = corporate == true ? brand.corpVisits : brand.walkInVisits;
+        if (rev != null) {
+          projRev += nvl(rev.projectedActual);
+          tgtRev += nvl(rev.target);
+        }
+        if (vis != null) {
+          projVis += nvl(vis.projectedActual);
+          tgtVis += nvl(vis.target);
+        }
+      }
+    }
+    return new List<Decimal>{
+      achievementPercent(projRev, tgtRev),
+      achievementPercent(projVis, tgtVis)
+    };
   }
 
   public static PaceWorkingDays computeWorkingDays(

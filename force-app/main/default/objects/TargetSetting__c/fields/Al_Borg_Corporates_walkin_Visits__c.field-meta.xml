@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Al_Borg_Corporates_walkin_Visits__c</fullName>
+    <externalId>false</externalId>
     <label>Al Borg Corporates Walkin Visits %</label>
     <precision>16</precision>
     <required>false</required>

@@ -24,11 +24,9 @@
             </value>
         </inputParameters>
         <nameSegment>TimeOffRequestBulkApprove</nameSegment>
-        <offset>0</offset>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
     <apiVersion>63.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <description>Mass action from list view: approve selected time-off requests where you are the creator&apos;s manager.</description>
     <environments>Default</environments>
     <interviewLabel>Time Off: Bulk Approve {!$Flow.CurrentDateTime}</interviewLabel>
@@ -64,14 +62,6 @@
             <name>Result_Text</name>
             <fieldText>&lt;p&gt;{!Run_Bulk_Approve.message}&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
         </fields>
         <nextOrFinishButtonLabel>Done</nextOrFinishButtonLabel>
         <showFooter>true</showFooter>

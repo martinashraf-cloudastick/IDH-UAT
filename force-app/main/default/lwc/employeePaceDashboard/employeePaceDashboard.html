@@ -256,13 +256,9 @@
                                     </div>
                                 </div>
                                 <div class="pace-team-card__stats">
-                                    <span>Proj. rev {row.projectedWalkInRevenueAchPercent}%</span>
-                                    <span>{row.callRatePercent}% call rate</span>
-                                </div>
-                                <div class="pace-team-card__foot">
-                                    <span>{row.streakDays}d streak</span>
-                                    <span>{row.timeOffDays}d off</span>
-                                    <span>{row.badgeCountEarned} badges</span>
+                                    <span>{row.visitsAchBrief}</span>
+                                    <span>{row.revenueAchBrief}</span>
+                                    <span>{row.expectedCommissionBrief}</span>
                                 </div>
                             </article>
                         </template>
@@ -294,7 +290,7 @@
                                 <template if:true={panel.accountsHasRows}>
                                     <c-employee-pace-accounts-table
                                         account-rows={panel.accountsRows}
-                                        active-brand-key="total"
+                                        account-view-context={panel.accountsViewContext}
                                         is-mtd-mode={teamAccountsMtdMode}
                                         pace-ratio={panel.accountsPaceRatio}
                                         expand-regions-default={teamAccountsExpandRegions}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Doctors Who Are Working In (eminent or --></label>
+    <name>Doctors_Who_Are_Working_In_eminent_or__c</name>
+    <picklistValues>
+        <masterLabel>Eminent</masterLabel>
+        <translation><!-- Eminent --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Junior</masterLabel>
+        <translation><!-- Junior --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

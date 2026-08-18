@@ -27,10 +27,8 @@
             </value>
         </inputParameters>
         <nameSegment>TimeOffRequestTOTRecalcByRange</nameSegment>
-        <offset>0</offset>
     </actionCalls>
     <apiVersion>63.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <description>When a time-off request is deleted, recalculates TOT on affected day entries so counts stay correct.</description>
     <environments>Default</environments>
     <interviewLabel>Time Off Request: Deleted Recalc TOT {!$Flow.CurrentDateTime}</interviewLabel>

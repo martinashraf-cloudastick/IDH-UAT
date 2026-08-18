@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Is_Also_Regional_Manager__c</fullName>
     <defaultValue>false</defaultValue>
+    <externalId>false</externalId>
     <label>Is Also Regional Manager</label>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>

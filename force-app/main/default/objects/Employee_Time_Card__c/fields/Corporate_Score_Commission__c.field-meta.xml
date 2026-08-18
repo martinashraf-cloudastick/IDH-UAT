@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Corporate_Score_Commission__c</fullName>
     <description>Salary-based corporate commission from score (3-5 = 50% salary, 6+ = 100% salary).</description>
+    <externalId>false</externalId>
     <formula>IF(
   Corporate_Score__c &gt;= 6,
   Salary_This_Month__c,

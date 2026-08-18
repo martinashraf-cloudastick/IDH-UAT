@@ -3,6 +3,7 @@
     <fullName>Process_All_Records__c</fullName>
     <defaultValue>true</defaultValue>
     <description>When false, only the record in Scope Record Id is processed (meaning depends on the batch).</description>
+    <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Process All Records</label>
     <type>Checkbox</type>

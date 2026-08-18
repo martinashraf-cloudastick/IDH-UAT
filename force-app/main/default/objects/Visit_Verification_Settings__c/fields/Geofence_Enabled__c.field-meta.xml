@@ -3,6 +3,7 @@
     <fullName>Geofence_Enabled__c</fullName>
     <defaultValue>true</defaultValue>
     <description>When true, check-in is blocked outside radius + tolerance unless Geofence_Bypass__c is set on the Visit.</description>
+    <externalId>false</externalId>
     <label>Geofence Enabled</label>
     <trackTrending>false</trackTrending>
     <type>Checkbox</type>

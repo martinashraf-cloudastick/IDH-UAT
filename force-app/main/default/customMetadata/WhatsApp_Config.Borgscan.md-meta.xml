@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Borgscan</label>
+    <protected>false</protected>
+    <values>
+        <field>Access_Token__c</field>
+        <value xsi:type="xsd:string">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbiI6ImQ4YjVkNWExNzQwNDViOTZmNWFkODdiYWRjYTUzYjZkZGZmNmYzYWJkZDNiZTA0Y2FiMmU0Y2I4M2I2ZWY1OTg5ZWU1ZDlmMWFlNTczYzQ2MjI2YjMyNmNmZjZmMWYzYTgzMTgxMGNlZWJhY2U1YzdjMWNiNTg3NWQyMDZjMGY0MmNlMzJiMTU4OTliMTNkZGM2N2E4MGJkOTlhNTYyYjZjMzY5NThiOGYyMDk2NmJjMjE5NzFjNDEyY2EyMjI0NWM3NzVlNTFiYjI1NDdkNGU2YThkYTBiZmFkMDRjYjY0Zjc1MzFiMDJkYmFhOTRhN2JjZGY4Y2ZmOTM4Yjk2NjcxZTRhM2Y3YmM2Zjc1NmMwN2Q3NWEyMWQyOWZjNjhlMjUwZjU0OTVmN2YwZmU4ZWU2MzlmZGIwZTgxNTYyN2ZhNzEyNzJiMTdkZjVjOWE1YjJkNDJlYTFlNjg0MWY3MjQwN2FiZGMzMDQxM2QxYzlmM2Q4Y2Q4Y2ZjZDdjNGEzMzk5MWY3MzU4OTgyMTk2YjJhMzAzYmJiMzBhNGM0ODYzZTFiNzE5NmZlOWZiMGE5NzYzMGI1YzZlZWQ2MWJkOWNiYjFmODZiNzYyMWE4NDhjODJiNDFjNDRlZWRhM2FiZGQxMzUxNTMzMDYwNTQ3ZWRjYTg5NzliNzlhMjkxYzIwNDMwMWJjNDk0ODQxM2ZmZmU5NDhiOWJkNTcxMDQ1OGNjMmFlNjRkY2M0M2ZiYjc2YjAyYTNlOTc5YjMwM2NmNmYyMjQxNzJjMDMyY2FkNTUxNDJiZDljMTc5ZDc2ZWQ1MzMxMjMyNWNjNzQ1NzNkOWY3MjZjMjk4ZTJhMDg3MTgiLCJpYXQiOjE3NjMwMjE3NjIsImV4cCI6MzM0MDkwMTc2Mn0.iHFl-X1dp9yOnZqk6H1tr6Hbq5dy5s_IxMZHH5I6nLY</value>
+    </values>
+    <values>
+        <field>Api_Version__c</field>
+        <value xsi:type="xsd:string">v21.0</value>
+    </values>
+    <values>
+        <field>Is_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>Phone_Number_Id__c</field>
+        <value xsi:type="xsd:string">201062505292</value>
+    </values>
+    <values>
+        <field>Template_Language__c</field>
+        <value xsi:type="xsd:string">en</value>
+    </values>
+    <values>
+        <field>Template_Name__c</field>
+        <value xsi:type="xsd:string">bgs_news_letter</value>
+    </values>
+    <values>
+        <field>User_Company__c</field>
+        <value xsi:type="xsd:string">Borgscan</value>
+    </values>
+</CustomMetadata>

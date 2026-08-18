@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Target_Calculation_Error__c</fullName>
     <description>Last failure message when target calculation batch could not complete. Cleared on successful calculation or when recalculation is requested.</description>
+    <externalId>false</externalId>
     <label>Target Calculation Error</label>
     <length>32000</length>
     <trackHistory>false</trackHistory>

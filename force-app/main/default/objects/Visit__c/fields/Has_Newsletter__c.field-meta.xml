@@ -3,6 +3,7 @@
     <fullName>Has_Newsletter__c</fullName>
     <defaultValue>false</defaultValue>
     <description>True when this Visit has one or more related Visit Newsletter records.</description>
+    <externalId>false</externalId>
     <label>Has Newsletter</label>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Salary_This_Month__c</fullName>
     <description>Employee salary for this time card month.</description>
+    <externalId>false</externalId>
     <label>Salary This Month</label>
     <precision>18</precision>
     <required>false</required>

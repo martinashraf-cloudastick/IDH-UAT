@@ -89,6 +89,17 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     @AuraEnabled public AccountBrandMetrics mokhtabar { get; set; }
     @AuraEnabled public AccountBrandMetrics alborg { get; set; }
     @AuraEnabled public AccountBrandMetrics borgscan { get; set; }
+    @AuraEnabled public AccountBrandMetrics mokhtabarCorporate { get; set; }
+    @AuraEnabled public AccountBrandMetrics alborgCorporate { get; set; }
+    @AuraEnabled public AccountBrandMetrics borgscanCorporate { get; set; }
+  }
+
+  public class AccountViewContext {
+    @AuraEnabled public String company { get; set; }
+    @AuraEnabled public String businessSegment { get; set; }
+    @AuraEnabled public String channel { get; set; }
+    @AuraEnabled public List<String> brandKeys { get; set; }
+    @AuraEnabled public String scopeLabel { get; set; }
   }
 
   public class MtdYtdResult {
@@ -97,6 +108,7 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     @AuraEnabled public CommissionStrip commissionStrip { get; set; }
     @AuraEnabled public YtdBlock ytd { get; set; }
     @AuraEnabled public List<AccountRow> accountRows { get; set; }
+    @AuraEnabled public AccountViewContext accountViewContext { get; set; }
   }
 
   public static MtdYtdResult buildMtdYtdDetail(
@@ -225,6 +237,7 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     );
 
     fillYtd(result, card, dayEntries, wd, paceRatio);
+    result.accountViewContext = resolveAccountViewContext(userCompany, businessSegment);
     if (card.Time_Card_Month_Start_Date__c != null && card.Employee__c != null) {
       result.accountRows = loadAccountRows(
         card.Employee__c,
@@ -236,8 +249,96 @@ public with sharing class EmployeeTimeCardMtdYtdService {
   }
 
   /**
+   * Maps User.Company__c + BusinessSegment__c to account-table brand keys + channel.
+   * PM* / Borg Scan → walkin; AM* / B2B → corporate.
+   */
+  @TestVisible
+  private static AccountViewContext resolveAccountViewContext(
+    String company,
+    String businessSegment
+  ) {
+    AccountViewContext ctx = new AccountViewContext();
+    ctx.company = company;
+    ctx.businessSegment = businessSegment;
+    ctx.channel = resolveAccountChannel(businessSegment);
+    ctx.brandKeys = resolveAccountBrandKeys(company, businessSegment);
+    ctx.scopeLabel = buildAccountScopeLabel(company, ctx.brandKeys, ctx.channel);
+    return ctx;
+  }
+
+  private static String resolveAccountChannel(String businessSegment) {
+    if (String.isBlank(businessSegment)) {
+      return 'walkin';
+    }
+    if (businessSegment == 'Borg Scan' || businessSegment.startsWith('PM')) {
+      return 'walkin';
+    }
+    if (businessSegment == 'B2B' || businessSegment.startsWith('AM')) {
+      return 'corporate';
+    }
+    return 'walkin';
+  }
+
+  private static List<String> resolveAccountBrandKeys(String company, String businessSegment) {
+    List<String> keys = new List<String>();
+    if (company == 'Al Mokhtabar') {
+      keys.add('mokhtabar');
+    } else if (company == 'Al Borg') {
+      keys.add('alborg');
+    } else if (company == 'Borgscan') {
+      keys.add('borgscan');
+    } else if (company == 'IDH') {
+      keys.add('mokhtabar');
+      keys.add('alborg');
+      if (ETCScoreCommissionService.businessSegmentIncludesBorgScan(businessSegment)) {
+        keys.add('borgscan');
+      }
+    } else {
+      // Unknown / blank company — keep total of all brands (legacy fallback)
+      keys.add('mokhtabar');
+      keys.add('alborg');
+      keys.add('borgscan');
+    }
+    return keys;
+  }
+
+  private static String buildAccountScopeLabel(
+    String company,
+    List<String> brandKeys,
+    String channel
+  ) {
+    String channelLabel = channel == 'corporate' ? 'Corporate' : 'Walk-in';
+    String brandLabel;
+    if (String.isNotBlank(company) && company != 'IDH') {
+      brandLabel = company;
+    } else if (brandKeys != null && brandKeys.size() == 1) {
+      brandLabel = brandKeyToLabel(brandKeys[0]);
+    } else if (company == 'IDH') {
+      brandLabel = brandKeys != null && brandKeys.contains('borgscan')
+        ? 'IDH (Mokhtabar + Borg + Scan)'
+        : 'IDH (Mokhtabar + Borg)';
+    } else {
+      brandLabel = 'All brands';
+    }
+    return brandLabel + ' · ' + channelLabel;
+  }
+
+  private static String brandKeyToLabel(String brandKey) {
+    if (brandKey == 'mokhtabar') {
+      return 'Al Mokhtabar';
+    }
+    if (brandKey == 'alborg') {
+      return 'Al Borg';
+    }
+    if (brandKey == 'borgscan') {
+      return 'Borgscan';
+    }
+    return brandKey;
+  }
+
+  /**
    * Month AUTR for selected employee/year/month (same filter as EmployeeTimeCardTargetAutrAggregator).
-   * Brand walk-in metrics nested so LWC brand tabs switch columns client-side.
+   * Brand walk-in + corporate metrics nested so LWC scopes columns client-side.
    */
   private static List<AccountRow> loadAccountRows(Id employeeUserId, Integer year, Integer month) {
     List<AccountRow> rows = new List<AccountRow>();
@@ -270,7 +371,22 @@ public with sharing class EmployeeTimeCardMtdYtdService {
         AlBorgScanWalkInRevenueTarget__c,
         AlBorgScanWalkInVisits__c,
         AlBorgScanWalkInVisitsTarget__c,
-        AlBorgScanWalkInTests__c
+        AlBorgScanWalkInTests__c,
+        AlMokhtabarCorporateRevenue__c,
+        AlMokhtabarCorporateRevenueTarget__c,
+        AlMokhtabarCorporateVisits__c,
+        AlMokhtabarCorporateVisitsTarget__c,
+        AlMokhtabarCorporateTests__c,
+        AlBorgCorporateRevenue__c,
+        AlBorgCorporateRevenueTarget__c,
+        AlBorgCorporateVisits__c,
+        AlBorgCorporateVisitsTarget__c,
+        AlBorgCorporateTests__c,
+        AlBorgScanCorporateRevenue__c,
+        AlBorgScanCorporateRevenueTarget__c,
+        AlBorgScanCorporateVisits__c,
+        AlBorgScanCorporateVisitsTarget__c,
+        AlBorgScanCorporateTests__c
       FROM AssignedUserTargetRevenue__c
       WHERE
         UserId__c = :userIdText
@@ -317,6 +433,27 @@ public with sharing class EmployeeTimeCardMtdYtdService {
       autr.AlBorgScanWalkInVisits__c,
       autr.AlBorgScanWalkInVisitsTarget__c,
       autr.AlBorgScanWalkInTests__c
+    );
+    row.mokhtabarCorporate = buildAccountBrandMetrics(
+      autr.AlMokhtabarCorporateRevenue__c,
+      autr.AlMokhtabarCorporateRevenueTarget__c,
+      autr.AlMokhtabarCorporateVisits__c,
+      autr.AlMokhtabarCorporateVisitsTarget__c,
+      autr.AlMokhtabarCorporateTests__c
+    );
+    row.alborgCorporate = buildAccountBrandMetrics(
+      autr.AlBorgCorporateRevenue__c,
+      autr.AlBorgCorporateRevenueTarget__c,
+      autr.AlBorgCorporateVisits__c,
+      autr.AlBorgCorporateVisitsTarget__c,
+      autr.AlBorgCorporateTests__c
+    );
+    row.borgscanCorporate = buildAccountBrandMetrics(
+      autr.AlBorgScanCorporateRevenue__c,
+      autr.AlBorgScanCorporateRevenueTarget__c,
+      autr.AlBorgScanCorporateVisits__c,
+      autr.AlBorgScanCorporateVisitsTarget__c,
+      autr.AlBorgScanCorporateTests__c
     );
     row.total = sumAccountBrandMetrics(row.mokhtabar, row.alborg, row.borgscan);
     return row;
@@ -379,6 +516,18 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     targetRow.mokhtabar = sumTwoAccountBrandMetrics(targetRow.mokhtabar, fromRow.mokhtabar);
     targetRow.alborg = sumTwoAccountBrandMetrics(targetRow.alborg, fromRow.alborg);
     targetRow.borgscan = sumTwoAccountBrandMetrics(targetRow.borgscan, fromRow.borgscan);
+    targetRow.mokhtabarCorporate = sumTwoAccountBrandMetrics(
+      targetRow.mokhtabarCorporate,
+      fromRow.mokhtabarCorporate
+    );
+    targetRow.alborgCorporate = sumTwoAccountBrandMetrics(
+      targetRow.alborgCorporate,
+      fromRow.alborgCorporate
+    );
+    targetRow.borgscanCorporate = sumTwoAccountBrandMetrics(
+      targetRow.borgscanCorporate,
+      fromRow.borgscanCorporate
+    );
     targetRow.total = sumAccountBrandMetrics(targetRow.mokhtabar, targetRow.alborg, targetRow.borgscan);
   }
 

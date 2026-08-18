@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Governorate --></label>
+    <name>Governorate__c</name>
+    <picklistValues>
+        <masterLabel>Alexandria</masterLabel>
+        <translation><!-- Alexandria --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Aswan</masterLabel>
+        <translation><!-- Aswan --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Cairo</masterLabel>
+        <translation><!-- Cairo --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Giza</masterLabel>
+        <translation><!-- Giza --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

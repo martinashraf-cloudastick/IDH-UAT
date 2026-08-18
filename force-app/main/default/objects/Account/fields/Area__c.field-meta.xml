@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Area__c</fullName>
+    <externalId>false</externalId>
+    <label>Area</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>Region__c</controllingField>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>15th of May</fullName>
+                <default>false</default>
+                <label>15th of May</label>
+            </value>
+            <value>
+                <fullName>10th of Ramadan</fullName>
+                <default>false</default>
+                <label>10th of Ramadan</label>
+            </value>
+            <value>
+                <fullName>6th of October</fullName>
+                <default>false</default>
+                <label>6th of October</label>
+            </value>
+            <value>
+                <fullName>Al Rehab</fullName>
+                <default>false</default>
+                <label>Al Rehab</label>
+            </value>
+            <value>
+                <fullName>Downtown Cairo</fullName>
+                <default>false</default>
+                <label>Downtown Cairo</label>
+            </value>
+            <value>
+                <fullName>Heliopolis</fullName>
+                <default>false</default>
+                <label>Heliopolis</label>
+            </value>
+            <value>
+                <fullName>Maadi</fullName>
+                <default>false</default>
+                <label>Maadi</label>
+            </value>
+            <value>
+                <fullName>Nasr City</fullName>
+                <default>false</default>
+                <label>Nasr City</label>
+            </value>
+            <value>
+                <fullName>New Administrative Capital</fullName>
+                <default>false</default>
+                <label>New Administrative Capital</label>
+            </value>
+            <value>
+                <fullName>New Cairo</fullName>
+                <default>false</default>
+                <label>New Cairo</label>
+            </value>
+            <value>
+                <fullName>Zamalek</fullName>
+                <default>false</default>
+                <label>Zamalek</label>
+            </value>
+            <value>
+                <fullName>Down Town</fullName>
+                <default>false</default>
+                <label>Down Town</label>
+            </value>
+            <value>
+                <fullName>East Cairo</fullName>
+                <default>false</default>
+                <label>East Cairo</label>
+            </value>
+            <value>
+                <fullName>Giza 1</fullName>
+                <default>false</default>
+                <label>Giza 1</label>
+            </value>
+            <value>
+                <fullName>Giza 2</fullName>
+                <default>false</default>
+                <label>Giza 2</label>
+            </value>
+            <value>
+                <fullName>Masr El Gdida</fullName>
+                <default>false</default>
+                <label>Masr El Gdida</label>
+            </value>
+            <value>
+                <fullName>Al-Mohandseen 1</fullName>
+                <default>false</default>
+                <label>Mohandseen 1</label>
+            </value>
+            <value>
+                <fullName>Al-Mohandseen 2</fullName>
+                <default>false</default>
+                <label>Mohandseen 2</label>
+            </value>
+            <value>
+                <fullName>New Cairo 1</fullName>
+                <default>false</default>
+                <label>New Cairo 1</label>
+            </value>
+            <value>
+                <fullName>New Cairo 2</fullName>
+                <default>false</default>
+                <label>New Cairo 2</label>
+            </value>
+            <value>
+                <fullName>Obour</fullName>
+                <default>false</default>
+                <label>Obour</label>
+            </value>
+            <value>
+                <fullName>October</fullName>
+                <default>false</default>
+                <label>October</label>
+            </value>
+            <value>
+                <fullName>Zayed</fullName>
+                <default>false</default>
+                <label>Sheikh Zayed</label>
+            </value>
+            <value>
+                <fullName>Shubra</fullName>
+                <default>false</default>
+                <label>Shubra</label>
+            </value>
+            <value>
+                <fullName>Alex 1</fullName>
+                <default>false</default>
+                <label>Alex 1</label>
+            </value>
+            <value>
+                <fullName>Alex 2</fullName>
+                <default>false</default>
+                <label>Alex 2</label>
+            </value>
+            <value>
+                <fullName>Behiera</fullName>
+                <default>false</default>
+                <label>Behiera</label>
+            </value>
+            <value>
+                <fullName>Canal</fullName>
+                <default>false</default>
+                <label>Canal</label>
+            </value>
+            <value>
+                <fullName>Dakahlia</fullName>
+                <default>false</default>
+                <label>Dakahlia</label>
+            </value>
+            <value>
+                <fullName>Damitta</fullName>
+                <default>false</default>
+                <label>Damitta</label>
+            </value>
+            <value>
+                <fullName>Sharqia</fullName>
+                <default>false</default>
+                <label>Sharqia</label>
+            </value>
+            <value>
+                <fullName>Menofia</fullName>
+                <default>false</default>
+                <label>Menofia</label>
+            </value>
+            <value>
+                <fullName>Qalyobya</fullName>
+                <default>false</default>
+                <label>Qalyobya</label>
+            </value>
+            <value>
+                <fullName>Gharbya</fullName>
+                <default>false</default>
+                <label>Gharbya</label>
+            </value>
+            <value>
+                <fullName>North UE 1</fullName>
+                <default>false</default>
+                <label>North UE 1</label>
+            </value>
+            <value>
+                <fullName>North UE 2</fullName>
+                <default>false</default>
+                <label>North UE 2</label>
+            </value>
+            <value>
+                <fullName>Middle UE 1</fullName>
+                <default>false</default>
+                <label>Middle UE 1</label>
+            </value>
+            <value>
+                <fullName>Middle UE 2</fullName>
+                <default>false</default>
+                <label>Middle UE 2</label>
+            </value>
+            <value>
+                <fullName>South UE</fullName>
+                <default>false</default>
+                <label>South UE</label>
+            </value>
+        </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>15th of May</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>10th of Ramadan</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>6th of October</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Al Rehab</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Downtown Cairo</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Heliopolis</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Maadi</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Nasr City</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>New Administrative Capital</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>New Cairo</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Zamalek</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Down Town</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>East Cairo</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Giza 1</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Giza 2</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Masr El Gdida</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Al-Mohandseen 1</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Al-Mohandseen 2</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>New Cairo 1</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>New Cairo 2</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Obour</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>October</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Zayed</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Cairo</controllingFieldValue>
+            <valueName>Shubra</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Alex</controllingFieldValue>
+            <valueName>Alex 1</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Alex</controllingFieldValue>
+            <valueName>Alex 2</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Alex</controllingFieldValue>
+            <valueName>Behiera</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Middle Delta</controllingFieldValue>
+            <valueName>Menofia</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Middle Delta</controllingFieldValue>
+            <valueName>Qalyobya</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Middle Delta</controllingFieldValue>
+            <valueName>Gharbya</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>East Delta</controllingFieldValue>
+            <valueName>Canal</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>East Delta</controllingFieldValue>
+            <valueName>Dakahlia</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>East Delta</controllingFieldValue>
+            <valueName>Damitta</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>East Delta</controllingFieldValue>
+            <valueName>Sharqia</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>UE</controllingFieldValue>
+            <valueName>North UE 1</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>UE</controllingFieldValue>
+            <valueName>North UE 2</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>UE</controllingFieldValue>
+            <valueName>Middle UE 1</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>UE</controllingFieldValue>
+            <valueName>Middle UE 2</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>UE</controllingFieldValue>
+            <valueName>South UE</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>

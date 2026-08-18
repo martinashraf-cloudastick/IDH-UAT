@@ -33,7 +33,6 @@
             </value>
         </inputParameters>
         <nameSegment>EmployeeTimeCardTargetAutrAggregator</nameSegment>
-        <offset>0</offset>
         <outputParameters>
             <assignToReference>AutrCompletionStatus</assignToReference>
             <name>completionStatus</name>
@@ -112,7 +111,6 @@
         </outputParameters>
     </actionCalls>
     <apiVersion>66.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <description>Uses EmployeeTimeCardTargetAutrAggregator for AUTR totals (Month Type only). Achievement % and Targets_Last_Updated__c are written in Apex (sync when COMPLETE, or async via queue when QUEUED). Flow only sums metrics and ends.</description>
     <environments>Default</environments>
     <formulas>

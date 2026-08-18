@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Clinics --></label>
+    <name>Clinics__c</name>
+    <picklistValues>
+        <masterLabel>Clinic1</masterLabel>
+        <translation><!-- Clinic1 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Clinic2</masterLabel>
+        <translation><!-- Clinic2 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Clinic3</masterLabel>
+        <translation><!-- Clinic3 --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Clinic4</masterLabel>
+        <translation><!-- Clinic4 --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

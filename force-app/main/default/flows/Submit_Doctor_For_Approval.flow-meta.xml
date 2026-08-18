@@ -33,11 +33,9 @@
             </value>
         </inputParameters>
         <nameSegment>submit</nameSegment>
-        <offset>0</offset>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
     <apiVersion>63.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
         <name>Assign_Approver_Id</name>
         <label>Assign Approver Id</label>
@@ -54,12 +52,6 @@
             <targetReference>Submit_for_Approval_Action_1</targetReference>
         </connector>
     </assignments>
-    <customProperties>
-        <name>ScreenProgressIndicator</name>
-        <value>
-            <stringValue>{&quot;location&quot;:&quot;top&quot;,&quot;type&quot;:&quot;simple&quot;}</stringValue>
-        </value>
-    </customProperties>
     <environments>Default</environments>
     <interviewLabel>Submit Doctor For Approval {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Submit Doctor For Approval</label>

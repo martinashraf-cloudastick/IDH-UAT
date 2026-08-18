@@ -3,6 +3,7 @@
     <fullName>Doctor_Confirmed__c</fullName>
     <defaultValue>false</defaultValue>
     <description>True when the rep entered a valid doctor SMS OTP at check-in.</description>
+    <externalId>false</externalId>
     <label>Doctor Confirmed</label>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Bypass_Visit_Validation__c</fullName>
     <defaultValue>false</defaultValue>
+    <externalId>false</externalId>
     <label>Bypass Visit Validation</label>
     <trackHistory>false</trackHistory>
     <trackTrending>false</trackTrending>

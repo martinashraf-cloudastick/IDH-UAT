@@ -1388,11 +1388,10 @@
     font-weight: 700;
 }
 
-.pace-team-card__stats,
-.pace-team-card__foot {
+.pace-team-card__stats {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
+    flex-direction: column;
+    gap: 0.25rem;
     font-size: 0.8rem;
     color: var(--pace-muted);
 }

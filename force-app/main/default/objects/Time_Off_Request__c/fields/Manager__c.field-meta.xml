@@ -3,6 +3,7 @@
     <fullName>Manager__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <description>Legacy lookup; no longer populated by automation. Use Manager_Formula__c for the creator&apos;s manager.</description>
+    <externalId>false</externalId>
     <label>Manager (legacy lookup)</label>
     <referenceTo>User</referenceTo>
     <relationshipLabel>Time Off Requests (Manager)</relationshipLabel>

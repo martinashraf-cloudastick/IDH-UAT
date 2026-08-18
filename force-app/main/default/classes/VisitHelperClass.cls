@@ -16,7 +16,8 @@ public without sharing class VisitHelperClass {
         
         List<Visit__c> visitData = [
             SELECT Id, Account__c, Account__r.Class__c, Account__r.Speciality__c, 
-            Account__r.Category__c, Visit_Date__c
+            Account__r.Category__c, Account__r.Sub_Company__c, Visit_Date__c,
+            Assigned_To__c, Assigned_To__r.Company__c
             FROM Visit__c 
             WHERE Id IN :visitIds AND Account__c != null
         ];
@@ -24,6 +25,7 @@ public without sharing class VisitHelperClass {
         
         Map<Id, Newsletter__c> newsletters = new Map<Id, Newsletter__c>([
             SELECT Id, Name, Category__c, Start_Date__c, End_Date__c, Class__c,
+            Label_for_Certain_IDH_Company__c,
             (SELECT Speciality__c FROM Newsletter_Specialties__r) 
             FROM Newsletter__c 
             WHERE Published__c = TRUE
@@ -38,6 +40,7 @@ public without sharing class VisitHelperClass {
             String specialty = visit.Account__r.Speciality__c;
             String accClass = visit.Account__r.Class__c;
             DateTime visitDateTime = visit.Visit_Date__c;
+            String visitCompany = resolveVisitCompany(visit);
             
             // ...existing code...
             
@@ -103,6 +106,10 @@ public without sharing class VisitHelperClass {
                         isMatch = false;
                     }
                 }
+
+                if (isMatch && !matchesCompany(newsletter.Label_for_Certain_IDH_Company__c, visitCompany)) {
+                    isMatch = false;
+                }
                 
                 if (isMatch) {
                     matchedNewsletters.add(nlId);
@@ -134,6 +141,58 @@ public without sharing class VisitHelperClass {
         }
         
         // ...existing code...
+    }
+
+    // ponytail: rep Company__c first, Account.Sub_Company__c if blank.
+    private static String resolveVisitCompany(Visit__c visit) {
+        if (visit.Assigned_To__c != null && String.isNotBlank(visit.Assigned_To__r.Company__c)) {
+            return visit.Assigned_To__r.Company__c;
+        }
+        return visit.Account__r != null ? visit.Account__r.Sub_Company__c : null;
+    }
+
+    // Blank / ALL IDH Companies = any visit. Else visit company must map to a selected label.
+    private static Boolean matchesCompany(String newsletterLabels, String visitCompany) {
+        if (String.isBlank(newsletterLabels)) {
+            return true;
+        }
+        List<String> labels = newsletterLabels.split(';');
+        for (String raw : labels) {
+            if (normalizeCompany(raw) == 'all') {
+                return true;
+            }
+        }
+        String visitToken = normalizeCompany(visitCompany);
+        if (visitToken == null) {
+            return false;
+        }
+        for (String raw : labels) {
+            if (normalizeCompany(raw) == visitToken) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ponytail: aliases for Newsletter Label_for_Certain_IDH_Company__c vs User/Account picklists.
+    private static String normalizeCompany(String value) {
+        if (String.isBlank(value)) {
+            return null;
+        }
+        String v = value.trim().toLowerCase().replace(' ', '');
+        if (v == 'allidhcompanies') {
+            return 'all';
+        }
+        if (v == 'alborg' || v == 'borg') {
+            return 'borg';
+        }
+        if (v == 'almokhtabar' || v == 'almokhtaber' || v == 'idh') {
+            return 'mokhtabar';
+        }
+        if (v == 'borgscan' || v == 'borgsvcan') {
+            return 'borgscan';
+        }
+        return v;
     }
     
     public static void deleteManualVisitShares(List<Visit__c> visits) {

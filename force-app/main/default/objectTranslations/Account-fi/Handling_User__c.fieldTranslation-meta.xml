@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Handling User --></label>
+    <name>Handling_User__c</name>
+    <relationshipLabel><!-- Accounts (Handling User) --></relationshipLabel>
+</CustomFieldTranslation>

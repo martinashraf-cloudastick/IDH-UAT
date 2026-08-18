@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Doctors</fullName>
+    <columns>ACCOUNT.NAME</columns>
+    <columns>Speciality__c</columns>
+    <columns>Speciality_Name__c</columns>
+    <columns>Speciality_English__c</columns>
+    <columns>Class__c</columns>
+    <columns>Region__c</columns>
+    <columns>Area__c</columns>
+    <columns>ACCOUNT.CREATED_DATE</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>AccountType__c</field>
+        <operation>equals</operation>
+        <value>Dr Lead</value>
+    </filters>
+    <label>Doctors</label>
+</ListView>

@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Target_Calculation_Log__c</fullName>
     <description>Append-only history of target calculation failures with AUTR/pass diagnostics.</description>
+    <externalId>false</externalId>
     <label>Target Calculation Log</label>
     <length>32000</length>
     <trackHistory>false</trackHistory>

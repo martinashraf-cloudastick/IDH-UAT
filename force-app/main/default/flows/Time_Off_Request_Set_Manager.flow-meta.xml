@@ -18,7 +18,6 @@
             </value>
         </inputParameters>
         <nameSegment>TimeOffRequestSubmissionNotifier</nameSegment>
-        <offset>0</offset>
     </actionCalls>
     <actionCalls>
         <name>Send_Mobile_App_Notification</name>
@@ -62,10 +61,8 @@
             </value>
         </inputParameters>
         <nameSegment>customNotificationAction</nameSegment>
-        <offset>0</offset>
     </actionCalls>
     <apiVersion>63.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
         <description>Assigne Manager ID as a recepient ID for the mobile app notifcation</description>
         <name>Assigne_Manager_ID</name>

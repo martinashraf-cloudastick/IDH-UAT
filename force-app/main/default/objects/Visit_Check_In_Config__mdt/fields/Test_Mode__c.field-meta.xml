@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Test_Mode__c</fullName>
+    <defaultValue>true</defaultValue>
+    <description>When true, SMS is not sent and the OTP is returned as stubOtp for UAT testing</description>
+    <externalId>false</externalId>
+    <fieldManageability>SubscriberControlled</fieldManageability>
+    <label>Test Mode</label>
+    <type>Checkbox</type>
+</CustomField>

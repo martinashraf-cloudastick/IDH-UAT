@@ -3,6 +3,7 @@
     <fullName>Active__c</fullName>
     <defaultValue>true</defaultValue>
     <description>When false, the batch runs but processes no records.</description>
+    <externalId>false</externalId>
     <fieldManageability>DeveloperControlled</fieldManageability>
     <label>Active</label>
     <type>Checkbox</type>

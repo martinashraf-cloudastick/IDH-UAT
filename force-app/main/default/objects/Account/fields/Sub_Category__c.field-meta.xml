@@ -1,0 +1,550 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sub_Category__c</fullName>
+    <externalId>false</externalId>
+    <label>Sub Category</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <controllingField>Category__c</controllingField>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>B2B Hospitals</fullName>
+                <default>false</default>
+                <label>B2B Hospitals</label>
+            </value>
+            <value>
+                <fullName>B2B Lab to Lab</fullName>
+                <default>false</default>
+                <label>B2B Lab to Lab</label>
+            </value>
+            <value>
+                <fullName>B2B Clinics</fullName>
+                <default>false</default>
+                <label>B2B Clinics</label>
+            </value>
+            <value>
+                <fullName>B2B Company</fullName>
+                <default>false</default>
+                <label>B2B Company</label>
+            </value>
+            <value>
+                <fullName>Vet</fullName>
+                <default>false</default>
+                <label>Vet</label>
+            </value>
+            <value>
+                <fullName>اتصالات</fullName>
+                <default>false</default>
+                <label>اتصالات</label>
+            </value>
+            <value>
+                <fullName>Bank Card Holder</fullName>
+                <default>false</default>
+                <label>Bank Card Holder</label>
+            </value>
+            <value>
+                <fullName>احزاب</fullName>
+                <default>false</default>
+                <label>احزاب</label>
+            </value>
+            <value>
+                <fullName>جامعات و مدارس</fullName>
+                <default>false</default>
+                <label>جامعات و مدارس</label>
+            </value>
+            <value>
+                <fullName>فنادق</fullName>
+                <default>false</default>
+                <label>فنادق</label>
+            </value>
+            <value>
+                <fullName>كروت خصم</fullName>
+                <default>false</default>
+                <label>كروت خصم</label>
+            </value>
+            <value>
+                <fullName>الجمعيات</fullName>
+                <default>false</default>
+                <label>الجمعيات</label>
+            </value>
+            <value>
+                <fullName>سفارات</fullName>
+                <default>false</default>
+                <label>سفارات</label>
+            </value>
+            <value>
+                <fullName>نوادى و مراكز شباب</fullName>
+                <default>false</default>
+                <label>نوادى و مراكز شباب</label>
+            </value>
+            <value>
+                <fullName>NP_Bank Card Holder</fullName>
+                <default>false</default>
+                <label>NP_Bank Card Holder</label>
+            </value>
+            <value>
+                <fullName>NP_اتصالات</fullName>
+                <default>false</default>
+                <label>NP_اتصالات</label>
+            </value>
+            <value>
+                <fullName>NP_الجمعيات</fullName>
+                <default>false</default>
+                <label>NP_الجمعيات</label>
+            </value>
+            <value>
+                <fullName>NP_جامعات و مدارس</fullName>
+                <default>false</default>
+                <label>NP_جامعات و مدارس</label>
+            </value>
+            <value>
+                <fullName>NP_سفارات</fullName>
+                <default>false</default>
+                <label>NP_سفارات</label>
+            </value>
+            <value>
+                <fullName>NP_فنادق</fullName>
+                <default>false</default>
+                <label>NP_فنادق</label>
+            </value>
+            <value>
+                <fullName>NP_كروت خصم</fullName>
+                <default>false</default>
+                <label>NP_كروت خصم</label>
+            </value>
+            <value>
+                <fullName>NP_نوادى و مراكز شباب</fullName>
+                <default>false</default>
+                <label>NP_نوادى و مراكز شباب</label>
+            </value>
+            <value>
+                <fullName>أحزاب - NP</fullName>
+                <default>false</default>
+                <label>أحزاب - NP</label>
+            </value>
+            <value>
+                <fullName>شركات رعايه طبيه</fullName>
+                <default>false</default>
+                <label>شركات رعايه طبيه</label>
+            </value>
+            <value>
+                <fullName>شركات رعايه صحيه</fullName>
+                <default>false</default>
+                <label>شركات رعايه صحيه</label>
+            </value>
+            <value>
+                <fullName>تامين صحى</fullName>
+                <default>false</default>
+                <label>تامين صحى</label>
+            </value>
+            <value>
+                <fullName>Normal Patient</fullName>
+                <default>false</default>
+                <label>Normal Patient</label>
+            </value>
+            <value>
+                <fullName>قطاع النقل</fullName>
+                <default>false</default>
+                <label>قطاع النقل</label>
+            </value>
+            <value>
+                <fullName>صناعات مختلفه</fullName>
+                <default>false</default>
+                <label>صناعات مختلفه</label>
+            </value>
+            <value>
+                <fullName>مياه</fullName>
+                <default>false</default>
+                <label>مياه</label>
+            </value>
+            <value>
+                <fullName>شركات حديد</fullName>
+                <default>false</default>
+                <label>شركات حديد</label>
+            </value>
+            <value>
+                <fullName>شركات ادويه</fullName>
+                <default>false</default>
+                <label>شركات ادويه</label>
+            </value>
+            <value>
+                <fullName>شركات انشائيه</fullName>
+                <default>false</default>
+                <label>شركات انشائيه</label>
+            </value>
+            <value>
+                <fullName>صحافه و اعلام و سياحه</fullName>
+                <default>false</default>
+                <label>صحافه و اعلام و سياحه</label>
+            </value>
+            <value>
+                <fullName>مطاحن</fullName>
+                <default>false</default>
+                <label>مطاحن</label>
+            </value>
+            <value>
+                <fullName>تجاره</fullName>
+                <default>false</default>
+                <label>تجاره</label>
+            </value>
+            <value>
+                <fullName>مجالس</fullName>
+                <default>false</default>
+                <label>مجالس</label>
+            </value>
+            <value>
+                <fullName>شركات غزل</fullName>
+                <default>false</default>
+                <label>شركات غزل</label>
+            </value>
+            <value>
+                <fullName>اسمنت و اسمده و كيماويات</fullName>
+                <default>false</default>
+                <label>اسمنت و اسمده و كيماويات</label>
+            </value>
+            <value>
+                <fullName>شركات سكر و تغذيه</fullName>
+                <default>false</default>
+                <label>شركات سكر و تغذيه</label>
+            </value>
+            <value>
+                <fullName>صيدليات</fullName>
+                <default>false</default>
+                <label>صيدليات</label>
+            </value>
+            <value>
+                <fullName>المستشفيات - المعاهد</fullName>
+                <default>false</default>
+                <label>المستشفيات - المعاهد</label>
+            </value>
+            <value>
+                <fullName>عيادات - أطباء - مراكز</fullName>
+                <default>false</default>
+                <label>عيادات - أطباء - مراكز</label>
+            </value>
+            <value>
+                <fullName>النقابات الاخري</fullName>
+                <default>false</default>
+                <label>النقابات الاخري</label>
+            </value>
+            <value>
+                <fullName>نقابة التجاريين</fullName>
+                <default>false</default>
+                <label>نقابة التجاريين</label>
+            </value>
+            <value>
+                <fullName>نقابة الصحفيين</fullName>
+                <default>false</default>
+                <label>نقابة الصحفيين</label>
+            </value>
+            <value>
+                <fullName>نقابة المحامين</fullName>
+                <default>false</default>
+                <label>نقابة المحامين</label>
+            </value>
+            <value>
+                <fullName>نقابة المهن الزراعيه</fullName>
+                <default>false</default>
+                <label>نقابة المهن الزراعيه</label>
+            </value>
+            <value>
+                <fullName>نقابة المهن الطبية</fullName>
+                <default>false</default>
+                <label>نقابة المهن الطبية</label>
+            </value>
+            <value>
+                <fullName>نقابة المهندسين</fullName>
+                <default>false</default>
+                <label>نقابة المهندسين</label>
+            </value>
+            <value>
+                <fullName>قطاع البترول</fullName>
+                <default>false</default>
+                <label>قطاع البترول</label>
+            </value>
+            <value>
+                <fullName>هيئات</fullName>
+                <default>false</default>
+                <label>هيئات</label>
+            </value>
+            <value>
+                <fullName>بنوك</fullName>
+                <default>false</default>
+                <label>بنوك</label>
+            </value>
+            <value>
+                <fullName>وزارات</fullName>
+                <default>false</default>
+                <label>وزارات</label>
+            </value>
+            <value>
+                <fullName>كهرباء</fullName>
+                <default>false</default>
+                <label>كهرباء</label>
+            </value>
+            <value>
+                <fullName>جمارك و ضرائب</fullName>
+                <default>false</default>
+                <label>جمارك و ضرائب</label>
+            </value>
+            <value>
+                <fullName>Sister company</fullName>
+                <default>false</default>
+                <label>Sister company</label>
+            </value>
+            <value>
+                <fullName>بحث العماله الوافده</fullName>
+                <default>false</default>
+                <label>بحث العماله الوافده</label>
+            </value>
+            <value>
+                <fullName>life kidney center</fullName>
+                <default>false</default>
+                <label>life kidney center</label>
+            </value>
+            <value>
+                <fullName>1</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>1</label>
+            </value>
+            <value>
+                <fullName>2</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>2</label>
+            </value>
+            <value>
+                <fullName>3</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>3</label>
+            </value>
+            <value>
+                <fullName>4</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>4</label>
+            </value>
+            <value>
+                <fullName>5</fullName>
+                <default>false</default>
+                <isActive>false</isActive>
+                <label>5</label>
+            </value>
+        </valueSetDefinition>
+        <valueSettings>
+            <controllingFieldValue>Banks</controllingFieldValue>
+            <valueName>بنوك</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Ministries</controllingFieldValue>
+            <valueName>وزارات</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Electricity Companies</controllingFieldValue>
+            <valueName>كهرباء</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Tax and Customs Administration</controllingFieldValue>
+            <valueName>جمارك و ضرائب</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Sister Company</controllingFieldValue>
+            <valueName>Sister company</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Expatriate Workers</controllingFieldValue>
+            <valueName>بحث العماله الوافده</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>LKC</controllingFieldValue>
+            <valueName>life kidney center</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>B2B</controllingFieldValue>
+            <valueName>B2B Hospitals</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>B2B</controllingFieldValue>
+            <valueName>B2B Lab to Lab</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>B2B</controllingFieldValue>
+            <valueName>B2B Clinics</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>B2B</controllingFieldValue>
+            <valueName>B2B Company</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>B2B</controllingFieldValue>
+            <valueName>Vet</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>اتصالات</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>Bank Card Holder</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>احزاب</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>جامعات و مدارس</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>فنادق</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>كروت خصم</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>الجمعيات</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>سفارات</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>نوادى و مراكز شباب</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>NP_Bank Card Holder</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>NP_اتصالات</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>NP_الجمعيات</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>NP_جامعات و مدارس</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>NP_سفارات</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>NP_فنادق</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>NP_كروت خصم</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>NP_نوادى و مراكز شباب</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Partnerships</controllingFieldValue>
+            <valueName>أحزاب - NP</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Private Insurance</controllingFieldValue>
+            <valueName>شركات رعايه طبيه</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Private Insurance</controllingFieldValue>
+            <valueName>شركات رعايه صحيه</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>National Insurance</controllingFieldValue>
+            <valueName>تامين صحى</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Normal Patient</controllingFieldValue>
+            <valueName>Normal Patient</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>قطاع النقل</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>صناعات مختلفه</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>مياه</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>شركات حديد</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>شركات ادويه</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>شركات انشائيه</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>صحافه و اعلام و سياحه</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>مطاحن</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>تجاره</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>مجالس</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>شركات غزل</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>اسمنت و اسمده و كيماويات</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>شركات سكر و تغذيه</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Companies</controllingFieldValue>
+            <valueName>صيدليات</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Governmental Hospitals</controllingFieldValue>
+            <valueName>المستشفيات - المعاهد</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Clinics</controllingFieldValue>
+            <valueName>عيادات - أطباء - مراكز</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Petroleum Companies</controllingFieldValue>
+            <valueName>قطاع البترول</valueName>
+        </valueSettings>
+        <valueSettings>
+            <controllingFieldValue>Diverse Organizations</controllingFieldValue>
+            <valueName>هيئات</valueName>
+        </valueSettings>
+    </valueSet>
+</CustomField>

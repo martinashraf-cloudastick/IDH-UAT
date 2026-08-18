@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label><!-- Category --></label>
+    <name>Category__c</name>
+    <picklistValues>
+        <masterLabel>B2B</masterLabel>
+        <translation><!-- B2B --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Banks</masterLabel>
+        <translation><!-- Banks --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Clinics</masterLabel>
+        <translation><!-- Clinics --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Companies</masterLabel>
+        <translation><!-- Companies --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Diverse Organizations</masterLabel>
+        <translation><!-- Diverse Organizations --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Electricity Companies</masterLabel>
+        <translation><!-- Electricity Companies --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Expatriate Workers</masterLabel>
+        <translation><!-- Expatriate Workers --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Governmental Hospitals</masterLabel>
+        <translation><!-- Governmental Hospitals --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>LKC</masterLabel>
+        <translation><!-- LKC --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Ministries</masterLabel>
+        <translation><!-- Ministries --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>National Insurance</masterLabel>
+        <translation><!-- National Insurance --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Normal Patient</masterLabel>
+        <translation><!-- Normal Patient --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Partnerships</masterLabel>
+        <translation><!-- Partnerships --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Petroleum Companies</masterLabel>
+        <translation><!-- Petroleum Companies --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Private Insurance</masterLabel>
+        <translation><!-- Private Insurance --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Sister Company</masterLabel>
+        <translation><!-- Sister Company --></translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Tax and Customs Administration</masterLabel>
+        <translation><!-- Tax and Customs Administration --></translation>
+    </picklistValues>
+</CustomFieldTranslation>

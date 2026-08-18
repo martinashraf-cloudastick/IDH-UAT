@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Al_Borg_Scan_Corp_Growth_Rate__c</fullName>
+    <externalId>false</externalId>
     <label>Al Borg Scan Corp Growth Rate %</label>
     <precision>9</precision>
     <required>false</required>

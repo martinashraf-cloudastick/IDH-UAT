@@ -1,0 +1,1438 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Account</fullName>
+    <active>true</active>
+    <label>Account</label>
+    <picklistValues>
+        <picklist>AccountType__c</picklist>
+        <values>
+            <fullName>Clinic Lead</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Contracted</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Corporate Lead</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dr Lead</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hospital lead</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lab Lead</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Partner Lead</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Walk-In</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Area__c</picklist>
+        <values>
+            <fullName>10th of Ramadan</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>15th of May</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>6th of October</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Al Rehab</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Al-Mohandseen 1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Al-Mohandseen 2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Alex 1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Alex 2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Behiera</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Canal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dakahlia</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Damitta</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Down Town</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Downtown Cairo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>East Cairo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Gharbya</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Giza 1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Giza 2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Heliopolis</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Maadi</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Masr El Gdida</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Menofia</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Middle UE 1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Middle UE 2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Nasr City</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Administrative Capital</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Cairo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Cairo 1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>New Cairo 2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>North UE 1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>North UE 2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Obour</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>October</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Qalyobya</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sharqia</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Shubra</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>South UE</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zamalek</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Zayed</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Branches__c</picklist>
+        <values>
+            <fullName>B1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B3</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B4</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Cash_or_Credit__c</picklist>
+        <values>
+            <fullName>Cash</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Credit</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Cashback_Per_Sub_Company__c</picklist>
+        <values>
+            <fullName>No %280 in LMS%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes %28 -1 in LMS %2Fcommission flag field%29</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Category__c</picklist>
+        <values>
+            <fullName>B2B</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B2B Clinics</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B2B Company</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B2B Hospitals</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B2B Lab to Lab</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Bank Card Holder</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Banks</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Clinics</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Companies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Diverse Organizations</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Electricity Companies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Expatriate Workers</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Governmental Hospitals</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>LKC</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Ministries</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_Bank Card Holder</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_اتصالات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_الجمعيات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_جامعات و مدارس</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_سفارات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_فنادق</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_كروت خصم</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_نوادى و مراكز شباب</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>National Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Normal Patient</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Partnerships</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Petroleum Companies</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Private Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sister Company</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tax and Customs Administration</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vet</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>أحزاب - NP</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>اتصالات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>احزاب</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>اسمنت و اسمده و كيماويات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>الجمعيات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>المستشفيات - المعاهد</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>النقابات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>بحث العماله الوافده</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>بنوك</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>تامين صحى</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>تجاره</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>جامعات و مدارس</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>جمارك و ضرائب</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>سفارات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات ادويه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات انشائيه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات حديد</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات رعايه صحيه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات رعايه طبيه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات سكر و تغذيه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات غزل</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>صحافه و اعلام و سياحه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>صناعات مختلفه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>صيدليات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>عيادات - أطباء - مراكز</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>فنادق</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>قطاع البترول</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>قطاع النقل</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>كروت خصم</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>كهرباء</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>مجالس</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>مطاحن</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>مياه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>نوادى و مراكز شباب</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>هيئات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>وزارات</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>City__c</picklist>
+        <values>
+            <fullName>Alexandria</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cairo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Upper Egypt</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Class__c</picklist>
+        <values>
+            <fullName>A</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>VIP</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Clinic_Type__c</picklist>
+        <values>
+            <fullName>Hospital outpatient clinics</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Poly</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Private</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Clinic_operating_days__c</picklist>
+        <values>
+            <fullName>Friday</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Monday</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Saturday</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sunday</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Thursday</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tuesday</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Wednesday</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Clinic_operating_hours__c</picklist>
+        <values>
+            <fullName>12 pm - 3 pm</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>3 pm - 6 pm</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>6 pm - 9 pm</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>9 am - 12 pm</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>9 pm - 12 am</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Clinics__c</picklist>
+        <values>
+            <fullName>Clinic1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Clinic2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Clinic3</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Clinic4</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Computerized_System_HIS_system__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Contracted_Companies__c</picklist>
+        <values>
+            <fullName>C1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C3</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C4</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Country_ID__c</picklist>
+        <values>
+            <fullName>1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>2</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>3</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>4</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>5</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Country__c</picklist>
+        <values>
+            <fullName>Egypt</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>UAE</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Doctor_Speciality_ID__c</picklist>
+        <values>
+            <fullName>Anesthesiologist</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cardiologist</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Dermatologist</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Doctors_Who_Are_Working_In_eminent_or__c</picklist>
+        <values>
+            <fullName>Eminent</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Junior</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Governorate__c</picklist>
+        <values>
+            <fullName>Alexandria</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Aswan</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cairo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Giza</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>ICU_Fees_Day__c</picklist>
+        <values>
+            <fullName>day 10K- 15K</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>day 15K- 20K</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>day 3K- 5K</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>day 7K- 10K</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Industry</picklist>
+        <values>
+            <fullName>Agriculture</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Apparel</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Banking</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Biotechnology</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Chemicals</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Communications</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Construction</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Consulting</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Education</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Electronics</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Energy</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Engineering</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Entertainment</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Environmental</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Finance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Food %26 Beverage</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Government</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Healthcare</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hospitality</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Insurance</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Machinery</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Manufacturing</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Media</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not For Profit</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Recreation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Retail</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Shipping</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Technology</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Telecommunications</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Transportation</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Utilities</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Lab_equipments__c</picklist>
+        <values>
+            <fullName>Automated</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Semi- Automated</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Landline_Availability__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>List_of_IDH_companies__c</picklist>
+        <values>
+            <fullName>Al Borg</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Al Mokhtabar</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Borgscan</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Market_potentiality__c</picklist>
+        <values>
+            <fullName>A %28 6-7 Patients%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B %28 4-5 Patients%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C %28less than 4%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>VIP%28 8-10 patients%29</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>No_of_Lab_shifts__c</picklist>
+        <values>
+            <fullName>24 Hrs</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>One</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Two</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Number_of_Employees_credit__c</picklist>
+        <values>
+            <fullName>Range %280-50%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Range %281000-5000%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Range %28200-500%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Range %28500-1000%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Range %285000-10000%29</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Other_laboratory_inside_the_hospitals__c</picklist>
+        <values>
+            <fullName>No</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Yes</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Ownership</picklist>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Private</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Public</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Subsidiary</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Patient_Class__c</picklist>
+        <values>
+            <fullName>A</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>C</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>VIP</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Place_Potentiality_location_wise__c</picklist>
+        <values>
+            <fullName>High population</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Low population</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Medium population</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Preferable_Network_Company__c</picklist>
+        <values>
+            <fullName>Etisalat</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Orange</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vodafone</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Rating</picklist>
+        <values>
+            <fullName>Cold</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Hot</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Warm</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Region__c</picklist>
+        <values>
+            <fullName>Alex</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cairo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>East Delta</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Middle Delta</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>UE</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Status__c</picklist>
+        <values>
+            <fullName>-1</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>0</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Status_for_Deal__c</picklist>
+        <values>
+            <fullName>Active</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Not Active</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Sub_Category__c</picklist>
+        <values>
+            <fullName>B2B Clinics</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B2B Company</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B2B Hospitals</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>B2B Lab to Lab</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Bank Card Holder</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_Bank Card Holder</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_اتصالات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_الجمعيات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_جامعات و مدارس</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_سفارات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_فنادق</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_كروت خصم</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>NP_نوادى و مراكز شباب</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Normal Patient</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sister company</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Vet</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>life kidney center</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>أحزاب - NP</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>اتصالات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>احزاب</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>اسمنت و اسمده و كيماويات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>الجمعيات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>المستشفيات - المعاهد</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>النقابات الاخري</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>بحث العماله الوافده</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>بنوك</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>تامين صحى</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>تجاره</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>جامعات و مدارس</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>جمارك و ضرائب</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>سفارات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات ادويه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات انشائيه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات حديد</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات رعايه صحيه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات رعايه طبيه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات سكر و تغذيه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>شركات غزل</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>صحافه و اعلام و سياحه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>صناعات مختلفه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>صيدليات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>عيادات - أطباء - مراكز</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>فنادق</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>قطاع البترول</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>قطاع النقل</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>كروت خصم</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>كهرباء</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>مجالس</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>مطاحن</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>مياه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>نقابة التجاريين</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>نقابة الصحفيين</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>نقابة المحامين</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>نقابة المهن الزراعيه</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>نقابة المهن الطبية</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>نقابة المهندسين</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>نوادى و مراكز شباب</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>هيئات</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>وزارات</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Sub_Company__c</picklist>
+        <values>
+            <fullName>Al Borg</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Al Mokhtabar</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Borgscan</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Type</picklist>
+        <values>
+            <fullName>Analyst</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Competitor</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Customer</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Integrator</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Investor</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Other</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Partner</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Press</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Prospect</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Reseller</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Type_of_Deal__c</picklist>
+        <values>
+            <fullName>Full Lab</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Lab to lab</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Outpatient Clinic booth</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

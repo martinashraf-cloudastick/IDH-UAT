@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Span_Duration_Select__c</fullName>
+    <externalId>false</externalId>
     <inlineHelpText>Partial (Hours): 1–8. Full Day: leave this blank; duration is calculated from Start and End dates.</inlineHelpText>
     <label>Span Duration</label>
     <required>false</required>

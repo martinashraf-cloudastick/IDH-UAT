@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ICU_Fees_Day__c</fullName>
+    <externalId>false</externalId>
+    <label>ICU Fees / Day</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>day 3K- 5K</fullName>
+                <default>false</default>
+                <label>day 3K- 5K</label>
+            </value>
+            <value>
+                <fullName>day 7K- 10K</fullName>
+                <default>false</default>
+                <label>day 7K- 10K</label>
+            </value>
+            <value>
+                <fullName>day 10K- 15K</fullName>
+                <default>false</default>
+                <label>day 10K- 15K</label>
+            </value>
+            <value>
+                <fullName>day 15K- 20K</fullName>
+                <default>false</default>
+                <label>day 15K- 20K</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

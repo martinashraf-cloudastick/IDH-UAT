@@ -18,10 +18,8 @@
             </value>
         </inputParameters>
         <nameSegment>CreateNewYearTargetRevenues</nameSegment>
-        <offset>0</offset>
     </actionCalls>
     <apiVersion>65.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <assignments>
         <name>assign_object_names</name>
         <label>assign object names</label>
@@ -134,14 +132,6 @@
             <name>areyousure</name>
             <fieldText>&lt;p&gt;By proceeding you would delete Account Target Revenue, Assigned User Target Revenue, and Product Target Revenue records of {!yearBeforeTheLast}. Then create new records for {!currentYear}.&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
         </fields>
         <fields>
             <name>Ok_I_confirm</name>
@@ -150,14 +140,6 @@
             <fieldType>InputField</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
         </fields>
         <showFooter>true</showFooter>
         <showHeader>true</showHeader>

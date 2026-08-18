@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>Default</label>
+    <protected>false</protected>
+    <values>
+        <field>Auth_Endpoint_Path__c</field>
+        <value xsi:type="xsd:string">/Api/v2/Auth/Callerlogin</value>
+    </values>
+    <values>
+        <field>Auth_Password__c</field>
+        <value xsi:type="xsd:string">A123456</value>
+    </values>
+    <values>
+        <field>Auth_Username__c</field>
+        <value xsi:type="xsd:string">patMk001</value>
+    </values>
+    <values>
+        <field>Caller_Source_Key__c</field>
+        <value xsi:type="xsd:string">KKKGCUCHHAPTMFGYDPFIWOFGCQDHHIIHCTZKAHIKVNHXFOUXUM</value>
+    </values>
+    <values>
+        <field>Caller_Source__c</field>
+        <value xsi:type="xsd:string">Salesforce</value>
+    </values>
+    <values>
+        <field>Caller_User_Name__c</field>
+        <value xsi:type="xsd:string">Salesforce</value>
+    </values>
+    <values>
+        <field>Channel_Id__c</field>
+        <value xsi:type="xsd:double">1.0</value>
+    </values>
+    <values>
+        <field>Company_Id__c</field>
+        <value xsi:type="xsd:double">10.0</value>
+    </values>
+    <values>
+        <field>Geofence_Radius_Km__c</field>
+        <value xsi:type="xsd:double">0.5</value>
+    </values>
+    <values>
+        <field>Message_Template__c</field>
+        <value xsi:type="xsd:string">Your IDH visit verification code is {0}. Valid for {1} minutes.</value>
+    </values>
+    <values>
+        <field>Named_Credential__c</field>
+        <value xsi:type="xsd:string">IDH_Integrations_Test</value>
+    </values>
+    <values>
+        <field>OTP_Enabled__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
+        <field>OTP_Expiry_Minutes__c</field>
+        <value xsi:type="xsd:double">10.0</value>
+    </values>
+    <values>
+        <field>SMS_Endpoint_Path__c</field>
+        <value xsi:type="xsd:string">/Api/V2/Common/SendSMS</value>
+    </values>
+    <values>
+        <field>SMS_Lang__c</field>
+        <value xsi:type="xsd:string">ar</value>
+    </values>
+    <values>
+        <field>Test_Mode__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+</CustomMetadata>

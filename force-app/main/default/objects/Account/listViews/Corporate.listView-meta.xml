@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Corporate</fullName>
+    <columns>ACCOUNT.NAME</columns>
+    <columns>ID__c</columns>
+    <columns>External_Id__c</columns>
+    <columns>AccountType__c</columns>
+    <columns>Region__c</columns>
+    <columns>Area__c</columns>
+    <columns>Record_Type_Name__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>Corporate</label>
+</ListView>

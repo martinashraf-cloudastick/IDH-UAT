@@ -2,6 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Employee_Time_Card__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
+    <externalId>false</externalId>
     <label>Employee Time Card</label>
     <referenceTo>Employee_Time_Card__c</referenceTo>
     <relationshipLabel>Employee Time Card Day Entries</relationshipLabel>

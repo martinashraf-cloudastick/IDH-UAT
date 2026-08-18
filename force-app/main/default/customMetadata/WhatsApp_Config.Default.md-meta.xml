@@ -4,7 +4,7 @@
     <protected>false</protected>
     <values>
         <field>Access_Token__c</field>
-        <value xsi:type="xsd:string">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbiI6IjA1YjBjZjM4MjNjNWY3MDkwNGM4ZjRmMzZjNDQ5YTI2MGY5OTNlZjkxYzAwZjI4ZjQwNTNhMGU5Mzg0NjA1Nzc1MDc1MjNjOTc0Nzc5NjY5NzJkMjMxNmQxNTE3NjhjODBiM2JlYzNlMWIxZGYzMGYyNjdhZjRkNmMyNjg2NThiNTg5M2EzODFhOWZlOGZmM2VlYmMzMzJmMTVmNWVhYjEiLCJpYXQiOjE3ODA1NTU5NDEsImV4cCI6MzM1ODQzNTk0MX0.80dMxaPcHB_S4kk9ovVEbFh4ZL6HdiAJBGj0UEsqpfU</value>
+        <value xsi:type="xsd:string">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbiI6IjA1YjBjZjM4MjNjNWY3MDkwNGM4ZjRmMzZjNDQ5YTI2MGY5OTNlZjkxYzAwZjI4ZjQwNTNhMGU5Mzg0NjA1Nzc1NWUzMGIwN2Q3ZjM3YzQzNGEyZjZkYTczZWZjZDQzOTY2MWYwZDllOTU0NzA3YjE0YTUxNzRhOGFiYjZmYzMzODg2MWI5YzE2M2MyNmZiOWNiNmY3NDY1YmRlMGUwOWZjNDRkY2I3ZjZiM2M0MmRmYjc0MDViMTFkZjZlODYwYzY5YmNkZGE5YjZmM2RiNThiMzhhYTU2NDVhNWViOGRmN2E1ZTZjMmQ3MDYyMzc1YzgxMGJiYTZlMzMyOGJkYjBjYWM0MWVlN2M3MjcwOTRmOTU4Y2MxYzJlYTdhNTYxM2IwY2JiMWNkMDJmNjFiYWQ4MDkxOTI4NzhlM2E3NTAxMmJmNDQ5NTMxYmJjYTllMDgwZDk1MTFiNmFiODhlMDFmMTVmZDBjZTY2MTI3M2MzMWJjNDI3M2JhZmIzMTIzMmVhNjNmMWUxY2NlNzFiZTA0MDcyYWU4NTcyZDhlNGFjZTg3ODA5NDNiNTkyNjU5MzYyNjcxYjg2ZTA3ZGVlZGNkYjEzNDZiMjVlOTlkZWUwMjA1YjM2YTMzMDY0ZjI3YzYzYTc0YTM3OTBhNDU4NTA0ZWQyYzUzOTA3YmUxM2M4NDA1NDcyNmNkODI3ZWE5YWY2YTFjZTI2ZjJkYzRiMDk2OGJlZmViNjkwYjIwNmQ2NWRhOTk5YTc0ZjBhZmY2NmRiZWY1NWVkM2VlMzc0YmJjOTFhYmFiYmU1NGFkMGVmNWI0MDQyYzQ0MmFhMTIyZDBiYWU0ZmFmYTIzNmZlMzZmN2IwMzljMTcwYjc3ZjY3MzYxZjNiZmRmMjk0Yjk5NCIsImlhdCI6MTc2MzAyMTMxOSwiZXhwIjozMzQwOTAxMzE5fQ.5C3na5ARExWptyW3Zwv0OhkEo6qTqwys-1ky3Sv9iBw</value>
     </values>
     <values>
         <field>Api_Version__c</field>
@@ -20,10 +20,14 @@
     </values>
     <values>
         <field>Template_Language__c</field>
-        <value xsi:type="xsd:string">en</value>
+        <value xsi:type="xsd:string">en_US</value>
     </values>
     <values>
         <field>Template_Name__c</field>
         <value xsi:type="xsd:string">mk_newsletter_share</value>
+    </values>
+    <values>
+        <field>User_Company__c</field>
+        <value xsi:nil="true"/>
     </values>
 </CustomMetadata>

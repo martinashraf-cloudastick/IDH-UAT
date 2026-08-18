@@ -3,7 +3,6 @@
     <enableCallCoaching>false</enableCallCoaching>
     <enableCallCoachingZoom>false</enableCallCoachingZoom>
     <enableDiarizationPref>false</enableDiarizationPref>
-    <enableManualUpload>false</enableManualUpload>
     <enableOpptyMatching>false</enableOpptyMatching>
     <enableUnifiedActivities>false</enableUnifiedActivities>
 </ConversationalIntelligenceSettings>

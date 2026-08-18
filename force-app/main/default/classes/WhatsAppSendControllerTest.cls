@@ -311,6 +311,69 @@ private class WhatsAppSendControllerTest {
     }
 
     @isTest
+    static void loadAlreadySentDocumentKeys_scopedToRecipientPhone() {
+        Visit__c visit = getVisit();
+        Visit_NewsLetter__c junction = getJunction();
+        String docKey = String.valueOf(junction.Id) + '-url';
+
+        insert new WhatsApp_Send_Log__c(
+            Visit__c = visit.Id,
+            Visit_Newsletter__c = junction.Id,
+            Newsletter__c = [
+                SELECT Newsletter__c FROM Visit_NewsLetter__c WHERE Id = :junction.Id
+            ].Newsletter__c,
+            Account__c = visit.Account__c,
+            Status__c = 'Sent',
+            Recipient_Phone__c = '+201099998888',
+            Sent_By__c = UserInfo.getUserId()
+        );
+
+        Set<Id> junctionIds = new Set<Id>{ junction.Id };
+        Set<String> samePhone = WhatsAppSendController.loadAlreadySentDocumentKeysForTest(
+            visit.Id,
+            junctionIds,
+            '+201099998888'
+        );
+        Set<String> otherPhone = WhatsAppSendController.loadAlreadySentDocumentKeysForTest(
+            visit.Id,
+            junctionIds,
+            '+201088887777'
+        );
+
+        System.assert(samePhone.contains(docKey));
+        System.assert(!otherPhone.contains(docKey));
+    }
+
+    @isTest
+    static void send_blocksResendToSameRecipientPhone() {
+        activateConfiguredTestConfig();
+        Visit__c visit = getVisit();
+        Visit_NewsLetter__c junction = getJunction();
+
+        Test.setMock(HttpCalloutMock.class, new WhatsAppHttpMock());
+        Boolean threw = false;
+        Test.startTest();
+        WhatsAppSendController.SendBatchResult first =
+            WhatsAppSendController.sendNewslettersToDoctor(
+                visit.Id,
+                sel(junction.Id, null),
+                '01099998888'
+            );
+        System.assertEquals(1, first.sentCount);
+        try {
+            WhatsAppSendController.sendNewslettersToDoctor(
+                visit.Id,
+                sel(junction.Id, null),
+                '+201099998888'
+            );
+        } catch (AuraHandledException e) {
+            threw = true;
+        }
+        Test.stopTest();
+        System.assertEquals(true, threw, 'Expected duplicate send to same phone to be blocked');
+    }
+
+    @isTest
     static void send_cequensErrorShapeParsed() {
         activateConfiguredTestConfig();
         Visit__c visit = getVisit();
@@ -657,22 +720,5 @@ private class WhatsAppSendControllerTest {
         );
         Map<String, Object> tmplNoDoc = (Map<String, Object>) payloadNoDoc.get('template');
         System.assertEquals(0, ((List<Object>) tmplNoDoc.get('components')).size());
-    }
-
-    @isTest
-    static void resolveCompanyForConfig_idhUsesAlMokhtabar() {
-        System.assertEquals(
-            'Al Mokhtabar',
-            WhatsAppMessagingService.resolveCompanyForConfig('IDH')
-        );
-        System.assertEquals(
-            'Al Mokhtabar',
-            WhatsAppMessagingService.resolveCompanyForConfig('idh')
-        );
-        System.assertEquals(
-            'Al Borg',
-            WhatsAppMessagingService.resolveCompanyForConfig('Al Borg')
-        );
-        System.assertEquals(null, WhatsAppMessagingService.resolveCompanyForConfig(null));
     }
 }

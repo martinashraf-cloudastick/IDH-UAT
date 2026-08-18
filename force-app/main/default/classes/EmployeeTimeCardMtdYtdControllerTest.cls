@@ -470,4 +470,126 @@ private class EmployeeTimeCardMtdYtdControllerTest {
     System.assertEquals(4, row.mokhtabar.testPerVisit);
     System.assertEquals(175, row.total.revenue, '100+50+25 brand rollup');
   }
+
+  @IsTest
+  static void resolveAccountViewContext_pmMokhtabar() {
+    EmployeeTimeCardMtdYtdService.AccountViewContext ctx = EmployeeTimeCardMtdYtdService.resolveAccountViewContext(
+      'Al Mokhtabar',
+      'PM'
+    );
+    System.assertEquals('walkin', ctx.channel);
+    System.assertEquals(1, ctx.brandKeys.size());
+    System.assertEquals('mokhtabar', ctx.brandKeys[0]);
+    System.assert(ctx.scopeLabel.contains('Al Mokhtabar'));
+    System.assert(ctx.scopeLabel.contains('Walk-in'));
+  }
+
+  @IsTest
+  static void resolveAccountViewContext_amBorg() {
+    EmployeeTimeCardMtdYtdService.AccountViewContext ctx = EmployeeTimeCardMtdYtdService.resolveAccountViewContext(
+      'Al Borg',
+      'AM-Lab'
+    );
+    System.assertEquals('corporate', ctx.channel);
+    System.assertEquals(1, ctx.brandKeys.size());
+    System.assertEquals('alborg', ctx.brandKeys[0]);
+    System.assert(ctx.scopeLabel.contains('Corporate'));
+  }
+
+  @IsTest
+  static void resolveAccountViewContext_idhPmLab_excludesScan() {
+    EmployeeTimeCardMtdYtdService.AccountViewContext ctx = EmployeeTimeCardMtdYtdService.resolveAccountViewContext(
+      'IDH',
+      'PM-Lab'
+    );
+    System.assertEquals('walkin', ctx.channel);
+    System.assertEquals(2, ctx.brandKeys.size());
+    System.assertEquals('mokhtabar', ctx.brandKeys[0]);
+    System.assertEquals('alborg', ctx.brandKeys[1]);
+  }
+
+  @IsTest
+  static void buildMtdYtdDetail_accountViewContextOnResult() {
+    User u = createUser('Al Mokhtabar', 'PM-Lab');
+    Employee_Time_Card__c etc = createTimeCard(u.Id, 2026, 5, 5000, 100000);
+    List<Employee_Time_Card_Day_Entry__c> days = createDayEntries(etc.Id, 2026, 5, 5, 22);
+
+    Test.startTest();
+    EmployeeTimeCardMtdYtdService.MtdYtdResult result = EmployeeTimeCardMtdYtdService.buildMtdYtdDetail(
+      queryCard(etc.Id),
+      days,
+      Date.newInstance(2026, 5, 5)
+    );
+    Test.stopTest();
+
+    System.assertNotEquals(null, result.accountViewContext);
+    System.assertEquals('Al Mokhtabar', result.accountViewContext.company);
+    System.assertEquals('PM-Lab', result.accountViewContext.businessSegment);
+    System.assertEquals('walkin', result.accountViewContext.channel);
+    System.assertEquals(1, result.accountViewContext.brandKeys.size());
+    System.assertEquals('mokhtabar', result.accountViewContext.brandKeys[0]);
+  }
+
+  @IsTest
+  static void buildMtdYtdDetail_corporateAutrMapped() {
+    disableAccountTriggers();
+    User u = createUser('Al Borg', 'AM');
+    Employee_Time_Card__c etc = createTimeCard(u.Id, 2026, 5, 5000, 100000);
+    List<Employee_Time_Card_Day_Entry__c> days = createDayEntries(etc.Id, 2026, 5, 5, 22);
+
+    Account acc = new Account(
+      Name = 'MTD Corp AUTR Acc ' + String.valueOf(Crypto.getRandomLong()),
+      AccountType__c = 'Dr Lead',
+      External_Id__c = 'MTDYTDCORP_' + String.valueOf(Crypto.getRandomLong())
+    );
+    insert acc;
+    Assigned_User__c au = new Assigned_User__c(User__c = u.Id, Account__c = acc.Id);
+    insert au;
+    AssignedUserTargetRevenue__c seededAutr = new AssignedUserTargetRevenue__c(
+      Assigned_User__c = au.Id,
+      Year__c = 2026,
+      Month__c = 5,
+      Type__c = 'Month',
+      AlBorgCorporateRevenue__c = 300,
+      AlBorgCorporateRevenueTarget__c = 600,
+      AlBorgCorporateVisits__c = 12,
+      AlBorgCorporateVisitsTarget__c = 24,
+      AlBorgCorporateTests__c = 36
+    );
+    insert seededAutr;
+
+    Test.startTest();
+    EmployeeTimeCardMtdYtdService.MtdYtdResult result = EmployeeTimeCardMtdYtdService.buildMtdYtdDetail(
+      queryCard(etc.Id),
+      days,
+      Date.newInstance(2026, 5, 5)
+    );
+    Test.stopTest();
+
+    System.assertEquals('corporate', result.accountViewContext.channel);
+    System.assertEquals('alborg', result.accountViewContext.brandKeys[0]);
+
+    EmployeeTimeCardMtdYtdService.AccountRow row;
+    for (EmployeeTimeCardMtdYtdService.AccountRow candidate : result.accountRows) {
+      if (candidate.autrId == seededAutr.Id) {
+        row = candidate;
+        break;
+      }
+    }
+    if (row == null) {
+      for (EmployeeTimeCardMtdYtdService.AccountRow candidate : result.accountRows) {
+        if (
+          candidate.alborgCorporate != null &&
+          candidate.alborgCorporate.revenue == 300
+        ) {
+          row = candidate;
+          break;
+        }
+      }
+    }
+    System.assertNotEquals(null, row, 'Expected seeded corporate AUTR metrics');
+    System.assertEquals(300, row.alborgCorporate.revenue);
+    System.assertEquals(600, row.alborgCorporate.target);
+    System.assertEquals(3, row.alborgCorporate.testPerVisit);
+  }
 }

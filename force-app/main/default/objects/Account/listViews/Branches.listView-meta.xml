@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Branches</fullName>
+    <columns>ACCOUNT.NAME</columns>
+    <columns>ACCOUNT.PHONE1</columns>
+    <columns>Region__c</columns>
+    <columns>Area__c</columns>
+    <columns>ACCOUNT.ADDRESS2_STREET</columns>
+    <columns>Status__c</columns>
+    <columns>External_Id__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Record_Type_Name__c</field>
+        <operation>equals</operation>
+        <value>Branch</value>
+    </filters>
+    <label>Branches</label>
+</ListView>

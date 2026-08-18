@@ -4,9 +4,5 @@
         <plural>false</plural>
         <value>Visit Verification Settings</value>
     </caseValues>
-    <caseValues>
-        <plural>true</plural>
-        <value>Visit Verification Settings</value>
-    </caseValues>
     <startsWith>Consonant</startsWith>
 </CustomObjectTranslation>

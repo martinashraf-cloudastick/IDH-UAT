@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>63.0</apiVersion>
-    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
     <environments>Default</environments>
+    <formulas>
+        <name>DefaultDoctorMobile</name>
+        <dataType>String</dataType>
+        <expression>IF(NOT(ISBLANK({!$Record.Account__r.Mobile__c})), {!$Record.Account__r.Mobile__c}, IF(NOT(ISBLANK({!$Record.Account__r.Contracted_Mobile__c})), TEXT({!$Record.Account__r.Contracted_Mobile__c}), {!$Record.Account__r.Phone}))</expression>
+    </formulas>
     <interviewLabel>Visit: Update Fields on creation {!$Flow.CurrentDateTime}</interviewLabel>
     <label>Visit: Update Fields on creation</label>
     <processMetadataValues>
@@ -38,7 +42,7 @@
         <inputAssignments>
             <field>Doctor_mobile_number__c</field>
             <value>
-                <elementReference>$Record.Account__r.Phone</elementReference>
+                <elementReference>DefaultDoctorMobile</elementReference>
             </value>
         </inputAssignments>
         <inputAssignments>

@@ -1,0 +1,242 @@
+<template>
+  <div class="roi-root">
+    <header class="roi-header">
+      <div>
+        <p class="roi-eyebrow">Gift analysis</p>
+        <h1 class="roi-title">Gifts ROI</h1>
+        <p class="roi-subtitle">Revenue impact before / after gift activity</p>
+      </div>
+      <div class="roi-header__actions">
+        <lightning-button
+          label="Export Excel"
+          icon-name="utility:download"
+          title="Export current report to Excel"
+          onclick={handleExportExcel}
+          disabled={isExportDisabled}
+          class="roi-export"
+        ></lightning-button>
+        <lightning-button-icon
+          icon-name="utility:refresh"
+          alternative-text="Refresh"
+          title="Refresh"
+          onclick={handleRefresh}
+          disabled={isLoading}
+          class="roi-refresh"
+        ></lightning-button-icon>
+      </div>
+    </header>
+
+    <section class="roi-filters">
+      <div class="roi-field-wrap">
+        <span class="roi-field-label">Month</span>
+        <lightning-combobox
+          variant="label-hidden"
+          value={selectedMonth}
+          options={monthOptions}
+          onchange={handleMonthChange}
+          class="roi-field"
+        ></lightning-combobox>
+      </div>
+
+      <div class="roi-field-wrap">
+        <span class="roi-field-label">Activity / Gift</span>
+        <lightning-combobox
+          variant="label-hidden"
+          value={selectedCategory}
+          options={categoryOptions}
+          onchange={handleCategoryChange}
+          class="roi-field"
+        ></lightning-combobox>
+      </div>
+
+      <template if:true={showVoucherName}>
+        <div class="roi-field-wrap">
+          <span class="roi-field-label">Voucher</span>
+          <lightning-combobox
+            variant="label-hidden"
+            value={selectedVoucherName}
+            options={voucherNameOptions}
+            onchange={handleVoucherNameChange}
+            placeholder="Select voucher"
+            class="roi-field"
+          ></lightning-combobox>
+        </div>
+      </template>
+
+      <template if:true={showValueBand}>
+        <div class="roi-field-wrap">
+          <span class="roi-field-label">Value band</span>
+          <lightning-combobox
+            variant="label-hidden"
+            value={selectedValueBand}
+            options={valueBandOptions}
+            onchange={handleValueBandChange}
+            placeholder="Select band"
+            class="roi-field"
+          ></lightning-combobox>
+        </div>
+      </template>
+
+      <template if:true={canViewTeam}>
+        <div class="roi-field-wrap">
+          <span class="roi-field-label">Company</span>
+          <lightning-combobox
+            variant="label-hidden"
+            value={selectedCompany}
+            options={companySelectOptions}
+            onchange={handleCompanyChange}
+            class="roi-field"
+          ></lightning-combobox>
+        </div>
+
+        <div class="roi-field-wrap">
+          <span class="roi-field-label">Segment</span>
+          <lightning-combobox
+            variant="label-hidden"
+            value={selectedBusinessSegment}
+            options={segmentSelectOptions}
+            onchange={handleSegmentChange}
+            class="roi-field"
+          ></lightning-combobox>
+        </div>
+      </template>
+
+      <div class="roi-account-picker">
+        <span class="roi-field-label">Account</span>
+        <div class="roi-account-picker__control">
+          <button
+            type="button"
+            class="roi-account-picker__trigger"
+            onclick={toggleAccountMenu}
+            aria-haspopup="listbox"
+            aria-expanded={isAccountMenuOpen}
+          >
+            <span class="roi-account-picker__value">{selectedAccountLabel}</span>
+            <lightning-icon icon-name="utility:down" size="x-small"></lightning-icon>
+          </button>
+          <template if:true={isAccountMenuOpen}>
+            <div class="roi-account-picker__menu" onclick={handleAccountMenuClick} role="listbox">
+              <div class="roi-account-picker__search-wrap">
+                <lightning-icon icon-name="utility:search" size="x-small" class="roi-account-picker__search-icon"></lightning-icon>
+                <input
+                  type="search"
+                  class="roi-account-picker__search"
+                    placeholder="Search account name or region..."
+                  value={accountSearchTerm}
+                  oninput={handleAccountSearchInput}
+                />
+              </div>
+              <ul class="roi-account-picker__list">
+                <template for:each={filteredAccountRows} for:item="row">
+                  <li
+                    key={row.value}
+                    class={row.itemClass}
+                    data-value={row.value}
+                    onclick={handleAccountSelect}
+                    role="option"
+                  >
+                    <span class="roi-account-picker__item-label">{row.displayLabel}</span>
+                    <template if:true={row.subLabel}>
+                      <span class="roi-account-picker__item-sub">{row.subLabel}</span>
+                    </template>
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <template if:true={isLoading}>
+      <div class="roi-loading">
+        <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+      </div>
+    </template>
+
+    <template if:true={isVoucherIncomplete}>
+      <div class="roi-empty">Select voucher name and value band to run the report.</div>
+    </template>
+
+    <template if:true={hasReport}>
+      <section class="roi-meta">
+        <span class="roi-chip">{selectedMonthLabel}</span>
+        <span class="roi-chip roi-chip--accent">{categoryLabel}</span>
+      </section>
+
+      <section class="kpi-grid">
+        <article class="kpi-card">
+          <p class="kpi-label">No. of Accounts</p>
+          <p class="kpi-value">{accountCount}</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Cost</p>
+          <p class="kpi-value">{costDisplay}</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Avg 3 months before</p>
+          <p class="kpi-value">{avgBeforeDisplay}</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Avg 3 months after</p>
+          <p class="kpi-value">{avgAfterDisplay}</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Growth %</p>
+          <p class={growthClass}>{growthDisplay}</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Avg 3 months after (LY)</p>
+          <p class="kpi-value">{avgAfterLyDisplay}</p>
+        </article>
+        <article class="kpi-card">
+          <p class="kpi-label">Growth % vs LY</p>
+          <p class={growthLyClass}>{growthLyDisplay}</p>
+        </article>
+      </section>
+
+      <section class="chart-card">
+        <div class="chart-head">
+          <h2 class="chart-title">Revenue by month</h2>
+          <p class="chart-sub">Selected gift cohort · marker on gift month</p>
+        </div>
+        <div class="chart-plot" role="img" aria-label="Revenue chart">
+          <template if:true={hasChartData}>
+            <div class="chart-line-wrap">
+              <div class="chart-line-plot">
+                <svg class="chart-line" viewBox="0 0 640 180" preserveAspectRatio="none" aria-hidden="true">
+                  <path d={chartLinePath} class="chart-line__path"></path>
+                </svg>
+                <div class="chart-line__dots">
+                  <template for:each={chartDots} for:item="dot">
+                    <span
+                      key={dot.key}
+                      class={dot.dotClass}
+                      style={dot.style}
+                      title={dot.title}
+                    >
+                      <span class="chart-line__dot-tooltip">{dot.tooltip}</span>
+                    </span>
+                  </template>
+                </div>
+              </div>
+              <div class="chart-line__labels">
+                <template for:each={chartLabels} for:item="label">
+                  <span key={label.key} class="chart-line__label">{label.label}</span>
+                </template>
+              </div>
+            </div>
+          </template>
+          <template if:false={hasChartData}>
+            <div class="chart-empty">
+              <p class="chart-empty__title">No ATR revenue for this cohort</p>
+              <p class="chart-empty__text">
+                Gift accounts and cost are found, but Account Target Revenue is zero or missing for these accounts in the selected period.
+              </p>
+            </div>
+          </template>
+        </div>
+      </section>
+    </template>
+  </div>
+</template>
