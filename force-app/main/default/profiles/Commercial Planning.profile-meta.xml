@@ -1085,6 +1085,10 @@
         <apexClass>mrmMapConfigControllerTest</apexClass>
         <enabled>false</enabled>
     </classAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>Edit_Geofence_Bypass</name>
+    </customPermissions>
     <custom>true</custom>
     <fieldPermissions>
         <editable>true</editable>
@@ -6864,7 +6868,7 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Visit__c.Check_In_Distance_km__c</field>
-        <readable>false</readable>
+        <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
@@ -7004,12 +7008,12 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>Visit__c.Geofence_Bypass_Reason__c</field>
-        <readable>false</readable>
+        <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>Visit__c.Geofence_Bypass__c</field>
-        <readable>false</readable>
+        <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>

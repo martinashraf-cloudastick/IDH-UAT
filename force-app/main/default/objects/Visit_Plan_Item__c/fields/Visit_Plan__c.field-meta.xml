@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Visit_Plan__c</fullName>
+    <label>Visit Plan</label>
+    <referenceTo>Visit_Plan__c</referenceTo>
+    <relationshipLabel>Visit Plan Items</relationshipLabel>
+    <relationshipName>Visit_Plan_Items</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

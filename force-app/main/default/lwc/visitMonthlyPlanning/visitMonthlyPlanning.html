@@ -1,0 +1,220 @@
+<template>
+    <lightning-card title="Visit Monthly Planning" icon-name="standard:event">
+        <div class="planner-shell">
+            <div class="planner-toolbar">
+                <span class="planner-status-badge">{statusLabel}</span>
+                <template lwc:if={userCompany}>
+                    <span class="planner-territory-badge">{userCompany}</span>
+                </template>
+
+                <div class="planner-toolbar-title">{planHeader}</div>
+
+                <div class="toolbar-actions">
+                    <template lwc:if={showActions}>
+                        <lightning-button
+                            label="Save Draft"
+                            onclick={handleSaveDraft}
+                            disabled={isSaving}
+                        ></lightning-button>
+                        <lightning-button
+                            class="slds-m-left_x-small"
+                            variant="brand"
+                            label="Submit for Approval"
+                            onclick={handleSubmit}
+                            disabled={isSaving}
+                        ></lightning-button>
+                    </template>
+                </div>
+            </div>
+
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </template>
+
+            <template lwc:else>
+                <template lwc:if={windowClosedMessage}>
+                    <div class="planner-readonly-banner">{windowClosedMessage}</div>
+                </template>
+
+                <template lwc:if={isReadOnly}>
+                    <template lwc:if={context.windowOpen}>
+                        <div class="planner-readonly-banner">
+                            This plan is read-only while awaiting approval or after approval.
+                        </div>
+                    </template>
+                </template>
+
+                <div class="planner-body">
+                    <aside class="planner-sidebar">
+                        <div class="sidebar-section-title">Accounts — drag to calendar</div>
+                        <div class="slds-p-horizontal_small slds-p-bottom_x-small account-filters">
+                            <lightning-input
+                                class="account-search-input"
+                                type="search"
+                                label="Search accounts"
+                                variant="label-hidden"
+                                placeholder="Search by name, region, or specialty"
+                                value={accountSearch}
+                                onchange={handleAccountSearch}
+                                disabled={accountSearchDisabled}
+                            ></lightning-input>
+                            <div class="account-count-label">{accountCountLabel}</div>
+                        </div>
+
+                        <div class="account-list">
+                            <template for:each={displayAccounts} for:item="account">
+                                <div
+                                    key={account.assignedUserVisitsId}
+                                    class={account.chipClass}
+                                    title={account.chipTitle}
+                                    draggable={accountChipDraggable}
+                                    data-auv-id={account.assignedUserVisitsId}
+                                    ondragstart={handleAccountDragStart}
+                                    ondragend={handleDragEnd}
+                                >
+                                    <div class="account-card-header">
+                                        <button
+                                            type="button"
+                                            class="account-toggle"
+                                            data-auv-id={account.assignedUserVisitsId}
+                                            aria-expanded={account.isExpanded}
+                                            aria-label="Toggle account details"
+                                            onclick={handleToggleExpand}
+                                        >
+                                            <lightning-icon
+                                                icon-name="utility:chevronright"
+                                                size="x-small"
+                                                alternative-text="Toggle details"
+                                                class={account.toggleIconClass}
+                                            ></lightning-icon>
+                                        </button>
+                                        <div class="account-summary">
+                                            <span class="account-summary-name">{account.accountNameDisplay}</span>
+                                            <span class="account-summary-mago">
+                                                MAGO {account.magoDisplay}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <template lwc:if={account.isExpanded}>
+                                        <dl class="account-field-list">
+                                            <div class="account-field-row">
+                                                <dt class="account-field-label">External Id Clean</dt>
+                                                <dd class="account-field-value">
+                                                    {account.externalIdCleanDisplay}
+                                                </dd>
+                                            </div>
+                                            <div class="account-field-row">
+                                                <dt class="account-field-label">External Id</dt>
+                                                <dd class="account-field-value">{account.externalIdDisplay}</dd>
+                                            </div>
+                                            <div class="account-field-row">
+                                                <dt class="account-field-label">Region</dt>
+                                                <dd class="account-field-value">{account.regionDisplay}</dd>
+                                            </div>
+                                            <div class="account-field-row">
+                                                <dt class="account-field-label">Area</dt>
+                                                <dd class="account-field-value">{account.areaDisplay}</dd>
+                                            </div>
+                                            <div class="account-field-row">
+                                                <dt class="account-field-label">Specialty</dt>
+                                                <dd class="account-field-value">{account.specialtyDisplay}</dd>
+                                            </div>
+                                            <div class="account-field-row">
+                                                <dt class="account-field-label">Category</dt>
+                                                <dd class="account-field-value">{account.categoryDisplay}</dd>
+                                            </div>
+                                            <div class="account-field-row">
+                                                <dt class="account-field-label">Account Type</dt>
+                                                <dd class="account-field-value">{account.accountTypeDisplay}</dd>
+                                            </div>
+                                            <div class="account-field-row">
+                                                <dt class="account-field-label">Shipping Street</dt>
+                                                <dd class="account-field-value">
+                                                    {account.shippingStreetDisplay}
+                                                </dd>
+                                            </div>
+                                            <div class="account-field-row account-field-row_date">
+                                                <dt class="account-field-label">Date</dt>
+                                                <dd class="account-field-value">{account.plannedDateDisplay}</dd>
+                                            </div>
+                                        </dl>
+                                    </template>
+                                </div>
+                            </template>
+                            <template lwc:if={showEmptyAccountsHint}>
+                                <div class="empty-hint">{emptyAccountsHint}</div>
+                            </template>
+                        </div>
+                    </aside>
+
+                    <section class="planner-main">
+                        <template lwc:if={showCalendar}>
+                            <div class="calendar-view">
+                                <div class="calendar-toolbar">
+                                    <div class="calendar-toolbar-label">{calendarTitle}</div>
+                                    <div class="calendar-toolbar-hint">
+                                        Drop accounts you plan to visit onto a day. You do not need to schedule every account.
+                                    </div>
+                                </div>
+                                <div class="calendar-scroll">
+                                    <div class="month-calendar">
+                                        <div class="month-calendar-header">
+                                            <div class="month-day-header">Sun</div>
+                                            <div class="month-day-header">Mon</div>
+                                            <div class="month-day-header">Tue</div>
+                                            <div class="month-day-header">Wed</div>
+                                            <div class="month-day-header">Thu</div>
+                                            <div class="month-day-header">Fri</div>
+                                            <div class="month-day-header">Sat</div>
+                                        </div>
+                                        <template for:each={calendarWeeks} for:item="week">
+                                            <div key={week.key} class="month-calendar-week">
+                                                <template for:each={week.days} for:item="day">
+                                                    <template lwc:if={day.isBlank}>
+                                                        <div key={day.key} class="month-day month-day_blank"></div>
+                                                    </template>
+                                                    <template lwc:else>
+                                                        <div
+                                                            key={day.key}
+                                                            class={day.dropClass}
+                                                            data-date={day.isoDate}
+                                                            ondragover={handleDragOver}
+                                                            ondragleave={handleDragLeave}
+                                                            ondrop={handleCalendarDrop}
+                                                        >
+                                                            <div class="month-day-top">
+                                                                <span class="month-day-number">{day.dayNumber}</span>
+                                                                <template lwc:if={day.visitCount}>
+                                                                    <span class="month-day-count">{day.visitCount}</span>
+                                                                </template>
+                                                            </div>
+                                                            <div class="month-day-visits">
+                                                                <template for:each={day.visits} for:item="visit">
+                                                                    <div
+                                                                        key={visit.key}
+                                                                        class="calendar-visit-chip"
+                                                                        title={visit.accountName}
+                                                                    >
+                                                                        {visit.accountName}
+                                                                    </div>
+                                                                </template>
+                                                            </div>
+                                                        </div>
+                                                    </template>
+                                                </template>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <div class="empty-hint slds-p-around_large">Planning calendar is not available.</div>
+                        </template>
+                    </section>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

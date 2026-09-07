@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>AssignedUserVisitsBackfillBatch</members>
+        <members>AssignedUserVisitsSyncService</members>
+        <members>VisitMonthlyPlanningController</members>
+        <members>VisitMonthlyPlanningService</members>
+        <members>VisitMonthlyPlanningTest</members>
+        <members>VisitPlanApprovalController</members>
+        <members>VisitPlanApprovalService</members>
+        <members>VisitPlanMagoService</members>
+        <members>VisitPlanMagoServiceTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>visitMonthlyPlanning</members>
+        <members>visitPlanManagerReview</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>Assigned_User_Visits__c</members>
+        <members>Visit_Plan__c</members>
+        <members>Visit_Plan_Item__c</members>
+        <members>Visit_Planning_Assignment__c</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>Visit_Monthly_Planning</members>
+        <members>Visit_Plan_Manager_Review</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>Visit_Monthly_Planning</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>62.0</version>
+</Package>

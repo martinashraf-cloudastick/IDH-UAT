@@ -8390,6 +8390,14 @@
         <visibility>Hidden</visibility>
     </tabVisibilities>
     <tabVisibilities>
+        <tab>Visit_Monthly_Planning</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
+        <tab>Visit_Plan_Manager_Review</tab>
+        <visibility>DefaultOn</visibility>
+    </tabVisibilities>
+    <tabVisibilities>
         <tab>maps__AdvRouteTemplateUser__c</tab>
         <visibility>Hidden</visibility>
     </tabVisibilities>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Geofence_Bypass_CP_Only</fullName>
+    <active>true</active>
+    <description>Only Commercial Planning users may change Geofence Bypass.</description>
+    <errorConditionFormula>AND(
+    ISCHANGED(Geofence_Bypass__c),
+    NOT($Permission.Edit_Geofence_Bypass)
+)</errorConditionFormula>
+    <errorDisplayField>Geofence_Bypass__c</errorDisplayField>
+    <errorMessage>Only Commercial Planning users can change Geofence Bypass.</errorMessage>
+</ValidationRule>

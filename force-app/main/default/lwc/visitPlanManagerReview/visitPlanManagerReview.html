@@ -1,0 +1,181 @@
+<template>
+    <lightning-card title="Visit Plan Approvals" icon-name="standard:approval">
+        <div class="review-shell">
+            <div class="review-toolbar">
+                <span class="review-toolbar-title">Manager review</span>
+                <template lwc:if={hasPendingPlans}>
+                    <span class="review-count-badge">{pendingCountLabel}</span>
+                </template>
+            </div>
+
+            <template lwc:if={isListLoading}>
+                <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+            </template>
+
+            <template lwc:else>
+                <template lwc:if={hasPendingPlans}>
+                    <div class="review-body">
+                        <aside class="review-sidebar">
+                            <div class="sidebar-section-title">Pending requests</div>
+                            <div class="request-list" role="listbox" aria-label="Pending visit plans">
+                                <template for:each={displayPlans} for:item="plan">
+                                    <div
+                                        key={plan.planId}
+                                        class={plan.rowClass}
+                                        role="option"
+                                        aria-selected={plan.isSelected}
+                                        data-plan-id={plan.planId}
+                                        onclick={handlePlanSelect}
+                                    >
+                                        <span class="request-row-name">{plan.repName}</span>
+                                        <span class="request-row-month">{plan.planMonthLabel}</span>
+                                        <span class="request-row-meta">{plan.metaLine}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </aside>
+
+                        <section class="review-main">
+                            <template lwc:if={isDetailLoading}>
+                                <div class="review-detail-loading">
+                                    <lightning-spinner
+                                        alternative-text="Loading plan details"
+                                        size="medium"
+                                    ></lightning-spinner>
+                                </div>
+                            </template>
+
+                            <template lwc:elseif={showDetail}>
+                                <div class="review-detail">
+                                    <header class="review-detail-header">
+                                        <h2 class="review-detail-title">{planDetail.repName}</h2>
+                                        <p class="review-detail-subtitle">{detailSubtitle}</p>
+                                    </header>
+
+                                    <section class="account-detail-panel">
+                                        <template for:each={detailAccountItems} for:item="account">
+                                            <article key={account.planItemId} class="account-detail-card">
+                                                <dl class="account-field-list">
+                                                    <div class="account-field-row account-field-row_name">
+                                                        <dt class="account-field-label">Name</dt>
+                                                        <dd class="account-field-value account-field-value_name">
+                                                            {account.accountNameDisplay}
+                                                        </dd>
+                                                    </div>
+                                                    <div class="account-field-row">
+                                                        <dt class="account-field-label">External Id Clean</dt>
+                                                        <dd class="account-field-value">
+                                                            {account.externalIdCleanDisplay}
+                                                        </dd>
+                                                    </div>
+                                                    <div class="account-field-row">
+                                                        <dt class="account-field-label">External Id</dt>
+                                                        <dd class="account-field-value">
+                                                            {account.externalIdDisplay}
+                                                        </dd>
+                                                    </div>
+                                                    <div class="account-field-row">
+                                                        <dt class="account-field-label">Region</dt>
+                                                        <dd class="account-field-value">
+                                                            {account.regionDisplay}
+                                                        </dd>
+                                                    </div>
+                                                    <div class="account-field-row">
+                                                        <dt class="account-field-label">Area</dt>
+                                                        <dd class="account-field-value">
+                                                            {account.areaDisplay}
+                                                        </dd>
+                                                    </div>
+                                                    <div class="account-field-row">
+                                                        <dt class="account-field-label">Specialty</dt>
+                                                        <dd class="account-field-value">
+                                                            {account.specialtyDisplay}
+                                                        </dd>
+                                                    </div>
+                                                    <div class="account-field-row">
+                                                        <dt class="account-field-label">Category</dt>
+                                                        <dd class="account-field-value">
+                                                            {account.categoryDisplay}
+                                                        </dd>
+                                                    </div>
+                                                    <div class="account-field-row">
+                                                        <dt class="account-field-label">Account Type</dt>
+                                                        <dd class="account-field-value">
+                                                            {account.accountTypeDisplay}
+                                                        </dd>
+                                                    </div>
+                                                    <div class="account-field-row">
+                                                        <dt class="account-field-label">Shipping Street</dt>
+                                                        <dd class="account-field-value">
+                                                            {account.shippingStreetDisplay}
+                                                        </dd>
+                                                    </div>
+                                                    <div class="account-field-row account-field-row_date">
+                                                        <dt class="account-field-label">Date</dt>
+                                                        <dd class="account-field-value">
+                                                            {account.plannedDateDisplay}
+                                                        </dd>
+                                                    </div>
+                                                    <div class="account-field-row account-field-row_mago">
+                                                        <dt class="account-field-label">MAGO %</dt>
+                                                        <dd class="account-field-value">
+                                                            {account.magoDisplay}
+                                                        </dd>
+                                                    </div>
+                                                </dl>
+                                            </article>
+                                        </template>
+                                    </section>
+
+                                    <div class="review-actions">
+                                        <div class="review-reject-field">
+                                            <lightning-textarea
+                                                label="Rejection reason"
+                                                placeholder="Required if rejecting this plan"
+                                                value={rejectionReason}
+                                                onchange={handleReasonChange}
+                                            ></lightning-textarea>
+                                        </div>
+                                        <div class="review-action-buttons">
+                                            <lightning-button
+                                                label="Reject"
+                                                variant="destructive-text"
+                                                onclick={handleReject}
+                                                disabled={isProcessing}
+                                            ></lightning-button>
+                                            <lightning-button
+                                                variant="brand"
+                                                label="Approve"
+                                                onclick={handleApprove}
+                                                disabled={isProcessing}
+                                            ></lightning-button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <template lwc:else>
+                                <div class="review-empty">
+                                    <p class="review-empty-title">Select a request</p>
+                                    <p class="review-empty-hint">
+                                        Choose a submitted plan from the list to review visit dates and
+                                        approve or reject.
+                                    </p>
+                                </div>
+                            </template>
+                        </section>
+                    </div>
+                </template>
+
+                <template lwc:else>
+                    <div class="review-empty">
+                        <p class="review-empty-title">No plans awaiting approval</p>
+                        <p class="review-empty-hint">
+                            When your team submits monthly visit plans, they will appear here for review.
+                        </p>
+                    </div>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>
