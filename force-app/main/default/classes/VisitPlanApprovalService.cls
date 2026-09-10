@@ -16,6 +16,7 @@ public with sharing class VisitPlanApprovalService {
     @AuraEnabled public String repName { get; set; }
     @AuraEnabled public String planMonthLabel { get; set; }
     @AuraEnabled public String status { get; set; }
+    @AuraEnabled public VisitMonthlyPlanningService.PlanningContext context { get; set; }
     @AuraEnabled public List<VisitMonthlyPlanningService.AccountPlanningRow> items { get; set; }
   }
 
@@ -56,12 +57,12 @@ public with sharing class VisitPlanApprovalService {
 
   public static PlanDetail getPlanDetail(Id planId) {
     Visit_Plan__c plan = [
-      SELECT Id, Status__c, Plan_Year__c, Plan_Month__c, User__r.Name, Manager__c
+      SELECT Id, Status__c, Plan_Year__c, Plan_Month__c, User__c, User__r.Name, Manager__c
       FROM Visit_Plan__c
       WHERE Id = :planId
       LIMIT 1
     ];
-  assertCanReviewPlan(plan);
+    assertCanReviewPlan(plan);
 
     PlanDetail detail = new PlanDetail();
     detail.planId = plan.Id;
@@ -74,50 +75,25 @@ public with sharing class VisitPlanApprovalService {
     );
     detail.planMonthLabel = DateTime.newInstance(planMonth, Time.newInstance(0, 0, 0, 0))
       .format('MMMM yyyy');
-    detail.items = new List<VisitMonthlyPlanningService.AccountPlanningRow>();
-
-    for (Visit_Plan_Item__c item : [
-      SELECT
-        Id,
-        Planned_Date__c,
-        Sort_Growth__c,
-        Account__c,
-        Account__r.External_Id_Clean__c,
-        Account__r.External_Id__c,
-        Account__r.Name,
-        Account__r.Region__c,
-        Account__r.Area__c,
-        Account__r.Speciality__r.Name,
-        Account__r.Category__c,
-        Account__r.AccountType__c,
-        Account__r.ShippingStreet,
-        Assigned_User_Visits__c
-      FROM Visit_Plan_Item__c
-      WHERE Visit_Plan__c = :planId
-      ORDER BY Sort_Growth__c ASC NULLS LAST, Account__r.Name ASC NULLS LAST
-    ]) {
-      VisitMonthlyPlanningService.AccountPlanningRow row =
-        new VisitMonthlyPlanningService.AccountPlanningRow();
-      row.planItemId = item.Id;
-      row.assignedUserVisitsId = item.Assigned_User_Visits__c;
-      row.accountId = item.Account__c;
-      row.externalIdClean = item.Account__r.External_Id_Clean__c;
-      row.externalId = item.Account__r.External_Id__c;
-      row.accountName = item.Account__r.Name;
-      row.region = item.Account__r.Region__c;
-      row.area = item.Account__r.Area__c;
-      row.specialty = item.Account__r.Speciality__r != null
-        ? item.Account__r.Speciality__r.Name
-        : null;
-      row.category = item.Account__r.Category__c;
-      row.accountType = item.Account__r.AccountType__c;
-      row.shippingStreet = item.Account__r.ShippingStreet;
-      row.priorityGrowth = item.Sort_Growth__c;
-      row.plannedDate = item.Planned_Date__c != null
-        ? String.valueOf(item.Planned_Date__c)
-        : null;
-      detail.items.add(row);
-    }
+    detail.context = VisitMonthlyPlanningService.buildPlanningContextForPlanMonth(
+      Integer.valueOf(plan.Plan_Year__c),
+      Integer.valueOf(plan.Plan_Month__c)
+    );
+    VisitPlanRepOffDaysService.applyToPlanningContext(detail.context, plan.User__c);
+    List<VisitMonthlyPlanningService.AccountPlanningRow> items = VisitPlanAccountRowBuilder.build(
+      plan.User__c,
+      Integer.valueOf(plan.Plan_Year__c),
+      Integer.valueOf(plan.Plan_Month__c),
+      plan.Id
+    );
+    VisitPlanMagoSnapshotService.ensureMagoOnRows(
+      plan.Id,
+      plan.User__c,
+      Integer.valueOf(plan.Plan_Year__c),
+      Integer.valueOf(plan.Plan_Month__c),
+      items
+    );
+    detail.items = items;
     return detail;
   }
 
@@ -154,12 +130,12 @@ public with sharing class VisitPlanApprovalService {
           Account__c = item.Account__c,
           Visit_Type__c = 'Planned (Automatically)',
           Visit_Date__c = DateTime.newInstanceGmt(
-            item.Planned_Date__c.year(),
-            item.Planned_Date__c.month(),
-            item.Planned_Date__c.day(),
-            9,
-            0,
-            0
+            item.Planned_Date__c.yearGmt(),
+            item.Planned_Date__c.monthGmt(),
+            item.Planned_Date__c.dayGmt(),
+            item.Planned_Date__c.hourGmt(),
+            item.Planned_Date__c.minuteGmt(),
+            item.Planned_Date__c.secondGmt()
           ),
           Duration__c = 30
         )
@@ -172,6 +148,94 @@ public with sharing class VisitPlanApprovalService {
     plan.Approved_Date__c = System.now();
     plan.Approved_By__c = UserInfo.getUserId();
     update plan;
+  }
+
+  public static void updatePlanItems(
+    Id planId,
+    List<VisitMonthlyPlanningService.LineInput> lines
+  ) {
+    Visit_Plan__c plan = [
+      SELECT Id, Status__c, Manager__c, User__c, Plan_Year__c, Plan_Month__c
+      FROM Visit_Plan__c
+      WHERE Id = :planId
+      LIMIT 1
+    ];
+    assertCanReviewPlan(plan);
+    if (plan.Status__c != 'Submitted') {
+      throw new AuraHandledException('Only submitted plans can be edited.');
+    }
+
+    VisitMonthlyPlanningService.PlanningContext ctx =
+      VisitMonthlyPlanningService.buildPlanningContextForPlanMonth(
+        Integer.valueOf(plan.Plan_Year__c),
+        Integer.valueOf(plan.Plan_Month__c)
+      );
+    VisitMonthlyPlanningService.validatePlanItemDates(lines, ctx, plan.User__c);
+
+    Set<Id> requestedAuvIds = new Set<Id>();
+    if (lines != null) {
+      for (VisitMonthlyPlanningService.LineInput line : lines) {
+        if (line != null && line.assignedUserVisitsId != null) {
+          requestedAuvIds.add(line.assignedUserVisitsId);
+        }
+      }
+    }
+
+    Set<Id> validAuvIds = new Set<Id>();
+    for (Assigned_User_Visits__c assignment : [
+      SELECT Id
+      FROM Assigned_User_Visits__c
+      WHERE User__c = :plan.User__c AND Id IN :requestedAuvIds
+    ]) {
+      validAuvIds.add(assignment.Id);
+    }
+
+    Map<Id, Visit_Plan_Item__c> itemsByAuv = new Map<Id, Visit_Plan_Item__c>();
+    for (Visit_Plan_Item__c item : [
+      SELECT Id, Assigned_User_Visits__c, Planned_Date__c, Sort_Growth__c
+      FROM Visit_Plan_Item__c
+      WHERE Visit_Plan__c = :planId
+    ]) {
+      if (item.Assigned_User_Visits__c != null) {
+        itemsByAuv.put(item.Assigned_User_Visits__c, item);
+      }
+    }
+
+    List<Visit_Plan_Item__c> toUpsert = new List<Visit_Plan_Item__c>();
+    if (lines != null) {
+      for (VisitMonthlyPlanningService.LineInput line : lines) {
+        if (
+          line == null ||
+          line.assignedUserVisitsId == null ||
+          line.accountId == null ||
+          !validAuvIds.contains(line.assignedUserVisitsId)
+        ) {
+          continue;
+        }
+
+        Visit_Plan_Item__c item = itemsByAuv.get(line.assignedUserVisitsId);
+        if (item == null) {
+          if (String.isBlank(line.plannedDate)) {
+            continue;
+          }
+          item = new Visit_Plan_Item__c(
+            Visit_Plan__c = planId,
+            Assigned_User_Visits__c = line.assignedUserVisitsId,
+            Account__c = line.accountId
+          );
+        }
+
+        item.Planned_Date__c = String.isBlank(line.plannedDate)
+          ? null
+          : VisitMonthlyPlanningService.parsePlannedDateTime(line.plannedDate);
+        item.Sort_Growth__c = line.priorityGrowth;
+        toUpsert.add(item);
+      }
+    }
+
+    if (!toUpsert.isEmpty()) {
+      upsert toUpsert;
+    }
   }
 
   public static void rejectPlan(Id planId, String rejectionReason) {
@@ -220,7 +284,7 @@ public with sharing class VisitPlanApprovalService {
     Set<Date> visitDates = new Set<Date>();
     for (Visit_Plan_Item__c item : items) {
       accountIds.add(item.Account__c);
-      visitDates.add(item.Planned_Date__c);
+      visitDates.add(item.Planned_Date__c.dateGmt());
     }
 
     Set<String> existingKeys = new Set<String>();
@@ -232,6 +296,9 @@ public with sharing class VisitPlanApprovalService {
         AND Visit_Type__c = 'Planned (Automatically)'
         AND Account__c IN :accountIds
     ]) {
+      if (existing.Account__c == null || existing.Visit_Date__c == null) {
+        continue;
+      }
       existingKeys.add(
         String.valueOf(existing.Account__c) +
           '|' +
@@ -247,7 +314,9 @@ public with sharing class VisitPlanApprovalService {
 
     for (Visit_Plan_Item__c item : items) {
       String key =
-        String.valueOf(item.Account__c) + '|' + String.valueOf(item.Planned_Date__c);
+        String.valueOf(item.Account__c) +
+        '|' +
+        String.valueOf(item.Planned_Date__c.dateGmt());
       if (existingKeys.contains(key)) {
         throw new AuraHandledException(
           'A planned visit already exists for one or more account/date combinations.'

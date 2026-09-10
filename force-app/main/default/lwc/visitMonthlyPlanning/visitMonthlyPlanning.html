@@ -10,14 +10,11 @@
                 <div class="planner-toolbar-title">{planHeader}</div>
 
                 <div class="toolbar-actions">
+                    <template lwc:if={showSaveStatus}>
+                        <span class="planner-save-status" role="status">{saveStatusLabel}</span>
+                    </template>
                     <template lwc:if={showActions}>
                         <lightning-button
-                            label="Save Draft"
-                            onclick={handleSaveDraft}
-                            disabled={isSaving}
-                        ></lightning-button>
-                        <lightning-button
-                            class="slds-m-left_x-small"
                             variant="brand"
                             label="Submit for Approval"
                             onclick={handleSubmit}
@@ -32,8 +29,35 @@
             </template>
 
             <template lwc:else>
-                <template lwc:if={windowClosedMessage}>
-                    <div class="planner-readonly-banner">{windowClosedMessage}</div>
+                <template lwc:if={planningWindowTestModeMessage}>
+                    <div class="planner-testmode-banner" role="status">
+                        <lightning-icon
+                            icon-name="utility:settings"
+                            size="small"
+                            alternative-text="Test mode"
+                            class="planner-testmode-banner-icon"
+                        ></lightning-icon>
+                        <p class="planner-testmode-banner-message">{planningWindowTestModeMessage}</p>
+                    </div>
+                </template>
+
+                <template lwc:if={planningWindowDisclaimer}>
+                    <div class="planner-window-disclaimer" role="status">
+                        <lightning-icon
+                            icon-name="utility:info"
+                            size="small"
+                            alternative-text="Planning window information"
+                            class="planner-window-disclaimer-icon"
+                        ></lightning-icon>
+                        <div class="planner-window-disclaimer-copy">
+                            <p class="planner-window-disclaimer-title">
+                                {planningWindowDisclaimer.title}
+                            </p>
+                            <p class="planner-window-disclaimer-message">
+                                {planningWindowDisclaimer.message}
+                            </p>
+                        </div>
+                    </div>
                 </template>
 
                 <template lwc:if={isReadOnly}>
@@ -46,7 +70,7 @@
 
                 <div class="planner-body">
                     <aside class="planner-sidebar">
-                        <div class="sidebar-section-title">Accounts — drag to calendar</div>
+                        <div class="sidebar-section-title">{sidebarSectionTitle}</div>
                         <div class="slds-p-horizontal_small slds-p-bottom_x-small account-filters">
                             <lightning-input
                                 class="account-search-input"
@@ -58,10 +82,24 @@
                                 onchange={handleAccountSearch}
                                 disabled={accountSearchDisabled}
                             ></lightning-input>
+                            <lightning-combobox
+                                class="account-sort-input slds-m-top_x-small"
+                                label="Sort by MAGO"
+                                variant="label-hidden"
+                                value={magoSortDirection}
+                                options={magoSortOptions}
+                                onchange={handleMagoSortChange}
+                                disabled={accountSearchDisabled}
+                            ></lightning-combobox>
                             <div class="account-count-label">{accountCountLabel}</div>
                         </div>
 
-                        <div class="account-list">
+                        <div
+                            class="account-list"
+                            ondragover={handleSidebarDragOver}
+                            ondragleave={handleSidebarDragLeave}
+                            ondrop={handleSidebarDrop}
+                        >
                             <template for:each={displayAccounts} for:item="account">
                                 <div
                                     key={account.assignedUserVisitsId}
@@ -152,9 +190,23 @@
                         <template lwc:if={showCalendar}>
                             <div class="calendar-view">
                                 <div class="calendar-toolbar">
-                                    <div class="calendar-toolbar-label">{calendarTitle}</div>
+                                    <div class="calendar-toolbar-nav">
+                                        <lightning-button-icon
+                                            icon-name="utility:chevronleft"
+                                            alternative-text="Previous month"
+                                            title="Previous month"
+                                            onclick={handlePreviousMonth}
+                                        ></lightning-button-icon>
+                                        <div class="calendar-toolbar-label">{calendarTitle}</div>
+                                        <lightning-button-icon
+                                            icon-name="utility:chevronright"
+                                            alternative-text="Next month"
+                                            title="Next month"
+                                            onclick={handleNextMonth}
+                                        ></lightning-button-icon>
+                                    </div>
                                     <div class="calendar-toolbar-hint">
-                                        Drop accounts you plan to visit onto a day. You do not need to schedule every account.
+                                        {calendarToolbarHint}
                                     </div>
                                 </div>
                                 <div class="calendar-scroll">
@@ -194,7 +246,13 @@
                                                                     <div
                                                                         key={visit.key}
                                                                         class="calendar-visit-chip"
-                                                                        title={visit.accountName}
+                                                                        title={visit.visitTitle}
+                                                                        draggable={accountChipDraggable}
+                                                                        data-auv-id={visit.assignedUserVisitsId}
+                                                                        data-date={day.isoDate}
+                                                                        onclick={handleVisitClick}
+                                                                        ondragstart={handleVisitDragStart}
+                                                                        ondragend={handleDragEnd}
                                                                     >
                                                                         {visit.accountName}
                                                                     </div>
@@ -216,5 +274,34 @@
                 </div>
             </template>
         </div>
+
+        <template lwc:if={showScheduleModal}>
+            <section class="schedule-modal-backdrop" role="presentation" onclick={handleScheduleCancel}>
+                <div class="schedule-modal" role="dialog" aria-modal="true" onclick={handleModalClick}>
+                    <h2 class="schedule-modal-title">{pendingSchedule.modalTitle}</h2>
+                    <p class="schedule-modal-account">{pendingSchedule.accountName}</p>
+                    <p class="schedule-modal-date">{pendingSchedule.dateLabel}</p>
+                    <lightning-input
+                        class="schedule-modal-time"
+                        type="time"
+                        label="Visit time"
+                        value={pendingSchedule.plannedTime}
+                        onchange={handleScheduleTimeChange}
+                    ></lightning-input>
+                    <div class="schedule-modal-actions">
+                        <lightning-button
+                            label="Cancel"
+                            onclick={handleScheduleCancel}
+                        ></lightning-button>
+                        <lightning-button
+                            class="slds-m-left_x-small"
+                            variant="brand"
+                            label="Confirm"
+                            onclick={handleScheduleConfirm}
+                        ></lightning-button>
+                    </div>
+                </div>
+            </section>
+        </template>
     </lightning-card>
 </template>

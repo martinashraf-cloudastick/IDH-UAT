@@ -123,6 +123,7 @@
     flex-direction: column;
     min-height: 100%;
     padding: 1rem 1.25rem;
+    min-width: 0;
 }
 
 .review-detail-header {
@@ -144,50 +145,124 @@
     margin: 0;
 }
 
-.account-detail-panel {
+.review-planner-body {
+    display: flex;
     flex: 1;
+    min-height: 24rem;
     min-width: 0;
-    min-height: 18rem;
-    overflow-y: auto;
-    padding: 0;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.375rem;
+    overflow: hidden;
     background: #fff;
 }
 
-.account-detail-card {
-    border: 1px solid #e5e5e5;
-    border-radius: 0.375rem;
-    padding: 0.75rem 1rem;
-    margin-bottom: 0.75rem;
+.review-planner-sidebar {
+    width: 18rem;
+    min-width: 16rem;
+    border-right: 1px solid #e5e5e5;
     background: #fafaf9;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
 }
 
-.account-detail-card:last-child {
-    margin-bottom: 0;
+.account-filters {
+    border-bottom: 1px solid #ecebea;
+}
+
+.account-count-label {
+    margin-top: 0.35rem;
+    font-size: 0.6875rem;
+    color: #706e6b;
+}
+
+.account-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem;
+}
+
+.account-list.sidebar-drop-target {
+    background: #eef4ff;
+    outline: 2px dashed #0176d3;
+    outline-offset: -4px;
+}
+
+.account-chip {
+    border: 1px solid #ddd;
+    border-radius: 0.375rem;
+    background: #fff;
+    padding: 0.5rem 0.6rem;
+    margin-bottom: 0.5rem;
+    cursor: grab;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.account-chip:hover {
+    border-color: #0176d3;
+    box-shadow: 0 2px 6px rgba(1, 118, 211, 0.15);
+}
+
+.account-chip.is-scheduled {
+    border-color: #0176d3;
+    background: #eef4ff;
+    border-left: 3px solid #0176d3;
+}
+
+.account-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.35rem;
+}
+
+.account-toggle {
+    border: none;
+    background: transparent;
+    padding: 0.1rem;
+    cursor: pointer;
+}
+
+.account-toggle-icon {
+    transition: transform 0.15s ease;
+}
+
+.account-toggle-icon.is-expanded {
+    transform: rotate(90deg);
+}
+
+.account-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.account-summary-name {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #181818;
+    line-height: 1.3;
+}
+
+.account-summary-mago {
+    font-size: 0.6875rem;
+    color: #014486;
+    font-weight: 600;
 }
 
 .account-field-list {
-    margin: 0;
-    padding: 0;
+    margin: 0.5rem 0 0;
+    padding: 0.5rem 0 0;
+    border-top: 1px solid #ecebea;
 }
 
 .account-field-row {
     display: grid;
-    grid-template-columns: 7rem minmax(0, 1fr);
-    gap: 0.35rem 0.75rem;
-    align-items: start;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 0.25rem 0.5rem;
     margin: 0;
-    padding: 0.35rem 0;
-    border-bottom: 1px solid #f3f3f3;
-}
-
-.account-field-row:last-child {
-    border-bottom: none;
-}
-
-.account-field-row_name {
-    padding-bottom: 0.5rem;
-    margin-bottom: 0.15rem;
-    border-bottom: 1px solid #e5e5e5;
+    padding: 0.2rem 0;
 }
 
 .account-field-label {
@@ -195,22 +270,14 @@
     font-size: 0.625rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
     color: #706e6b;
-    line-height: 1.35;
 }
 
 .account-field-value {
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     color: #181818;
-    line-height: 1.35;
     word-break: break-word;
-}
-
-.account-field-value_name {
-    font-weight: 700;
-    font-size: 0.875rem;
 }
 
 .account-field-row_date .account-field-value {
@@ -218,9 +285,215 @@
     font-weight: 600;
 }
 
-.account-field-row_mago .account-field-value {
+.empty-hint {
+    padding: 1rem 0.5rem;
+    font-size: 0.8125rem;
+    color: #706e6b;
+    text-align: center;
+}
+
+.review-planner-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.calendar-view {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.calendar-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid #ecebea;
+    background: #fafaf9;
+}
+
+.calendar-toolbar-label {
+    font-size: 0.9375rem;
     font-weight: 700;
-    color: #014486;
+    color: #181818;
+}
+
+.calendar-toolbar-hint {
+    font-size: 0.75rem;
+    color: #706e6b;
+}
+
+.calendar-scroll {
+    flex: 1;
+    overflow: auto;
+    padding: 0.75rem 1rem 1rem;
+}
+
+.month-calendar {
+    min-width: 48rem;
+}
+
+.month-calendar-header,
+.month-calendar-week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.35rem;
+}
+
+.month-calendar-week {
+    margin-top: 0.35rem;
+}
+
+.month-day-header {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: center;
+    color: #514f4d;
+    padding: 0.25rem 0;
+}
+
+.month-day,
+.month-day_blank {
+    min-height: 6.5rem;
+    border: 1px solid #e5e5e5;
+    border-radius: 0.375rem;
+    background: #fff;
+    padding: 0.35rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.month-day_blank {
+    background: #f8f8f8;
+    border-style: dashed;
+}
+
+.month-day_past {
+    background: #f3f3f3;
+    color: #706e6b;
+}
+
+.month-day_off {
+    background: #ecebea;
+    color: #8a8886;
+    cursor: not-allowed;
+}
+
+.month-day_off .month-day-number {
+    color: #8a8886;
+}
+
+.month-day_past .month-day-number {
+    color: #706e6b;
+}
+
+.month-day-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.25rem;
+}
+
+.month-day-number {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #181818;
+}
+
+.month-day-count {
+    font-size: 0.625rem;
+    font-weight: 700;
+    color: #0176d3;
+    background: #eef4ff;
+    border-radius: 1rem;
+    padding: 0.05rem 0.35rem;
+}
+
+.month-day-visits {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.month-day.calendar-drop-target {
+    background: rgba(1, 118, 211, 0.14);
+    outline: 2px dashed #0176d3;
+    outline-offset: -2px;
+}
+
+.calendar-visit-chip {
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    background: #0176d3;
+    color: #fff;
+    border-radius: 0.25rem;
+    padding: 0.15rem 0.35rem;
+    margin-bottom: 0.2rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.calendar-visit-chip[draggable='true']:active {
+    cursor: grabbing;
+}
+
+.schedule-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgba(24, 24, 24, 0.45);
+}
+
+.schedule-modal {
+    width: 100%;
+    max-width: 24rem;
+    padding: 1.25rem;
+    border-radius: 0.5rem;
+    background: #fff;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.schedule-modal-title {
+    margin: 0 0 0.75rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #181818;
+}
+
+.schedule-modal-account {
+    margin: 0 0 0.25rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #181818;
+}
+
+.schedule-modal-date {
+    margin: 0 0 1rem;
+    font-size: 0.8125rem;
+    color: #706e6b;
+}
+
+.schedule-modal-time {
+    margin-bottom: 1rem;
+}
+
+.schedule-modal-actions {
+    display: flex;
+    justify-content: flex-end;
 }
 
 .review-actions {
@@ -281,6 +554,24 @@
     min-height: 16rem;
 }
 
+@media (max-width: 1024px) {
+    .review-planner-body {
+        flex-direction: column;
+    }
+
+    .review-planner-sidebar {
+        width: 100%;
+        min-width: 0;
+        max-height: 28rem;
+        border-right: none;
+        border-bottom: 1px solid #e5e5e5;
+    }
+
+    .month-calendar {
+        min-width: 0;
+    }
+}
+
 @media (max-width: 768px) {
     .review-body {
         flex-direction: column;
@@ -294,4 +585,7 @@
         border-bottom: 1px solid #e5e5e5;
     }
 
+    .review-action-buttons {
+        flex-wrap: wrap;
+    }
 }

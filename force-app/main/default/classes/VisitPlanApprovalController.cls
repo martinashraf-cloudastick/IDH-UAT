@@ -9,10 +9,22 @@ public with sharing class VisitPlanApprovalController {
     }
   }
 
-  @AuraEnabled(cacheable=true)
+  @AuraEnabled
   public static VisitPlanApprovalService.PlanDetail getPlanDetail(Id planId) {
     try {
       return VisitPlanApprovalService.getPlanDetail(planId);
+    } catch (Exception e) {
+      throw new AuraHandledException(e.getMessage());
+    }
+  }
+
+  @AuraEnabled
+  public static void updatePlanItems(
+    Id planId,
+    List<VisitMonthlyPlanningService.LineInput> lines
+  ) {
+    try {
+      VisitPlanApprovalService.updatePlanItems(planId, lines);
     } catch (Exception e) {
       throw new AuraHandledException(e.getMessage());
     }

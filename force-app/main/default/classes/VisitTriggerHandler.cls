@@ -4,7 +4,8 @@ public class VisitTriggerHandler {
     Map<Id, Visit__c> oldMap,    Map<Id, Visit__c> newMap) {
         if (newRecords != null && !newRecords.isEmpty()) {
             VisitHelperClass.matchNewslettersToVisits(newRecords);
-            VisitHelperClass.giveVisitAccess(newRecords,oldMap);
+            VisitHelperClass.giveVisitAccess(newRecords, null);
+            VisitHelperClass.giveGeofenceBypassManagerVisitAccess(newRecords, null);
         }
     }
     
@@ -18,8 +19,8 @@ public class VisitTriggerHandler {
     
     public static void isAfterUpdate(List<Visit__c> oldRecords, List<Visit__c> newRecords,
     Map<Id, Visit__c> oldMap,    Map<Id, Visit__c> newMap) {
-        VisitHelperClass.giveVisitAccess(newRecords,oldMap);
-        
+        VisitHelperClass.giveVisitAccess(newRecords, oldMap);
+        VisitHelperClass.giveGeofenceBypassManagerVisitAccess(newRecords, oldMap);
     }
     
     public static void isBeforeUpdate(List<Visit__c> oldRecords, List<Visit__c> newRecords,

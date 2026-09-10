@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Window_End_Day__c</fullName>
+    <defaultValue>7</defaultValue>
+    <description>Last day of the month when visit planning remains open. Used with Planning Window Start Day to define the monthly planning window.</description>
+    <externalId>false</externalId>
+    <label>Planning Window End Day</label>
+    <precision>2</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

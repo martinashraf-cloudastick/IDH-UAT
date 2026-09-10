@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-    <description>Access to monthly visit planning and manager approval screens.</description>
+    <description>Rep access to the monthly visit planning screen.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Visit Monthly Planning</label>
+    <applicationVisibilities>
+        <application>IDH_Sales_Field</application>
+        <visible>true</visible>
+    </applicationVisibilities>
+    <applicationVisibilities>
+        <application>IDH_Sales</application>
+        <visible>true</visible>
+    </applicationVisibilities>
     <classAccesses>
         <apexClass>VisitMonthlyPlanningController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
         <apexClass>VisitMonthlyPlanningService</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>VisitPlanApprovalController</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>VisitPlanApprovalService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -61,10 +61,6 @@
     </objectPermissions>
     <tabSettings>
         <tab>Visit_Monthly_Planning</tab>
-        <visibility>Visible</visibility>
-    </tabSettings>
-    <tabSettings>
-        <tab>Visit_Plan_Manager_Review</tab>
         <visibility>Visible</visibility>
     </tabSettings>
 </PermissionSet>

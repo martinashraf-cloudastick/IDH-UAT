@@ -1,5 +1,9 @@
 public without sharing class VisitHelperClass {
-    
+
+    private static final Set<String> GEOFENCE_BYPASS_ASSIGNED_TYPES = new Set<String>{
+        'Account Manager',
+        'Head Client Relationship'
+    };
     public static void matchNewslettersToVisits(List<Visit__c> visits) {
         // ...existing code...
         
@@ -161,7 +165,8 @@ public without sharing class VisitHelperClass {
         Set<Id> ownerIds = new Set<Id>();
         List<Visit__c> work = new List<Visit__c>();
         for (Visit__c v : visits) {
-            if (oldMap == null || v.OwnerId != oldMap.get(v.Id).OwnerId) {
+            Visit__c prior = oldMap != null ? oldMap.get(v.Id) : null;
+            if (prior == null || v.OwnerId != prior.OwnerId) {
                 ownerIds.add(v.OwnerId);
                 work.add(v);
             }
@@ -230,6 +235,55 @@ public without sharing class VisitHelperClass {
             }
         }
     }
+
+    public static void giveGeofenceBypassManagerVisitAccess(List<Visit__c> visits, Map<Id, Visit__c> oldMap) {
+        if (visits == null || visits.isEmpty()) return;
+
+        List<Visit__c> work = new List<Visit__c>();
+        Set<Id> accountIds = new Set<Id>();
+        for (Visit__c v : visits) {
+            if (v.Account__c == null) continue;
+            Visit__c prior = oldMap != null ? oldMap.get(v.Id) : null;
+            if (prior == null || v.Account__c != prior.Account__c) {
+                work.add(v);
+                accountIds.add(v.Account__c);
+            }
+        }
+        if (work.isEmpty()) return;
+
+        Map<Id, Set<Id>> accountToUserIds = new Map<Id, Set<Id>>();
+        for (Assigned_User__c au : [
+            SELECT Account__c, User__c
+            FROM Assigned_User__c
+            WHERE Account__c IN :accountIds
+            AND Type__c IN :GEOFENCE_BYPASS_ASSIGNED_TYPES
+            AND Status__c = 'Active'
+            AND User__c != null
+        ]) {
+            Set<Id> userIds = accountToUserIds.get(au.Account__c);
+            if (userIds == null) {
+                userIds = new Set<Id>();
+                accountToUserIds.put(au.Account__c, userIds);
+            }
+            userIds.add(au.User__c);
+        }
+
+        Map<String, Visit__Share> byKey = new Map<String, Visit__Share>();
+        for (Visit__c v : work) {
+            Set<Id> grantees = accountToUserIds.get(v.Account__c);
+            if (grantees == null) continue;
+            for (Id granteeId : grantees) {
+                String key = v.Id + ':' + granteeId;
+                if (!byKey.containsKey(key)) {
+                    byKey.put(key, createVisitShare(v.Id, granteeId));
+                }
+            }
+        }
+        if (!byKey.isEmpty()) {
+            Database.insert(byKey.values(), false);
+        }
+    }
+
     private static Visit__Share createVisitShare(Id visitId, Id userOrGroupId) {
         return new Visit__Share(
             ParentId = visitId,

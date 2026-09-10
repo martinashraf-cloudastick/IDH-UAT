@@ -72,7 +72,7 @@
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
-                <behavior>Required</behavior>
+                <behavior>Edit</behavior>
                 <field>End_Date_Time__c</field>
             </layoutItems>
         </layoutColumns>

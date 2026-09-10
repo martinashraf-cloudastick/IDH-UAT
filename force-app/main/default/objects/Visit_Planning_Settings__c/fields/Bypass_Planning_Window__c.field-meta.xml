@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Bypass_Planning_Window__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When enabled, reps can plan visits outside the 23rd through 7th window. For testing only.</description>
+    <inlineHelpText>Enable in non-production orgs to test visit planning outside the normal monthly window.</inlineHelpText>
+    <label>Bypass Planning Window</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

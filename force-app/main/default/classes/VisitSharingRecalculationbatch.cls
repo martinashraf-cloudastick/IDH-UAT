@@ -56,6 +56,7 @@ public without sharing class VisitSharingRecalculationbatch implements Database.
         
         VisitHelperClass.deleteManualVisitShares(scope);
         VisitHelperClass.giveVisitAccess(scope);
+        VisitHelperClass.giveGeofenceBypassManagerVisitAccess(scope, null);
     }
     
     /**

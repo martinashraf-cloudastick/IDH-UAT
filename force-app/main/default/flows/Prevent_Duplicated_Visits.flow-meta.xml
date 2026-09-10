@@ -114,14 +114,7 @@
         <connector>
             <targetReference>Get_Existing_Visit</targetReference>
         </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Bypass_Visit_Validation__c</field>
-            <operator>EqualTo</operator>
-            <value>
-                <booleanValue>false</booleanValue>
-            </value>
-        </filters>
+        <filterFormula>AND(NOT({!$Record.Bypass_Visit_Validation__c}), OR(ISNEW(), ISCHANGED({!$Record.Account__c}), ISCHANGED({!$Record.Visit_Date__c}), ISCHANGED({!$Record.Start_Date__c}), ISCHANGED({!$Record.Visit_Type__c}), ISCHANGED({!$Record.Assigned_To__c})))</filterFormula>
         <object>Visit__c</object>
         <recordTriggerType>CreateAndUpdate</recordTriggerType>
         <triggerType>RecordBeforeSave</triggerType>

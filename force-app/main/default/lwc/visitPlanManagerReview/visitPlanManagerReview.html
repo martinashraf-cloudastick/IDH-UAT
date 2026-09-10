@@ -52,80 +52,194 @@
                                         <p class="review-detail-subtitle">{detailSubtitle}</p>
                                     </header>
 
-                                    <section class="account-detail-panel">
-                                        <template for:each={detailAccountItems} for:item="account">
-                                            <article key={account.planItemId} class="account-detail-card">
-                                                <dl class="account-field-list">
-                                                    <div class="account-field-row account-field-row_name">
-                                                        <dt class="account-field-label">Name</dt>
-                                                        <dd class="account-field-value account-field-value_name">
-                                                            {account.accountNameDisplay}
-                                                        </dd>
+                                    <div class="review-planner-body">
+                                        <aside class="review-planner-sidebar">
+                                            <div class="sidebar-section-title">Rep accounts — drag to calendar</div>
+                                            <div class="slds-p-horizontal_small slds-p-bottom_x-small account-filters">
+                                                <lightning-input
+                                                    class="account-search-input"
+                                                    type="search"
+                                                    label="Search accounts"
+                                                    variant="label-hidden"
+                                                    placeholder="Search by name, region, or specialty"
+                                                    value={accountSearch}
+                                                    onchange={handleAccountSearch}
+                                                    disabled={accountSearchDisabled}
+                                                ></lightning-input>
+                                                <lightning-combobox
+                                                    class="account-sort-input slds-m-top_x-small"
+                                                    label="Sort by MAGO"
+                                                    variant="label-hidden"
+                                                    value={magoSortDirection}
+                                                    options={magoSortOptions}
+                                                    onchange={handleMagoSortChange}
+                                                    disabled={accountSearchDisabled}
+                                                ></lightning-combobox>
+                                                <div class="account-count-label">{accountCountLabel}</div>
+                                            </div>
+
+                                            <div
+                                                class="account-list"
+                                                ondragover={handleSidebarDragOver}
+                                                ondragleave={handleSidebarDragLeave}
+                                                ondrop={handleSidebarDrop}
+                                            >
+                                                <template for:each={displayAccounts} for:item="account">
+                                                    <div
+                                                        key={account.assignedUserVisitsId}
+                                                        class={account.chipClass}
+                                                        title={account.chipTitle}
+                                                        draggable={accountChipDraggable}
+                                                        data-auv-id={account.assignedUserVisitsId}
+                                                        ondragstart={handleAccountDragStart}
+                                                        ondragend={handleDragEnd}
+                                                    >
+                                                        <div class="account-card-header">
+                                                            <button
+                                                                type="button"
+                                                                class="account-toggle"
+                                                                data-auv-id={account.assignedUserVisitsId}
+                                                                aria-expanded={account.isExpanded}
+                                                                aria-label="Toggle account details"
+                                                                onclick={handleToggleExpand}
+                                                            >
+                                                                <lightning-icon
+                                                                    icon-name="utility:chevronright"
+                                                                    size="x-small"
+                                                                    alternative-text="Toggle details"
+                                                                    class={account.toggleIconClass}
+                                                                ></lightning-icon>
+                                                            </button>
+                                                            <div class="account-summary">
+                                                                <span class="account-summary-name">
+                                                                    {account.accountNameDisplay}
+                                                                </span>
+                                                                <span class="account-summary-mago">
+                                                                    MAGO {account.magoDisplay}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+
+                                                        <template lwc:if={account.isExpanded}>
+                                                            <dl class="account-field-list">
+                                                                <div class="account-field-row">
+                                                                    <dt class="account-field-label">Region</dt>
+                                                                    <dd class="account-field-value">
+                                                                        {account.regionDisplay}
+                                                                    </dd>
+                                                                </div>
+                                                                <div class="account-field-row">
+                                                                    <dt class="account-field-label">Area</dt>
+                                                                    <dd class="account-field-value">
+                                                                        {account.areaDisplay}
+                                                                    </dd>
+                                                                </div>
+                                                                <div class="account-field-row">
+                                                                    <dt class="account-field-label">Specialty</dt>
+                                                                    <dd class="account-field-value">
+                                                                        {account.specialtyDisplay}
+                                                                    </dd>
+                                                                </div>
+                                                                <div class="account-field-row account-field-row_date">
+                                                                    <dt class="account-field-label">Date</dt>
+                                                                    <dd class="account-field-value">
+                                                                        {account.plannedDateDisplay}
+                                                                    </dd>
+                                                                </div>
+                                                            </dl>
+                                                        </template>
                                                     </div>
-                                                    <div class="account-field-row">
-                                                        <dt class="account-field-label">External Id Clean</dt>
-                                                        <dd class="account-field-value">
-                                                            {account.externalIdCleanDisplay}
-                                                        </dd>
+                                                </template>
+                                                <template lwc:if={showEmptyAccountsHint}>
+                                                    <div class="empty-hint">{emptyAccountsHint}</div>
+                                                </template>
+                                            </div>
+                                        </aside>
+
+                                        <section class="review-planner-main">
+                                            <template lwc:if={showCalendar}>
+                                                <div class="calendar-view">
+                                                    <div class="calendar-toolbar">
+                                                        <div class="calendar-toolbar-label">{calendarTitle}</div>
+                                                        <div class="calendar-toolbar-hint">
+                                                            {calendarToolbarHint}
+                                                        </div>
                                                     </div>
-                                                    <div class="account-field-row">
-                                                        <dt class="account-field-label">External Id</dt>
-                                                        <dd class="account-field-value">
-                                                            {account.externalIdDisplay}
-                                                        </dd>
+                                                    <div class="calendar-scroll">
+                                                        <div class="month-calendar">
+                                                            <div class="month-calendar-header">
+                                                                <div class="month-day-header">Sun</div>
+                                                                <div class="month-day-header">Mon</div>
+                                                                <div class="month-day-header">Tue</div>
+                                                                <div class="month-day-header">Wed</div>
+                                                                <div class="month-day-header">Thu</div>
+                                                                <div class="month-day-header">Fri</div>
+                                                                <div class="month-day-header">Sat</div>
+                                                            </div>
+                                                            <template for:each={calendarWeeks} for:item="week">
+                                                                <div key={week.key} class="month-calendar-week">
+                                                                    <template for:each={week.days} for:item="day">
+                                                                        <template lwc:if={day.isBlank}>
+                                                                            <div
+                                                                                key={day.key}
+                                                                                class="month-day month-day_blank"
+                                                                            ></div>
+                                                                        </template>
+                                                                        <template lwc:else>
+                                                                            <div
+                                                                                key={day.key}
+                                                                                class={day.dropClass}
+                                                                                data-date={day.isoDate}
+                                                                                ondragover={handleDragOver}
+                                                                                ondragleave={handleDragLeave}
+                                                                                ondrop={handleCalendarDrop}
+                                                                            >
+                                                                                <div class="month-day-top">
+                                                                                    <span class="month-day-number">
+                                                                                        {day.dayNumber}
+                                                                                    </span>
+                                                                                    <template lwc:if={day.visitCount}>
+                                                                                        <span class="month-day-count">
+                                                                                            {day.visitCount}
+                                                                                        </span>
+                                                                                    </template>
+                                                                                </div>
+                                                                                <div class="month-day-visits">
+                                                                                    <template
+                                                                                        for:each={day.visits}
+                                                                                        for:item="visit"
+                                                                                    >
+                                                                                        <div
+                                                                                            key={visit.key}
+                                                                                            class="calendar-visit-chip"
+                                                                                            title={visit.visitTitle}
+                                                                                            draggable={accountChipDraggable}
+                                                                                            data-auv-id={visit.assignedUserVisitsId}
+                                                                                            data-date={day.isoDate}
+                                                                                            onclick={handleVisitClick}
+                                                                                            ondragstart={handleVisitDragStart}
+                                                                                            ondragend={handleDragEnd}
+                                                                                        >
+                                                                                            {visit.accountName}
+                                                                                        </div>
+                                                                                    </template>
+                                                                                </div>
+                                                                            </div>
+                                                                        </template>
+                                                                    </template>
+                                                                </div>
+                                                            </template>
+                                                        </div>
                                                     </div>
-                                                    <div class="account-field-row">
-                                                        <dt class="account-field-label">Region</dt>
-                                                        <dd class="account-field-value">
-                                                            {account.regionDisplay}
-                                                        </dd>
-                                                    </div>
-                                                    <div class="account-field-row">
-                                                        <dt class="account-field-label">Area</dt>
-                                                        <dd class="account-field-value">
-                                                            {account.areaDisplay}
-                                                        </dd>
-                                                    </div>
-                                                    <div class="account-field-row">
-                                                        <dt class="account-field-label">Specialty</dt>
-                                                        <dd class="account-field-value">
-                                                            {account.specialtyDisplay}
-                                                        </dd>
-                                                    </div>
-                                                    <div class="account-field-row">
-                                                        <dt class="account-field-label">Category</dt>
-                                                        <dd class="account-field-value">
-                                                            {account.categoryDisplay}
-                                                        </dd>
-                                                    </div>
-                                                    <div class="account-field-row">
-                                                        <dt class="account-field-label">Account Type</dt>
-                                                        <dd class="account-field-value">
-                                                            {account.accountTypeDisplay}
-                                                        </dd>
-                                                    </div>
-                                                    <div class="account-field-row">
-                                                        <dt class="account-field-label">Shipping Street</dt>
-                                                        <dd class="account-field-value">
-                                                            {account.shippingStreetDisplay}
-                                                        </dd>
-                                                    </div>
-                                                    <div class="account-field-row account-field-row_date">
-                                                        <dt class="account-field-label">Date</dt>
-                                                        <dd class="account-field-value">
-                                                            {account.plannedDateDisplay}
-                                                        </dd>
-                                                    </div>
-                                                    <div class="account-field-row account-field-row_mago">
-                                                        <dt class="account-field-label">MAGO %</dt>
-                                                        <dd class="account-field-value">
-                                                            {account.magoDisplay}
-                                                        </dd>
-                                                    </div>
-                                                </dl>
-                                            </article>
-                                        </template>
-                                    </section>
+                                                </div>
+                                            </template>
+                                            <template lwc:else>
+                                                <div class="empty-hint slds-p-around_large">
+                                                    Planning calendar is not available.
+                                                </div>
+                                            </template>
+                                        </section>
+                                    </div>
 
                                     <div class="review-actions">
                                         <div class="review-reject-field">
@@ -137,6 +251,11 @@
                                             ></lightning-textarea>
                                         </div>
                                         <div class="review-action-buttons">
+                                            <lightning-button
+                                                label="Save Changes"
+                                                onclick={handleSaveChanges}
+                                                disabled={saveDisabled}
+                                            ></lightning-button>
                                             <lightning-button
                                                 label="Reject"
                                                 variant="destructive-text"
@@ -158,8 +277,8 @@
                                 <div class="review-empty">
                                     <p class="review-empty-title">Select a request</p>
                                     <p class="review-empty-hint">
-                                        Choose a submitted plan from the list to review visit dates and
-                                        approve or reject.
+                                        Choose a submitted plan from the list to review visits on the
+                                        calendar, edit dates and times, then approve or reject.
                                     </p>
                                 </div>
                             </template>
@@ -177,5 +296,34 @@
                 </template>
             </template>
         </div>
+
+        <template lwc:if={showScheduleModal}>
+            <section class="schedule-modal-backdrop" role="presentation" onclick={handleScheduleCancel}>
+                <div class="schedule-modal" role="dialog" aria-modal="true" onclick={handleModalClick}>
+                    <h2 class="schedule-modal-title">{pendingSchedule.modalTitle}</h2>
+                    <p class="schedule-modal-account">{pendingSchedule.accountName}</p>
+                    <p class="schedule-modal-date">{pendingSchedule.dateLabel}</p>
+                    <lightning-input
+                        class="schedule-modal-time"
+                        type="time"
+                        label="Visit time"
+                        value={pendingSchedule.plannedTime}
+                        onchange={handleScheduleTimeChange}
+                    ></lightning-input>
+                    <div class="schedule-modal-actions">
+                        <lightning-button
+                            label="Cancel"
+                            onclick={handleScheduleCancel}
+                        ></lightning-button>
+                        <lightning-button
+                            class="slds-m-left_x-small"
+                            variant="brand"
+                            label="Confirm"
+                            onclick={handleScheduleConfirm}
+                        ></lightning-button>
+                    </div>
+                </div>
+            </section>
+        </template>
     </lightning-card>
 </template>

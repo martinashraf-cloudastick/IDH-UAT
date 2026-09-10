@@ -1,41 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
-        <name>CalcDistance</name>
-        <label>CalcDistance</label>
+        <name>Evaluate_Geofence</name>
+        <label>Evaluate Geofence</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
-        <actionName>mrmDistanceCalculateInvocable</actionName>
+        <actionName>VisitCheckInVerificationInvocable</actionName>
         <actionType>apex</actionType>
         <connector>
-            <targetReference>Assign_Check_In_Task_Values</targetReference>
+            <targetReference>Is_Geofence_Allowed</targetReference>
         </connector>
         <flowTransactionModel>Automatic</flowTransactionModel>
         <inputParameters>
-            <name>lat1</name>
+            <name>actionName</name>
+            <value>
+                <stringValue>EVALUATE_GEOFENCE</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>visitId</name>
+            <value>
+                <elementReference>recordId.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>userLatitude</name>
             <value>
                 <elementReference>Userlatitude</elementReference>
             </value>
         </inputParameters>
         <inputParameters>
-            <name>lat2</name>
-            <value>
-                <elementReference>recordId.Account__r.ShippingLatitude</elementReference>
-            </value>
-        </inputParameters>
-        <inputParameters>
-            <name>lon1</name>
+            <name>userLongitude</name>
             <value>
                 <elementReference>Userlongitude</elementReference>
             </value>
         </inputParameters>
-        <inputParameters>
-            <name>lon2</name>
-            <value>
-                <elementReference>recordId.Account__r.ShippingLongitude</elementReference>
-            </value>
-        </inputParameters>
-        <nameSegment>mrmDistanceCalculateInvocable</nameSegment>
+        <nameSegment>VisitCheckInVerificationInvocable</nameSegment>
         <offset>0</offset>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </actionCalls>
@@ -71,7 +71,7 @@
             <assignToReference>TaskRecord.Distance_From_Record_mi__c</assignToReference>
             <operator>Assign</operator>
             <value>
-                <elementReference>CalcDistance</elementReference>
+                <elementReference>Evaluate_Geofence.distanceMi</elementReference>
             </value>
         </assignmentItems>
         <assignmentItems>
@@ -124,7 +124,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>Create_Check_In_Task</targetReference>
+            <targetReference>Get_Existing_Check_In_Task</targetReference>
         </connector>
     </assignments>
     <customProperties>
@@ -134,72 +134,72 @@
         </value>
     </customProperties>
     <decisions>
-        <name>Check_if_Account_has_location</name>
-        <label>Check if Account has location</label>
+        <name>Has_Existing_Check_In_Task</name>
+        <label>Has Existing Check In Task</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Assign_Check_In_Task_Values</targetReference>
+            <targetReference>Create_Check_In_Task</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <defaultConnectorLabel>Create Task</defaultConnectorLabel>
         <rules>
-            <name>have_location</name>
+            <name>Task_Already_Exists</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>recordId.Account__r.ShippingLatitude</leftValueReference>
+                <leftValueReference>ExistingCheckInTask.Id</leftValueReference>
                 <operator>IsNull</operator>
                 <rightValue>
                     <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>CalcDistance</targetReference>
+                <targetReference>Sync_Visit_Checked_In</targetReference>
             </connector>
-            <label>have location</label>
+            <label>Task Already Exists</label>
         </rules>
     </decisions>
     <decisions>
-        <name>Has_Location_Enabled</name>
-        <label>Has Location Enabled</label>
+        <name>Is_Geofence_Allowed</name>
+        <label>Is Geofence Allowed</label>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <defaultConnector>
-            <targetReference>Check_In_Message</targetReference>
+            <targetReference>GeofenceBlockScreen</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <defaultConnectorLabel>Outside Radius</defaultConnectorLabel>
         <rules>
-            <name>Location_Enabled</name>
+            <name>Geofence_Allowed</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>userlocation.userLatitude</leftValueReference>
-                <operator>IsNull</operator>
+                <leftValueReference>Evaluate_Geofence.allowed</leftValueReference>
+                <operator>EqualTo</operator>
                 <rightValue>
-                    <booleanValue>false</booleanValue>
+                    <booleanValue>true</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Check_if_Account_has_location</targetReference>
+                <targetReference>Assign_Check_In_Task_Values</targetReference>
             </connector>
-            <label>Location Enabled</label>
+            <label>Geofence Allowed</label>
         </rules>
     </decisions>
     <environments>Default</environments>
     <formulas>
         <name>UserAccuracym</name>
         <dataType>Number</dataType>
-        <expression>IF(ISNULL({!userlocation.userAccuracy}), 0,VALUE({!userlocation.userAccuracy}))</expression>
+        <expression>IF(ISNULL({!geofenceGate.userAccuracy}), 0, VALUE({!geofenceGate.userAccuracy}))</expression>
         <scale>4</scale>
     </formulas>
     <formulas>
         <name>Userlatitude</name>
         <dataType>Number</dataType>
-        <expression>VALUE({!userlocation.userLatitude})</expression>
+        <expression>VALUE({!geofenceGate.userLatitude})</expression>
         <scale>15</scale>
     </formulas>
     <formulas>
         <name>Userlongitude</name>
         <dataType>Number</dataType>
-        <expression>VALUE({!userlocation.userLongitude})</expression>
+        <expression>VALUE({!geofenceGate.userLongitude})</expression>
         <scale>15</scale>
     </formulas>
     <interviewLabel>Visit - Screen Flow - Check In Action {!$Flow.CurrentDateTime}</interviewLabel>
@@ -236,6 +236,29 @@
         </faultConnector>
         <inputReference>TaskRecord</inputReference>
     </recordCreates>
+    <recordLookups>
+        <name>Get_Existing_Check_In_Task</name>
+        <label>Get Existing Check In Task</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Has_Existing_Check_In_Task</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>WhatId</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId.Id</elementReference>
+            </value>
+        </filters>
+        <object>Task</object>
+        <outputReference>ExistingCheckInTask</outputReference>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Status</queriedFields>
+        <queriedFields>Subject</queriedFields>
+    </recordLookups>
     <recordRollbacks>
         <name>Rollback</name>
         <label>Rollback</label>
@@ -245,6 +268,30 @@
             <targetReference>Error_screen</targetReference>
         </connector>
     </recordRollbacks>
+    <recordUpdates>
+        <name>Sync_Visit_Checked_In</name>
+        <label>Sync Visit Checked In</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_In_Message</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Checked_In__c</field>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <object>Visit__c</object>
+    </recordUpdates>
     <screens>
         <name>Check_In_Message</name>
         <label>Check In Message</label>
@@ -268,7 +315,7 @@
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
                 <conditions>
-                    <leftValueReference>userlocation.userLatitude</leftValueReference>
+                    <leftValueReference>geofenceGate.userLatitude</leftValueReference>
                     <operator>IsNull</operator>
                     <rightValue>
                         <booleanValue>false</booleanValue>
@@ -291,7 +338,7 @@
             <visibilityRule>
                 <conditionLogic>and</conditionLogic>
                 <conditions>
-                    <leftValueReference>userlocation.userLatitude</leftValueReference>
+                    <leftValueReference>geofenceGate.userLatitude</leftValueReference>
                     <operator>IsNull</operator>
                     <rightValue>
                         <booleanValue>true</booleanValue>
@@ -299,50 +346,6 @@
                 </conditions>
             </visibilityRule>
         </fields>
-        <showFooter>true</showFooter>
-        <showHeader>false</showHeader>
-    </screens>
-    <screens>
-        <name>ConfirmationScreen</name>
-        <label>ConfirmationScreen</label>
-        <locationX>0</locationX>
-        <locationY>0</locationY>
-        <allowBack>false</allowBack>
-        <allowFinish>true</allowFinish>
-        <allowPause>false</allowPause>
-        <connector>
-            <targetReference>Has_Location_Enabled</targetReference>
-        </connector>
-        <fields>
-            <name>userlocation</name>
-            <extensionName>c:mrmFlowGetLocation</extensionName>
-            <fieldType>ComponentInstance</fieldType>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>true</isRequired>
-            <storeOutputAutomatically>true</storeOutputAutomatically>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
-        </fields>
-        <fields>
-            <name>ConfirmationMsg</name>
-            <fieldText>&lt;p style=&quot;text-align: center;&quot;&gt;&lt;br&gt;&lt;/p&gt;&lt;p style=&quot;text-align: center;&quot;&gt;&lt;br&gt;&lt;/p&gt;&lt;p style=&quot;text-align: center;&quot;&gt;&lt;span style=&quot;font-size: 26px; color: rgb(0, 99, 179);&quot;&gt;Are you sure you need to Check In Now ?&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;text-align: center;&quot;&gt;&lt;br&gt;&lt;/p&gt;&lt;p style=&quot;text-align: center;&quot;&gt;&lt;span style=&quot;font-size: 26px; color: rgb(0, 99, 179);&quot;&gt;&lt;span class=&quot;ql-cursor&quot;&gt;﻿&lt;/span&gt;&lt;/span&gt;&lt;/p&gt;</fieldText>
-            <fieldType>DisplayText</fieldType>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
-        </fields>
-        <nextOrFinishButtonLabel>Check In</nextOrFinishButtonLabel>
         <showFooter>true</showFooter>
         <showHeader>false</showHeader>
     </screens>
@@ -370,14 +373,82 @@
         <showFooter>true</showFooter>
         <showHeader>false</showHeader>
     </screens>
+    <screens>
+        <name>GeofenceGateScreen</name>
+        <label>Geofence Gate Screen</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Evaluate_Geofence</targetReference>
+        </connector>
+        <fields>
+            <name>geofenceGate</name>
+            <extensionName>c:visitCheckInGeofenceGate</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>visitId</name>
+                <value>
+                    <elementReference>recordId.Id</elementReference>
+                </value>
+            </inputParameters>
+            <inputsOnNextNavToAssocScrn>ResetValues</inputsOnNextNavToAssocScrn>
+            <isRequired>false</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+        </fields>
+        <showFooter>false</showFooter>
+        <showHeader>false</showHeader>
+    </screens>
+    <screens>
+        <name>GeofenceBlockScreen</name>
+        <label>Geofence Block Screen</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>GeofenceBlockMessage</name>
+            <fieldText>&lt;p style=&quot;text-align: center;&quot;&gt;&lt;br&gt;&lt;/p&gt;&lt;p style=&quot;text-align: center;&quot;&gt;&lt;span style=&quot;font-size: 22px; color: rgb(255, 0, 0);&quot;&gt;Check-in blocked&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;text-align: center;&quot;&gt;&lt;br&gt;&lt;/p&gt;&lt;p style=&quot;text-align: center;&quot;&gt;&lt;span style=&quot;font-size: 16px; color: rgb(255, 0, 0);&quot;&gt;{!Evaluate_Geofence.message}&lt;/span&gt;&lt;/p&gt;&lt;p style=&quot;text-align: center;&quot;&gt;&lt;br&gt;&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>false</showHeader>
+    </screens>
     <start>
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>ConfirmationScreen</targetReference>
+            <targetReference>GeofenceGateScreen</targetReference>
         </connector>
     </start>
     <status>Active</status>
+    <variables>
+        <name>ExistingCheckInTask</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
     <variables>
         <name>recordId</name>
         <dataType>SObject</dataType>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Visit Check-In Geofence Gate</masterLabel>
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="visitId" type="String" role="inputOnly" label="Visit Id" />
+            <property name="geofenceAllowed" type="Boolean" role="outputOnly" label="Geofence Allowed" />
+            <property name="geofenceMessage" type="String" role="outputOnly" label="Geofence Message" />
+            <property name="userLatitude" type="String" role="outputOnly" label="User Latitude" />
+            <property name="userLongitude" type="String" role="outputOnly" label="User Longitude" />
+            <property name="userAccuracy" type="String" role="outputOnly" label="User Accuracy" />
+            <property name="distanceMi" type="String" role="outputOnly" label="Distance Mi" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

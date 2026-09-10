@@ -13,6 +13,12 @@ public with sharing class VisitCheckInVerificationInvocable {
         @InvocableVariable(label='Distance from Calc (mi)')
         public Decimal distanceMi;
 
+        @InvocableVariable(label='User Latitude')
+        public Decimal userLatitude;
+
+        @InvocableVariable(label='User Longitude')
+        public Decimal userLongitude;
+
         @InvocableVariable(label='Phone Override')
         public String phoneOverride;
 
@@ -47,6 +53,9 @@ public with sharing class VisitCheckInVerificationInvocable {
 
         @InvocableVariable(label='Distance (km)')
         public Decimal distanceKm;
+
+        @InvocableVariable(label='Distance (mi)')
+        public Decimal distanceMi;
 
         @InvocableVariable(label='Effective Radius (km)')
         public Decimal effectiveRadiusKm;
@@ -83,11 +92,14 @@ public with sharing class VisitCheckInVerificationInvocable {
             if (actionName == ACTION_EVALUATE_GEOFENCE) {
                 VisitOtpService.GeofenceResult geo = VisitOtpService.evaluateGeofence(
                     request.visitId,
-                    request.distanceMi
+                    request.distanceMi,
+                    request.userLatitude,
+                    request.userLongitude
                 );
                 response.allowed = geo.allowed;
                 response.otpEnabled = geo.otpEnabled;
                 response.message = geo.message;
+                response.distanceMi = geo.distanceMi;
                 response.distanceKm = geo.distanceKm;
                 response.effectiveRadiusKm = geo.effectiveRadiusKm;
                 response.success = true;

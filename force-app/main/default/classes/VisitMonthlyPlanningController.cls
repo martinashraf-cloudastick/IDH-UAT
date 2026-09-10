@@ -1,9 +1,16 @@
 public with sharing class VisitMonthlyPlanningController {
 
   @AuraEnabled(cacheable=true)
-  public static VisitMonthlyPlanningService.PlanningDataResult getPlanningData() {
+  public static VisitMonthlyPlanningService.PlanningDataResult getPlanningData(
+    Integer planYear,
+    Integer planMonth
+  ) {
     try {
-      return VisitMonthlyPlanningService.loadPlanningData(UserInfo.getUserId());
+      return VisitMonthlyPlanningService.loadPlanningData(
+        UserInfo.getUserId(),
+        planYear,
+        planMonth
+      );
     } catch (Exception e) {
       throw new AuraHandledException(e.getMessage());
     }
