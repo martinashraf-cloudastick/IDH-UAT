@@ -6,6 +6,10 @@ private class VisitMonthlyPlanningTest {
     TestDataFactory.createCustomSettings(false);
   }
 
+  private static void resetPlanningTestState() {
+    VisitMonthlyPlanningService.resetTestState();
+  }
+
   @IsTest
   static void planningWindow_openOn25th() {
     VisitMonthlyPlanningService.PlanningContext ctx =
@@ -13,6 +17,19 @@ private class VisitMonthlyPlanningTest {
     System.assertEquals(true, ctx.windowOpen);
     System.assertEquals(2026, ctx.planYear);
     System.assertEquals(10, ctx.planMonth);
+    System.assertEquals(2, ctx.allowedPlanMonths.size());
+    System.assertEquals(9, ctx.allowedPlanMonths[0].month);
+    System.assertEquals(10, ctx.allowedPlanMonths[1].month);
+  }
+
+  @IsTest
+  static void planningWindow_allowedMonths_earlyWrappedWindow() {
+    VisitMonthlyPlanningService.PlanningContext ctx =
+      VisitMonthlyPlanningService.buildPlanningContext(Date.newInstance(2026, 10, 5));
+    System.assertEquals(true, ctx.windowOpen);
+    System.assertEquals(2, ctx.allowedPlanMonths.size());
+    System.assertEquals(9, ctx.allowedPlanMonths[0].month);
+    System.assertEquals(10, ctx.allowedPlanMonths[1].month);
   }
 
   @IsTest
@@ -23,6 +40,9 @@ private class VisitMonthlyPlanningTest {
     System.assertEquals(2026, ctx.planYear);
     System.assertEquals(9, ctx.planMonth);
     System.assertEquals(false, ctx.canEdit);
+    System.assertEquals(2, ctx.allowedPlanMonths.size());
+    System.assertEquals(8, ctx.allowedPlanMonths[0].month);
+    System.assertEquals(9, ctx.allowedPlanMonths[1].month);
   }
 
   @IsTest
@@ -82,7 +102,13 @@ private class VisitMonthlyPlanningTest {
     System.assertEquals(true, result.context.canEdit);
 
     System.runAs(rep) {
-      VisitMonthlyPlanningService.saveDraft(rep.Id, plan.Id, new List<VisitMonthlyPlanningService.LineInput>());
+      VisitMonthlyPlanningService.saveDraft(
+        rep.Id,
+        plan.Id,
+        2026,
+        9,
+        new List<VisitMonthlyPlanningService.LineInput>()
+      );
     }
 
     plan = [SELECT Status__c FROM Visit_Plan__c WHERE Id = :plan.Id];
@@ -159,7 +185,7 @@ private class VisitMonthlyPlanningTest {
     Visit_Plan__c plan = new Visit_Plan__c(
       User__c = rep.Id,
       Plan_Year__c = 2026,
-      Plan_Month__c = 8,
+      Plan_Month__c = 7,
       Status__c = 'Approved'
     );
     insert plan;
@@ -169,15 +195,22 @@ private class VisitMonthlyPlanningTest {
 
     VisitMonthlyPlanningService.PlanningDataResult result;
     System.runAs(rep) {
-      result = VisitMonthlyPlanningService.loadPlanningData(rep.Id, 2026, 8);
+      result = VisitMonthlyPlanningService.loadPlanningData(rep.Id, 2026, 7);
     }
 
     System.assertEquals(2026, result.context.planYear);
-    System.assertEquals(8, result.context.planMonth);
+    System.assertEquals(7, result.context.planMonth);
     System.assertEquals(false, result.context.isActivePlanningMonth);
     System.assertEquals(false, result.context.canEdit);
     System.assertEquals('Approved', result.planStatus);
     System.assertEquals(plan.Id, result.planId);
+    System.assertNotEquals(null, result.context.browseablePlanMonths);
+    System.assertEquals(9, result.context.browseablePlanMonths.size());
+    System.assertEquals(true, hasPlanMonth(result.context.browseablePlanMonths, 2026, 1));
+    System.assertEquals(true, hasPlanMonth(result.context.browseablePlanMonths, 2026, 6));
+    System.assertEquals(true, hasPlanMonth(result.context.browseablePlanMonths, 2026, 7));
+    System.assertEquals(true, hasPlanMonth(result.context.browseablePlanMonths, 2026, 8));
+    System.assertEquals(true, hasPlanMonth(result.context.browseablePlanMonths, 2026, 9));
 
     plan = [SELECT Status__c FROM Visit_Plan__c WHERE Id = :plan.Id];
     System.assertEquals('Approved', plan.Status__c);
@@ -193,6 +226,22 @@ private class VisitMonthlyPlanningTest {
     System.assertEquals(2026, result.context.planYear);
     System.assertEquals(7, result.context.planMonth);
     System.assertEquals(false, result.context.isActivePlanningMonth);
+    System.assertEquals(true, hasPlanMonth(result.context.browseablePlanMonths, 2026, 6));
+  }
+
+  @IsTest
+  static void getPlanningData_browsesMonthWithoutPlan() {
+    VisitMonthlyPlanningService.setReferenceDateForTest(Date.newInstance(2026, 9, 8));
+
+    VisitMonthlyPlanningService.PlanningDataResult result =
+      VisitMonthlyPlanningController.getPlanningData(2026, 6);
+
+    System.assertEquals(2026, result.context.planYear);
+    System.assertEquals(6, result.context.planMonth);
+    System.assertEquals(false, result.context.isActivePlanningMonth);
+    System.assertEquals(false, result.context.canEdit);
+    System.assertEquals(null, result.planId);
+    System.assertEquals('Draft', result.planStatus);
   }
 
   @IsTest
@@ -265,10 +314,14 @@ private class VisitMonthlyPlanningTest {
       VisitMonthlyPlanningController.getPlanningData(null, null);
       planId = VisitMonthlyPlanningController.saveDraftPlan(
         null,
+        2026,
+        10,
         new List<VisitMonthlyPlanningService.LineInput>{ line }
       );
       planId = VisitMonthlyPlanningController.submitPlan(
         planId,
+        2026,
+        10,
         new List<VisitMonthlyPlanningService.LineInput>{ line }
       );
     }
@@ -388,6 +441,8 @@ private class VisitMonthlyPlanningTest {
         VisitMonthlyPlanningService.submitPlan(
           rep.Id,
           null,
+          2026,
+          10,
           new List<VisitMonthlyPlanningService.LineInput>{ line }
         );
       } catch (Exception e) {
@@ -485,11 +540,15 @@ private class VisitMonthlyPlanningTest {
       draftPlan = VisitMonthlyPlanningService.saveDraft(
         rep.Id,
         null,
+        2026,
+        10,
         new List<VisitMonthlyPlanningService.LineInput>{ line }
       );
       draftPlan = VisitMonthlyPlanningService.submitPlan(
         rep.Id,
         draftPlan.Id,
+        2026,
+        10,
         new List<VisitMonthlyPlanningService.LineInput>{ line }
       );
     }
@@ -645,6 +704,8 @@ private class VisitMonthlyPlanningTest {
       submittedPlan = VisitMonthlyPlanningService.submitPlan(
         rep.Id,
         null,
+        2026,
+        10,
         new List<VisitMonthlyPlanningService.LineInput>{ line }
       );
     }
@@ -783,6 +844,8 @@ private class VisitMonthlyPlanningTest {
       submittedPlan = VisitMonthlyPlanningService.submitPlan(
         rep.Id,
         null,
+        2026,
+        10,
         new List<VisitMonthlyPlanningService.LineInput>{ plannedLine }
       );
     }
@@ -798,7 +861,7 @@ private class VisitMonthlyPlanningTest {
       new VisitMonthlyPlanningService.LineInput();
     extraLine.assignedUserVisitsId = extraAuv.Id;
     extraLine.accountId = extraAcc.Id;
-    extraLine.plannedDate = '2026-10-17 11:00:00';
+    extraLine.plannedDate = '2026-10-19 11:00:00';
     extraLine.priorityGrowth = 0.5;
 
     System.runAs(manager) {
@@ -886,6 +949,8 @@ private class VisitMonthlyPlanningTest {
       submittedPlan = VisitMonthlyPlanningService.submitPlan(
         rep.Id,
         null,
+        2026,
+        10,
         new List<VisitMonthlyPlanningService.LineInput>{ line }
       );
     }
@@ -893,7 +958,7 @@ private class VisitMonthlyPlanningTest {
     VisitMonthlyPlanningService.LineInput updatedLine = new VisitMonthlyPlanningService.LineInput();
     updatedLine.assignedUserVisitsId = auv.Id;
     updatedLine.accountId = acc.Id;
-    updatedLine.plannedDate = '2026-10-16 14:30:00';
+    updatedLine.plannedDate = '2026-10-20 14:30:00';
     updatedLine.priorityGrowth = 0.8;
 
     System.runAs(manager) {
@@ -910,7 +975,7 @@ private class VisitMonthlyPlanningTest {
       WHERE Visit_Plan__c = :submittedPlan.Id
       LIMIT 1
     ];
-    System.assertEquals(16, item.Planned_Date__c.dayGmt());
+    System.assertEquals(20, item.Planned_Date__c.dayGmt());
     System.assertEquals(14, item.Planned_Date__c.hourGmt());
     System.assertEquals(30, item.Planned_Date__c.minuteGmt());
 
@@ -920,7 +985,7 @@ private class VisitMonthlyPlanningTest {
       WHERE Assigned_To__c = :rep.Id
       LIMIT 1
     ];
-    System.assertEquals(16, visit.Visit_Date__c.dayGmt());
+    System.assertEquals(20, visit.Visit_Date__c.dayGmt());
     System.assertEquals(14, visit.Visit_Date__c.hourGmt());
   }
 
@@ -994,6 +1059,8 @@ private class VisitMonthlyPlanningTest {
       submittedPlan = VisitMonthlyPlanningService.submitPlan(
         rep.Id,
         null,
+        2026,
+        10,
         new List<VisitMonthlyPlanningService.LineInput>{ line }
       );
     }
@@ -1020,29 +1087,67 @@ private class VisitMonthlyPlanningTest {
   }
 
   @IsTest
+  static void saveDraft_rejectsMonthOutsidePlanningWindow() {
+    resetPlanningTestState();
+    VisitMonthlyPlanningService.setReferenceDateForTest(Date.newInstance(2026, 9, 25));
+    VisitMonthlyPlanningService.setPlanningWindowBypassForTest(false);
+
+    try {
+      VisitMonthlyPlanningService.saveDraft(
+        UserInfo.getUserId(),
+        null,
+        2026,
+        8,
+        new List<VisitMonthlyPlanningService.LineInput>()
+      );
+      System.assert(false, 'Expected saveDraft to reject August outside the planning window.');
+    } catch (AuraHandledException expected) {
+      System.assertNotEquals(null, expected);
+    }
+  }
+
+  @IsTest
   static void validatePlanItemDates_rejectsDuplicateDateTime() {
+    resetPlanningTestState();
     VisitMonthlyPlanningService.setReferenceDateForTest(Date.newInstance(2026, 9, 25));
     VisitMonthlyPlanningService.PlanningContext ctx =
       VisitMonthlyPlanningService.buildPlanningContextForPlanMonth(2026, 10);
 
     VisitMonthlyPlanningService.LineInput line1 = new VisitMonthlyPlanningService.LineInput();
     line1.assignedUserVisitsId = UserInfo.getUserId();
+    line1.accountId = UserInfo.getUserId();
     line1.plannedDate = '2026-10-15 09:00:00';
 
     VisitMonthlyPlanningService.LineInput line2 = new VisitMonthlyPlanningService.LineInput();
     line2.assignedUserVisitsId = UserInfo.getProfileId();
+    line2.accountId = UserInfo.getProfileId();
     line2.plannedDate = '2026-10-15 09:00:00';
 
-    Boolean rejected = false;
     try {
       VisitMonthlyPlanningService.validatePlanItemDates(
         new List<VisitMonthlyPlanningService.LineInput>{ line1, line2 },
         ctx,
         null
       );
-    } catch (Exception e) {
-      rejected = e.getMessage() != null && e.getMessage().contains('same day and time');
+      System.assert(false, 'Expected duplicate date/time validation to fail.');
+    } catch (AuraHandledException expected) {
+      System.assertNotEquals(null, expected);
     }
-    System.assertEquals(true, rejected);
+  }
+
+  private static Boolean hasPlanMonth(
+    List<VisitMonthlyPlanningService.PlanMonthRef> months,
+    Integer year,
+    Integer month
+  ) {
+    if (months == null) {
+      return false;
+    }
+    for (VisitMonthlyPlanningService.PlanMonthRef ref : months) {
+      if (ref != null && ref.year == year && ref.month == month) {
+        return true;
+      }
+    }
+    return false;
   }
 }

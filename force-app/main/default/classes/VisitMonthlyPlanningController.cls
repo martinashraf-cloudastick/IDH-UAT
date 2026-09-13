@@ -19,12 +19,16 @@ public with sharing class VisitMonthlyPlanningController {
   @AuraEnabled
   public static Id saveDraftPlan(
     Id planId,
+    Integer planYear,
+    Integer planMonth,
     List<VisitMonthlyPlanningService.LineInput> lines
   ) {
     try {
       Visit_Plan__c plan = VisitMonthlyPlanningService.saveDraft(
         UserInfo.getUserId(),
         planId,
+        planYear,
+        planMonth,
         lines
       );
       return plan.Id;
@@ -34,11 +38,18 @@ public with sharing class VisitMonthlyPlanningController {
   }
 
   @AuraEnabled
-  public static Id submitPlan(Id planId, List<VisitMonthlyPlanningService.LineInput> lines) {
+  public static Id submitPlan(
+    Id planId,
+    Integer planYear,
+    Integer planMonth,
+    List<VisitMonthlyPlanningService.LineInput> lines
+  ) {
     try {
       Visit_Plan__c plan = VisitMonthlyPlanningService.submitPlan(
         UserInfo.getUserId(),
         planId,
+        planYear,
+        planMonth,
         lines
       );
       return plan.Id;

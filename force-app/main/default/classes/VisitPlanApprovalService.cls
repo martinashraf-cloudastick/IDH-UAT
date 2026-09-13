@@ -148,6 +148,7 @@ public with sharing class VisitPlanApprovalService {
     plan.Approved_Date__c = System.now();
     plan.Approved_By__c = UserInfo.getUserId();
     update plan;
+    VisitPlanNotificationService.notifyRepOnApproval(plan.Id);
   }
 
   public static void updatePlanItems(

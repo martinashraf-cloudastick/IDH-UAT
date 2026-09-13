@@ -31,6 +31,14 @@ public with sharing class VisitMonthlyPlanningService {
     planningWindowEndOverride = endDay;
   }
 
+  @TestVisible
+  public static void resetTestState() {
+    referenceDateOverride = null;
+    planningWindowBypassOverride = null;
+    planningWindowStartOverride = null;
+    planningWindowEndOverride = null;
+  }
+
   private class PlanningWindowSettings {
     public Integer startDay { get; set; }
     public Integer endDay { get; set; }
@@ -40,6 +48,12 @@ public with sharing class VisitMonthlyPlanningService {
 
   private static Date getReferenceDate() {
     return referenceDateOverride != null ? referenceDateOverride : Date.today();
+  }
+
+  public class PlanMonthRef {
+    @AuraEnabled public Integer year { get; set; }
+    @AuraEnabled public Integer month { get; set; }
+    @AuraEnabled public String label { get; set; }
   }
 
   public class PlanningContext {
@@ -57,6 +71,8 @@ public with sharing class VisitMonthlyPlanningService {
     @AuraEnabled public Integer windowStartDay { get; set; }
     @AuraEnabled public Integer windowEndDay { get; set; }
     @AuraEnabled public String windowLabel { get; set; }
+    @AuraEnabled public List<PlanMonthRef> allowedPlanMonths { get; set; }
+    @AuraEnabled public List<PlanMonthRef> browseablePlanMonths { get; set; }
     @AuraEnabled public List<String> repOffDates { get; set; }
   }
 
@@ -123,6 +139,7 @@ public with sharing class VisitMonthlyPlanningService {
 
     ctx.earliestPlanDate = formatIsoDate(today.addDays(1));
     ctx.nextWindowOpenDate = formatIsoDate(computeNextWindowOpen(today, window));
+    ctx.allowedPlanMonths = resolveAllowedPlanMonths(today, window);
     ctx.canEdit = ctx.windowOpen;
     return ctx;
   }
@@ -173,24 +190,24 @@ public with sharing class VisitMonthlyPlanningService {
     PlanningDataResult result = new PlanningDataResult();
     result.accounts = new List<AccountPlanningRow>();
 
+    windowCtx.browseablePlanMonths = resolveBrowseablePlanMonths(
+      userId,
+      windowCtx.allowedPlanMonths
+    );
+
     if (viewYear == null || viewMonth == null) {
       result.context = windowCtx;
       return result;
     }
 
     PlanningContext viewCtx = buildPlanningContextForPlanMonth(viewYear, viewMonth);
-    viewCtx.windowOpen = windowCtx.windowOpen;
-    viewCtx.windowBypassEnabled = windowCtx.windowBypassEnabled;
-    viewCtx.nextWindowOpenDate = windowCtx.nextWindowOpenDate;
-    viewCtx.earliestPlanDate = windowCtx.earliestPlanDate;
-    viewCtx.windowStartDay = windowCtx.windowStartDay;
-    viewCtx.windowEndDay = windowCtx.windowEndDay;
-    viewCtx.windowLabel = windowCtx.windowLabel;
-    viewCtx.isActivePlanningMonth =
-      windowCtx.planYear != null &&
-      windowCtx.planMonth != null &&
-      viewYear == windowCtx.planYear &&
-      viewMonth == windowCtx.planMonth;
+    applyWindowContext(viewCtx, windowCtx);
+    viewCtx.browseablePlanMonths = windowCtx.browseablePlanMonths;
+    viewCtx.isActivePlanningMonth = isAllowedPlanMonth(
+      viewYear,
+      viewMonth,
+      windowCtx.allowedPlanMonths
+    );
     VisitPlanRepOffDaysService.applyToPlanningContext(viewCtx, userId);
     result.context = viewCtx;
 
@@ -354,25 +371,48 @@ public with sharing class VisitMonthlyPlanningService {
     }
   }
 
-  public static Visit_Plan__c saveDraft(Id userId, Id planId, List<LineInput> lines) {
-    PlanningContext ctx = buildPlanningContext(getReferenceDate());
-    if (!ctx.windowOpen) {
+  public static Visit_Plan__c saveDraft(
+    Id userId,
+    Id planId,
+    Integer planYear,
+    Integer planMonth,
+    List<LineInput> lines
+  ) {
+    PlanningContext windowCtx = buildPlanningContext(getReferenceDate());
+    if (!windowCtx.windowOpen) {
       throw new AuraHandledException(
-        'Visit planning is not open. The window is from the ' + ctx.windowLabel + ' of each month.'
+        'Visit planning is not open. The window is from the ' + windowCtx.windowLabel + ' of each month.'
+      );
+    }
+    if (!isAllowedPlanMonth(planYear, planMonth, windowCtx.allowedPlanMonths)) {
+      throw new AuraHandledException(
+        'You can only plan visits for months in the current planning window.'
       );
     }
 
-    Visit_Plan__c plan = resolveEditablePlan(userId, planId, ctx.planYear, ctx.planMonth);
+    PlanningContext ctx = buildPlanMonthContext(planYear, planMonth, windowCtx, userId);
+    Visit_Plan__c plan = resolveEditablePlan(userId, planId, planYear, planMonth);
     validatePlannedDates(lines, ctx, userId);
     upsertPlanItems(plan.Id, lines, ctx);
     return plan;
   }
 
-  public static Visit_Plan__c submitPlan(Id userId, Id planId, List<LineInput> lines) {
-    PlanningContext ctx = buildPlanningContext(getReferenceDate());
-    if (!ctx.windowOpen) {
+  public static Visit_Plan__c submitPlan(
+    Id userId,
+    Id planId,
+    Integer planYear,
+    Integer planMonth,
+    List<LineInput> lines
+  ) {
+    PlanningContext windowCtx = buildPlanningContext(getReferenceDate());
+    if (!windowCtx.windowOpen) {
       throw new AuraHandledException(
-        'Visit planning is not open. The window is from the ' + ctx.windowLabel + ' of each month.'
+        'Visit planning is not open. The window is from the ' + windowCtx.windowLabel + ' of each month.'
+      );
+    }
+    if (!isAllowedPlanMonth(planYear, planMonth, windowCtx.allowedPlanMonths)) {
+      throw new AuraHandledException(
+        'You can only plan visits for months in the current planning window.'
       );
     }
     if (lines == null || lines.isEmpty()) {
@@ -384,6 +424,7 @@ public with sharing class VisitMonthlyPlanningService {
       throw new AuraHandledException('Add at least one planned visit before submitting.');
     }
 
+    PlanningContext ctx = buildPlanMonthContext(planYear, planMonth, windowCtx, userId);
     validatePlannedDates(scheduledLines, ctx, userId);
 
     User rep = [SELECT Id, ManagerId FROM User WHERE Id = :userId LIMIT 1];
@@ -391,15 +432,16 @@ public with sharing class VisitMonthlyPlanningService {
       throw new AuraHandledException('Your user record does not have a manager assigned.');
     }
 
-    Visit_Plan__c plan = resolveEditablePlan(userId, planId, ctx.planYear, ctx.planMonth);
+    Visit_Plan__c plan = resolveEditablePlan(userId, planId, planYear, planMonth);
     upsertPlanItems(plan.Id, scheduledLines, ctx);
-    VisitPlanMagoSnapshotService.snapshotOnSubmit(plan.Id, userId, ctx.planYear, ctx.planMonth);
+    VisitPlanMagoSnapshotService.snapshotOnSubmit(plan.Id, userId, planYear, planMonth);
 
     plan.Status__c = 'Submitted';
     plan.Manager__c = rep.ManagerId;
     plan.Submitted_Date__c = System.now();
     plan.Rejection_Reason__c = null;
     update plan;
+    VisitPlanNotificationService.notifyManagerOnSubmit(plan.Id);
     return plan;
   }
 
@@ -664,6 +706,170 @@ public with sharing class VisitMonthlyPlanningService {
       return today.toStartOfMonth().addMonths(1);
     }
     return today.toStartOfMonth();
+  }
+
+  private static List<PlanMonthRef> resolveAllowedPlanMonths(
+    Date today,
+    PlanningWindowSettings window
+  ) {
+    List<PlanMonthRef> months = new List<PlanMonthRef>();
+    if (window.wrapsMonth) {
+      if (today.day() >= window.startDay) {
+        months.add(toPlanMonthRef(today.toStartOfMonth()));
+        months.add(toPlanMonthRef(today.toStartOfMonth().addMonths(1)));
+      } else {
+        months.add(toPlanMonthRef(today.toStartOfMonth().addMonths(-1)));
+        months.add(toPlanMonthRef(today.toStartOfMonth()));
+      }
+      return months;
+    }
+
+    months.add(toPlanMonthRef(today.toStartOfMonth()));
+    return months;
+  }
+
+  private static PlanMonthRef toPlanMonthRef(Date monthStart) {
+    PlanMonthRef ref = new PlanMonthRef();
+    ref.year = monthStart.year();
+    ref.month = monthStart.month();
+    ref.label = DateTime.newInstance(monthStart, Time.newInstance(0, 0, 0, 0))
+      .format('MMMM yyyy');
+    return ref;
+  }
+
+  private static List<PlanMonthRef> resolveBrowseablePlanMonths(
+    Id userId,
+    List<PlanMonthRef> planningWindowMonths
+  ) {
+    Map<String, PlanMonthRef> byKey = new Map<String, PlanMonthRef>();
+    Date rangeStart = null;
+    Date rangeEnd = null;
+
+    if (planningWindowMonths != null) {
+      for (PlanMonthRef ref : planningWindowMonths) {
+        addPlanMonthRef(byKey, ref);
+        if (ref == null || ref.year == null || ref.month == null) {
+          continue;
+        }
+        Date monthStart = Date.newInstance(ref.year, ref.month, 1);
+        if (rangeStart == null || monthStart < rangeStart) {
+          rangeStart = monthStart;
+        }
+        if (rangeEnd == null || monthStart > rangeEnd) {
+          rangeEnd = monthStart;
+        }
+      }
+    }
+
+    if (rangeStart == null || rangeEnd == null) {
+      Date fallback = getReferenceDate().toStartOfMonth();
+      rangeStart = fallback;
+      rangeEnd = fallback;
+    }
+
+    Date browseStart = Date.newInstance(rangeStart.year(), 1, 1);
+    if (userId != null) {
+      List<Visit_Plan__c> earliestPlans = [
+        SELECT Plan_Year__c, Plan_Month__c
+        FROM Visit_Plan__c
+        WHERE User__c = :userId AND Plan_Year__c != NULL AND Plan_Month__c != NULL
+        ORDER BY Plan_Year__c ASC, Plan_Month__c ASC
+        LIMIT 1
+      ];
+      if (!earliestPlans.isEmpty()) {
+        Date earliestPlanMonth = Date.newInstance(
+          Integer.valueOf(earliestPlans[0].Plan_Year__c),
+          Integer.valueOf(earliestPlans[0].Plan_Month__c),
+          1
+        );
+        Date earliestPlanYearStart = Date.newInstance(earliestPlanMonth.year(), 1, 1);
+        if (earliestPlanYearStart < browseStart) {
+          browseStart = earliestPlanYearStart;
+        }
+        if (earliestPlanMonth > rangeEnd) {
+          rangeEnd = earliestPlanMonth;
+        }
+      }
+    }
+
+    for (Date cursor = browseStart; cursor <= rangeEnd; cursor = cursor.addMonths(1)) {
+      addPlanMonthRef(byKey, toPlanMonthRef(cursor));
+    }
+
+    List<PlanMonthRef> months = new List<PlanMonthRef>(byKey.values());
+    months.sort(new PlanMonthRefComparator());
+    return months;
+  }
+
+  private static void addPlanMonthRef(Map<String, PlanMonthRef> byKey, PlanMonthRef ref) {
+    if (ref == null || ref.year == null || ref.month == null) {
+      return;
+    }
+    byKey.put(planMonthKey(ref.year, ref.month), ref);
+  }
+
+  private static String planMonthKey(Integer year, Integer month) {
+    return String.valueOf(year) + '-' + String.valueOf(month);
+  }
+
+  private class PlanMonthRefComparator implements Comparator<PlanMonthRef> {
+    public Integer compare(PlanMonthRef left, PlanMonthRef right) {
+      if (left == null && right == null) {
+        return 0;
+      }
+      if (left == null) {
+        return -1;
+      }
+      if (right == null) {
+        return 1;
+      }
+      if (left.year == right.year) {
+        if (left.month == right.month) {
+          return 0;
+        }
+        return left.month < right.month ? -1 : 1;
+      }
+      return left.year < right.year ? -1 : 1;
+    }
+  }
+
+  private static Boolean isAllowedPlanMonth(
+    Integer year,
+    Integer month,
+    List<PlanMonthRef> allowedMonths
+  ) {
+    if (year == null || month == null || allowedMonths == null) {
+      return false;
+    }
+    for (PlanMonthRef allowed : allowedMonths) {
+      if (allowed != null && allowed.year == year && allowed.month == month) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static void applyWindowContext(PlanningContext target, PlanningContext windowCtx) {
+    target.windowOpen = windowCtx.windowOpen;
+    target.windowBypassEnabled = windowCtx.windowBypassEnabled;
+    target.nextWindowOpenDate = windowCtx.nextWindowOpenDate;
+    target.earliestPlanDate = windowCtx.earliestPlanDate;
+    target.windowStartDay = windowCtx.windowStartDay;
+    target.windowEndDay = windowCtx.windowEndDay;
+    target.windowLabel = windowCtx.windowLabel;
+    target.allowedPlanMonths = windowCtx.allowedPlanMonths;
+  }
+
+  private static PlanningContext buildPlanMonthContext(
+    Integer planYear,
+    Integer planMonth,
+    PlanningContext windowCtx,
+    Id userId
+  ) {
+    PlanningContext ctx = buildPlanningContextForPlanMonth(planYear, planMonth);
+    applyWindowContext(ctx, windowCtx);
+    VisitPlanRepOffDaysService.applyToPlanningContext(ctx, userId);
+    return ctx;
   }
 
   private static String formatPlanningWindowLabel(PlanningWindowSettings window) {

@@ -60,12 +60,10 @@
                     </div>
                 </template>
 
-                <template lwc:if={isReadOnly}>
-                    <template lwc:if={context.windowOpen}>
-                        <div class="planner-readonly-banner">
-                            This plan is read-only while awaiting approval or after approval.
-                        </div>
-                    </template>
+                <template lwc:if={showReadOnlyBanner}>
+                    <div class="planner-readonly-banner">
+                        {readOnlyBannerMessage}
+                    </div>
                 </template>
 
                 <div class="planner-body">
@@ -196,6 +194,7 @@
                                             alternative-text="Previous month"
                                             title="Previous month"
                                             onclick={handlePreviousMonth}
+                                            disabled={cannotGoPreviousMonth}
                                         ></lightning-button-icon>
                                         <div class="calendar-toolbar-label">{calendarTitle}</div>
                                         <lightning-button-icon
@@ -203,6 +202,7 @@
                                             alternative-text="Next month"
                                             title="Next month"
                                             onclick={handleNextMonth}
+                                            disabled={cannotGoNextMonth}
                                         ></lightning-button-icon>
                                     </div>
                                     <div class="calendar-toolbar-hint">

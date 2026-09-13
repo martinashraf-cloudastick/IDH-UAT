@@ -177,9 +177,53 @@ export default class VisitMonthlyPlanning extends LightningElement {
         return 'Accounts — drag to calendar';
     }
 
+    get allowedPlanMonths() {
+        return this.context?.allowedPlanMonths || [];
+    }
+
+    get navigablePlanMonths() {
+        const browseable = this.context?.browseablePlanMonths;
+        if (browseable && browseable.length > 0) {
+            return browseable;
+        }
+        return this.allowedPlanMonths;
+    }
+
+    get currentPlanMonthIndex() {
+        const year = this.context?.planYear;
+        const month = this.context?.planMonth;
+        if (!year || !month) {
+            return -1;
+        }
+        return this.navigablePlanMonths.findIndex(
+            (entry) => Number(entry.year) === Number(year) && Number(entry.month) === Number(month)
+        );
+    }
+
+    get canGoPreviousMonth() {
+        return this.currentPlanMonthIndex > 0;
+    }
+
+    get canGoNextMonth() {
+        const index = this.currentPlanMonthIndex;
+        return index >= 0 && index < this.navigablePlanMonths.length - 1;
+    }
+
+    get cannotGoPreviousMonth() {
+        return !this.canGoPreviousMonth;
+    }
+
+    get cannotGoNextMonth() {
+        return !this.canGoNextMonth;
+    }
+
     get planHeader() {
-        if (!this.context || !this.context.planMonthLabel) {
+        if (!this.context?.planMonthLabel) {
             return 'Monthly Visit Planning';
+        }
+        if (this.allowedPlanMonths.length > 1) {
+            const labels = this.allowedPlanMonths.map((entry) => entry.label).join(' and ');
+            return `Plan visits for ${labels}`;
         }
         return `Plan visits for ${this.context.planMonthLabel}`;
     }
@@ -190,9 +234,15 @@ export default class VisitMonthlyPlanning extends LightningElement {
 
     get calendarToolbarHint() {
         if (this.canEdit) {
+            if (this.allowedPlanMonths.length > 1) {
+                return 'Use the arrows to switch between planning months. Drop accounts onto working days and choose a visit time. Grayed-out days are the rep\'s days off.';
+            }
             return 'Drop accounts onto working days and choose a visit time. Grayed-out days are the rep\'s days off. Drag visits back to the account list to remove them, or drag visits to reschedule.';
         }
-        return 'View-only mode. Use the arrows to browse other months.';
+        if (this.navigablePlanMonths.length > 1) {
+            return 'View-only mode. Use the arrows to browse past plans and planning window months.';
+        }
+        return 'View-only mode.';
     }
 
     get isViewingOtherMonth() {
@@ -209,6 +259,26 @@ export default class VisitMonthlyPlanning extends LightningElement {
 
     get isReadOnly() {
         return !this.canEdit;
+    }
+
+    get readOnlyBannerMessage() {
+        if (this.isLoading || !this.isReadOnly) {
+            return null;
+        }
+        if (this.context.isActivePlanningMonth === false) {
+            return 'Only months in the current planning window can be edited. Use the arrows to browse other months.';
+        }
+        if (this.planStatus === 'Submitted') {
+            return 'This plan has been submitted and is awaiting manager approval.';
+        }
+        if (this.planStatus === 'Approved') {
+            return 'This plan has been approved and is read-only.';
+        }
+        return null;
+    }
+
+    get showReadOnlyBanner() {
+        return !!this.readOnlyBannerMessage;
     }
 
     get showActions() {
@@ -752,17 +822,20 @@ export default class VisitMonthlyPlanning extends LightningElement {
     }
 
     async shiftSelectedMonth(delta) {
-        const year = this.selectedPlanYear ?? this.context?.planYear;
-        const month = this.selectedPlanMonth ?? this.context?.planMonth;
-        if (!year || !month) {
+        const currentIndex = this.currentPlanMonthIndex;
+        if (currentIndex < 0) {
+            return;
+        }
+        const nextIndex = currentIndex + delta;
+        if (nextIndex < 0 || nextIndex >= this.navigablePlanMonths.length) {
             return;
         }
         if (this.canEdit && this.isDirty) {
             await this.flushAutoSave({ silent: true });
         }
-        const date = new Date(year, month - 1 + delta, 1);
-        this.selectedPlanYear = date.getFullYear();
-        this.selectedPlanMonth = date.getMonth() + 1;
+        const targetMonth = this.navigablePlanMonths[nextIndex];
+        this.selectedPlanYear = targetMonth.year;
+        this.selectedPlanMonth = targetMonth.month;
         this.isLoading = true;
     }
 
@@ -925,6 +998,8 @@ export default class VisitMonthlyPlanning extends LightningElement {
         try {
             this.planId = await saveDraftPlan({
                 planId: this.planId,
+                planYear: this.context.planYear,
+                planMonth: this.context.planMonth,
                 lines: this.buildLineInputs()
             });
             this.isDirty = false;
@@ -969,6 +1044,8 @@ export default class VisitMonthlyPlanning extends LightningElement {
             this.isSaving = true;
             this.planId = await submitPlan({
                 planId: this.planId,
+                planYear: this.context.planYear,
+                planMonth: this.context.planMonth,
                 lines: this.buildScheduledLineInputs()
             });
             const cacheKey = this.getCacheKey();
