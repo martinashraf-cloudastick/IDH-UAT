@@ -34,6 +34,55 @@ private class VisitPlanNotificationServiceTest {
   }
 
   @IsTest
+  static void notifyRepOnRejection_runsWithRepEmail() {
+    Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+    String token = String.valueOf(Math.abs(Crypto.getRandomInteger()));
+
+    User manager = new User(
+      Alias = ('mgr' + token).left(8),
+      Email = 'mgrrej' + token + '@test.com',
+      LastName = 'Manager',
+      ProfileId = p.Id,
+      UserName = 'mgrrej' + token + '@test.com',
+      External_Id__c = 'MGRREJ_' + token,
+      EmailEncodingKey = 'UTF-8',
+      LanguageLocaleKey = 'en_US',
+      LocaleSidKey = 'en_US',
+      TimeZoneSidKey = 'America/Los_Angeles'
+    );
+    insert manager;
+
+    User rep = new User(
+      Alias = ('rep' + token).left(8),
+      Email = 'reprej' + token + '@test.com',
+      LastName = 'Rep',
+      ProfileId = p.Id,
+      UserName = 'reprej' + token + '@test.com',
+      External_Id__c = 'REPREJ_' + token,
+      ManagerId = manager.Id,
+      EmailEncodingKey = 'UTF-8',
+      LanguageLocaleKey = 'en_US',
+      LocaleSidKey = 'en_US',
+      TimeZoneSidKey = 'America/Los_Angeles'
+    );
+    insert rep;
+
+    Visit_Plan__c plan = new Visit_Plan__c(
+      User__c = rep.Id,
+      Manager__c = manager.Id,
+      Plan_Year__c = 2026,
+      Plan_Month__c = 10,
+      Status__c = 'Rejected',
+      Rejection_Reason__c = 'Please reschedule visits'
+    );
+    insert plan;
+
+    Test.startTest();
+    VisitPlanNotificationService.notifyRepOnRejection(plan.Id, 'Please reschedule visits');
+    Test.stopTest();
+  }
+
+  @IsTest
   static void notifyRepOnApproval_runsWithRepEmail() {
     Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
     String token = String.valueOf(Math.abs(Crypto.getRandomInteger()));

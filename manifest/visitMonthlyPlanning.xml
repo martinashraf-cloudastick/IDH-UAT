@@ -7,17 +7,30 @@
         <members>VisitMonthlyPlanningController</members>
         <members>VisitMonthlyPlanningService</members>
         <members>VisitMonthlyPlanningTest</members>
+        <members>VisitPlanAccountRowBuilder</members>
         <members>VisitPlanApprovalController</members>
         <members>VisitPlanApprovalService</members>
+        <members>VisitPlanEmailQueueable</members>
+        <members>VisitPlanMagoRepOverlay</members>
         <members>VisitPlanMagoService</members>
         <members>VisitPlanMagoServiceTest</members>
+        <members>VisitPlanMagoSnapshotService</members>
+        <members>VisitPlanNotificationService</members>
+        <members>VisitPlanNotificationServiceTest</members>
+        <members>VisitPlanRepOffDaysService</members>
+        <members>VisitPlanRepOffDaysServiceTest</members>
         <name>ApexClass</name>
     </types>
     <types>
         <members>Assigned_User_Visits__c</members>
         <members>Visit_Plan__c</members>
         <members>Visit_Plan_Item__c</members>
+        <members>Visit_Planning_Settings__c</members>
         <name>CustomObject</name>
+    </types>
+    <types>
+        <members>Visit_Plan_Update</members>
+        <name>CustomNotificationType</name>
     </types>
     <types>
         <members>visitMonthlyPlanning</members>
@@ -36,6 +49,7 @@
     </types>
     <types>
         <members>Visit_Monthly_Planning</members>
+        <members>Visit_Plan_Manager_Review</members>
         <name>PermissionSet</name>
     </types>
     <version>62.0</version>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomNotificationType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customNotifTypeName>Visit Plan Update</customNotifTypeName>
+    <description>Notifies reps and managers about visit plan submit, approve, and reject actions.</description>
+    <desktop>true</desktop>
+    <masterLabel>Visit Plan Update</masterLabel>
+    <mobile>true</mobile>
+</CustomNotificationType>

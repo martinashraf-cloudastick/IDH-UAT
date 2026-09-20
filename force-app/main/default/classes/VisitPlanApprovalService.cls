@@ -29,19 +29,19 @@ public with sharing class VisitPlanApprovalService {
     for (Visit_Plan__c plan : [
       SELECT
         Id,
-        Submitted_Date__c,
+        LastModifiedDate,
         Plan_Year__c,
         Plan_Month__c,
         User__r.Name,
         (SELECT Id FROM Visit_Plan_Items__r)
       FROM Visit_Plan__c
       WHERE Manager__c = :managerId AND Status__c = 'Submitted'
-      ORDER BY Submitted_Date__c ASC NULLS LAST
+      ORDER BY LastModifiedDate ASC NULLS LAST
     ]) {
       PlanSummary summary = new PlanSummary();
       summary.planId = plan.Id;
       summary.repName = plan.User__r.Name;
-      summary.submittedDate = plan.Submitted_Date__c;
+      summary.submittedDate = plan.LastModifiedDate;
       summary.itemCount = plan.Visit_Plan_Items__r != null ? plan.Visit_Plan_Items__r.size() : 0;
       Date planMonth = Date.newInstance(
         Integer.valueOf(plan.Plan_Year__c),
@@ -266,6 +266,7 @@ public with sharing class VisitPlanApprovalService {
     plan.Status__c = 'Rejected';
     plan.Rejection_Reason__c = rejectionReason;
     update plan;
+    VisitPlanNotificationService.notifyRepOnRejection(plan.Id, rejectionReason);
   }
 
   private static void assertCanReviewPlan(Visit_Plan__c plan) {

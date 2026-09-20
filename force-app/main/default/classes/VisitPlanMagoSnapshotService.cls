@@ -4,6 +4,13 @@
  */
 public without sharing class VisitPlanMagoSnapshotService {
 
+  private class MagoRecomputeBatch {
+    public Map<Id, VisitPlanMagoService.MagoAccountKey> keysByAuv;
+    public String repCompany;
+    public Map<String, VisitPlanMagoService.BrandRevenueTotals> currentTotals;
+    public Map<String, VisitPlanMagoService.BrandRevenueTotals> priorTotals;
+  }
+
   public static void ensureMagoOnRows(
     Id planId,
     Id repUserId,
@@ -17,6 +24,7 @@ public without sharing class VisitPlanMagoSnapshotService {
 
     Map<Id, Visit_Plan_Item__c> itemsByAuv = loadItemsByAuv(planId);
     List<Visit_Plan_Item__c> toUpsert = new List<Visit_Plan_Item__c>();
+    MagoRecomputeBatch magoBatch = null;
 
     for (VisitMonthlyPlanningService.AccountPlanningRow row : rows) {
       applyStoredMago(row, itemsByAuv.get(row.assignedUserVisitsId));
@@ -38,7 +46,10 @@ public without sharing class VisitPlanMagoSnapshotService {
         continue;
       }
 
-      recomputeRowMago(row, repUserId, viewYear, viewMonth);
+      if (magoBatch == null) {
+        magoBatch = buildMagoRecomputeBatch(repUserId, viewYear, viewMonth);
+      }
+      recomputeRowMago(row, magoBatch);
       if (isMagoMissing(row)) {
         continue;
       }
@@ -64,54 +75,69 @@ public without sharing class VisitPlanMagoSnapshotService {
 
     List<VisitMonthlyPlanningService.AccountPlanningRow> rows =
       VisitMonthlyPlanningService.buildAccountPlanningRowsForUser(repUserId, viewYear, viewMonth, planId);
-    ensureMagoOnRows(planId, repUserId, viewYear, viewMonth, rows);
+    List<VisitMonthlyPlanningService.AccountPlanningRow> scheduledRows =
+      new List<VisitMonthlyPlanningService.AccountPlanningRow>();
+    for (VisitMonthlyPlanningService.AccountPlanningRow row : rows) {
+      if (row != null && String.isNotBlank(row.plannedDate)) {
+        scheduledRows.add(row);
+      }
+    }
+    ensureMagoOnRows(planId, repUserId, viewYear, viewMonth, scheduledRows);
   }
 
-  private static void recomputeRowMago(
-    VisitMonthlyPlanningService.AccountPlanningRow row,
+  private static MagoRecomputeBatch buildMagoRecomputeBatch(
     Id repUserId,
     Integer viewYear,
     Integer viewMonth
   ) {
-    Map<Id, VisitPlanMagoService.MagoAccountKey> keysByAuv =
-      VisitPlanMagoService.getMagoAccountKeysByAuv(repUserId);
-    VisitPlanMagoService.MagoAccountKey key = keysByAuv.get(row.assignedUserVisitsId);
+    MagoRecomputeBatch batch = new MagoRecomputeBatch();
+    batch.keysByAuv = VisitPlanMagoService.getMagoAccountKeysByAuv(repUserId);
+    batch.repCompany = VisitPlanMagoService.getRepCompanyForMago(repUserId);
+    Date magoCurrentMonth = Date.newInstance(viewYear, viewMonth, 1).addMonths(-1);
+    Date magoPriorMonth = magoCurrentMonth.addMonths(-1);
+    batch.currentTotals = VisitPlanMagoService.aggregateForManagerReview(
+      batch.keysByAuv,
+      magoCurrentMonth.year(),
+      magoCurrentMonth.month()
+    );
+    batch.priorTotals = VisitPlanMagoService.aggregateForManagerReview(
+      batch.keysByAuv,
+      magoPriorMonth.year(),
+      magoPriorMonth.month()
+    );
+    return batch;
+  }
+
+  private static void recomputeRowMago(
+    VisitMonthlyPlanningService.AccountPlanningRow row,
+    MagoRecomputeBatch batch
+  ) {
+    if (row == null || batch == null || batch.keysByAuv == null) {
+      return;
+    }
+
+    VisitPlanMagoService.MagoAccountKey key = batch.keysByAuv.get(row.assignedUserVisitsId);
     if (key == null) {
       return;
     }
 
-    String repCompany = VisitPlanMagoService.getRepCompanyForMago(repUserId);
-    String regionForMago = key.externalIdCleanRegion;
-    String accountTypeForMago = key.accountType;
-    String extKey = VisitPlanMagoService.normalizeExtId(regionForMago);
-
-    Date magoCurrentMonth = Date.newInstance(viewYear, viewMonth, 1).addMonths(-1);
-    Date magoPriorMonth = magoCurrentMonth.addMonths(-1);
-    Map<String, VisitPlanMagoService.BrandRevenueTotals> currentTotals =
-      VisitPlanMagoService.aggregateForManagerReview(
-        keysByAuv,
-        magoCurrentMonth.year(),
-        magoCurrentMonth.month()
-      );
-    Map<String, VisitPlanMagoService.BrandRevenueTotals> priorTotals =
-      VisitPlanMagoService.aggregateForManagerReview(
-        keysByAuv,
-        magoPriorMonth.year(),
-        magoPriorMonth.month()
-      );
-
-    VisitPlanMagoService.BrandRevenueTotals current = extKey != null && currentTotals.containsKey(extKey)
-      ? currentTotals.get(extKey)
+    String extKey = VisitPlanMagoService.normalizeExtId(key.externalIdCleanRegion);
+    VisitPlanMagoService.BrandRevenueTotals current = extKey != null &&
+      batch.currentTotals != null &&
+      batch.currentTotals.containsKey(extKey)
+      ? batch.currentTotals.get(extKey)
       : new VisitPlanMagoService.BrandRevenueTotals();
-    VisitPlanMagoService.BrandRevenueTotals prior = extKey != null && priorTotals.containsKey(extKey)
-      ? priorTotals.get(extKey)
+    VisitPlanMagoService.BrandRevenueTotals prior = extKey != null &&
+      batch.priorTotals != null &&
+      batch.priorTotals.containsKey(extKey)
+      ? batch.priorTotals.get(extKey)
       : new VisitPlanMagoService.BrandRevenueTotals();
 
     row.mago = VisitPlanMagoService.computeGrowth(current, prior);
     row.priorityGrowth = VisitPlanMagoService.computePriorityGrowth(
       row.mago,
-      repCompany,
-      accountTypeForMago
+      batch.repCompany,
+      key.accountType
     );
     row.magoDisplayLabel = VisitPlanMagoService.formatMagoDisplay(row.priorityGrowth);
   }

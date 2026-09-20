@@ -3,6 +3,9 @@
  */
 public without sharing class VisitPlanNotificationService {
 
+  private static final String NOTIF_TYPE_DEV_NAME = 'Visit_Plan_Update';
+  private static final String FALLBACK_NOTIF_TYPE_DEV_NAME = 'Notification';
+
   public static void notifyManagerOnSubmit(Id planId) {
     if (planId == null) {
       return;
@@ -36,10 +39,66 @@ public without sharing class VisitPlanNotificationService {
         buildRecordUrl(planId);
 
       sendEmailToUser(plan.Manager__c, subject, body);
+      sendCustomNotification(
+        plan.Manager__c,
+        'Visit plan submitted',
+        repName + ' submitted a visit plan for ' + monthLabel + '.',
+        planId
+      );
     } catch (Exception e) {
       System.debug(
         LoggingLevel.WARN,
         'Visit plan manager submit notification failed: ' + e.getMessage()
+      );
+    }
+  }
+
+  public static void notifyRepOnRejection(Id planId, String rejectionReason) {
+    if (planId == null) {
+      return;
+    }
+    try {
+      Visit_Plan__c plan = loadPlan(planId);
+      if (plan == null || plan.User__c == null) {
+        return;
+      }
+
+      if (plan.User__r == null || String.isBlank(plan.User__r.Email)) {
+        return;
+      }
+
+      String monthLabel = formatPlanMonth(plan);
+      String managerName = plan.Manager__r != null &&
+        String.isNotBlank(plan.Manager__r.Name)
+        ? plan.Manager__r.Name
+        : 'Your manager';
+      String reason = String.isNotBlank(rejectionReason)
+        ? rejectionReason.trim()
+        : 'No reason was provided.';
+      String subject = 'Your visit plan for ' + monthLabel + ' was rejected';
+      String body =
+        'Your visit plan for ' +
+        monthLabel +
+        ' was rejected by ' +
+        managerName +
+        '.\n\n' +
+        'Reason:\n' +
+        reason +
+        '\n\n' +
+        'Open Monthly Visit Planning in IDH Sales to update your plan and submit again.\n' +
+        buildRecordUrl(planId);
+
+      sendEmailToUser(plan.User__c, subject, body);
+      sendCustomNotification(
+        plan.User__c,
+        'Visit plan rejected',
+        'Your visit plan for ' + monthLabel + ' was rejected by ' + managerName + '.',
+        planId
+      );
+    } catch (Exception e) {
+      System.debug(
+        LoggingLevel.WARN,
+        'Visit plan rep rejection notification failed: ' + e.getMessage()
       );
     }
   }
@@ -78,6 +137,12 @@ public without sharing class VisitPlanNotificationService {
         buildRecordUrl(planId);
 
       sendEmailToUser(plan.User__c, subject, body);
+      sendCustomNotification(
+        plan.User__c,
+        'Visit plan approved',
+        'Your visit plan for ' + monthLabel + ' was approved by ' + approverName + '.',
+        planId
+      );
     } catch (Exception e) {
       System.debug(
         LoggingLevel.WARN,
@@ -133,8 +198,64 @@ public without sharing class VisitPlanNotificationService {
     return URL.getOrgDomainUrl().toExternalForm() + '/' + String.valueOf(planId);
   }
 
+  public static User resolveEmailSenderUser() {
+    List<User> senders = [
+      SELECT Id
+      FROM User
+      WHERE
+        IsActive = TRUE
+        AND Email != NULL
+        AND (NOT Email LIKE '%.invalid')
+        AND Profile.Name = 'System Administrator'
+      ORDER BY LastModifiedDate DESC
+      LIMIT 1
+    ];
+    return senders.isEmpty() ? null : senders[0];
+  }
+
+  private static Boolean hasDeliverableEmail(String email) {
+    return String.isNotBlank(email) && !email.trim().toLowerCase().endsWith('.invalid');
+  }
+
   private static void sendEmailToUser(Id userId, String subject, String plainBody) {
-    if (userId == null) {
+    if (userId == null || !canSendEmailToUser(userId)) {
+      return;
+    }
+    if (shouldDelegateEmailSend()) {
+      System.enqueueJob(new VisitPlanEmailQueueable(userId, subject, plainBody));
+      return;
+    }
+    sendEmailNow(userId, subject, plainBody);
+  }
+
+  private static Boolean canSendEmailToUser(Id userId) {
+    List<User> recipients = [
+      SELECT Email
+      FROM User
+      WHERE Id = :userId
+      LIMIT 1
+    ];
+    return !recipients.isEmpty() && hasDeliverableEmail(recipients[0].Email);
+  }
+
+  private static Boolean shouldDelegateEmailSend() {
+    if (![SELECT IsSandbox FROM Organization LIMIT 1].IsSandbox) {
+      return false;
+    }
+    List<User> currentUsers = [
+      SELECT Email
+      FROM User
+      WHERE Id = :UserInfo.getUserId()
+      LIMIT 1
+    ];
+    if (currentUsers.isEmpty()) {
+      return true;
+    }
+    return !hasDeliverableEmail(currentUsers[0].Email);
+  }
+
+  public static void sendEmailNow(Id userId, String subject, String plainBody) {
+    if (userId == null || !canSendEmailToUser(userId)) {
       return;
     }
     Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
@@ -143,6 +264,63 @@ public without sharing class VisitPlanNotificationService {
     mail.setSubject(subject);
     mail.setPlainTextBody(plainBody);
     mail.setSaveAsActivity(false);
-    Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
+    mail.setUseSignature(false);
+    Messaging.SendEmailResult[] results = Messaging.sendEmail(
+      new List<Messaging.SingleEmailMessage>{ mail }
+    );
+    for (Messaging.SendEmailResult result : results) {
+      if (!result.isSuccess()) {
+        for (Database.Error error : result.getErrors()) {
+          System.debug(
+            LoggingLevel.WARN,
+            'Visit plan email failed: ' + error.getStatusCode() + ' - ' + error.getMessage()
+          );
+        }
+      }
+    }
+  }
+
+  private static void sendCustomNotification(
+    Id userId,
+    String title,
+    String body,
+    Id targetId
+  ) {
+    Id notifTypeId = resolveNotificationTypeId();
+    if (notifTypeId == null || userId == null || targetId == null) {
+      return;
+    }
+    try {
+      Messaging.CustomNotification notification = new Messaging.CustomNotification();
+      notification.setTitle(title);
+      notification.setBody(body);
+      notification.setNotificationTypeId(notifTypeId);
+      notification.setTargetId(targetId);
+      notification.send(new Set<String>{ userId });
+    } catch (Exception e) {
+      System.debug(
+        LoggingLevel.WARN,
+        'Visit plan custom notification failed: ' + e.getMessage()
+      );
+    }
+  }
+
+  private static Id resolveNotificationTypeId() {
+    List<CustomNotificationType> types = [
+      SELECT Id
+      FROM CustomNotificationType
+      WHERE DeveloperName = :NOTIF_TYPE_DEV_NAME
+      LIMIT 1
+    ];
+    if (!types.isEmpty()) {
+      return types[0].Id;
+    }
+    types = [
+      SELECT Id
+      FROM CustomNotificationType
+      WHERE DeveloperName = :FALLBACK_NOTIF_TYPE_DEV_NAME
+      LIMIT 1
+    ];
+    return types.isEmpty() ? null : types[0].Id;
   }
 }

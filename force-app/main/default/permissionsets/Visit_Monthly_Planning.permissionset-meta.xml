@@ -4,10 +4,6 @@
     <hasActivationRequired>false</hasActivationRequired>
     <label>Visit Monthly Planning</label>
     <applicationVisibilities>
-        <application>IDH_Sales_Field</application>
-        <visible>true</visible>
-    </applicationVisibilities>
-    <applicationVisibilities>
         <application>IDH_Sales</application>
         <visible>true</visible>
     </applicationVisibilities>

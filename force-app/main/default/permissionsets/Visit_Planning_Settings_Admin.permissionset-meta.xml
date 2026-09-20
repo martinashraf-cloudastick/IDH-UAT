@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Edit org-level Visit Planning Settings (planning window days and bypass flag).</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Visit Planning Settings Admin</label>
+    <customSettingAccesses>
+        <enabled>true</enabled>
+        <name>Visit_Planning_Settings__c</name>
+    </customSettingAccesses>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Visit_Planning_Settings__c.Bypass_Planning_Window__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Visit_Planning_Settings__c.Window_End_Day__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Visit_Planning_Settings__c.Window_Start_Day__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+</PermissionSet>

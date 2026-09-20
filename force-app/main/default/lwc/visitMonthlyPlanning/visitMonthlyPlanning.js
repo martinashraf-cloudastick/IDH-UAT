@@ -432,6 +432,9 @@ export default class VisitMonthlyPlanning extends LightningElement {
         if (value === null || value === undefined) {
             return 'N/A';
         }
+        if (Number(value) >= 999999) {
+            return 'N/A';
+        }
         return `${(Number(value) * 100).toFixed(1)}%`;
     }
 
