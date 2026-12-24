@@ -10,6 +10,8 @@
         <members>VisitPlanAccountRowBuilder</members>
         <members>VisitPlanApprovalController</members>
         <members>VisitPlanApprovalService</members>
+        <members>VisitPlanApprovalVisitQueueable</members>
+        <members>VisitPlanApprovalVisitQueueableTest</members>
         <members>VisitPlanEmailQueueable</members>
         <members>VisitPlanMagoRepOverlay</members>
         <members>VisitPlanMagoService</members>

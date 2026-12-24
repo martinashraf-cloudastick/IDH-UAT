@@ -109,7 +109,6 @@ public with sharing class VisitPlanApprovalService {
       throw new AuraHandledException('Only submitted plans can be approved.');
     }
 
-    User rep = [SELECT Id FROM User WHERE Id = :plan.User__c LIMIT 1];
     List<Visit_Plan_Item__c> items = [
       SELECT Id, Account__c, Planned_Date__c
       FROM Visit_Plan_Item__c
@@ -119,14 +118,67 @@ public with sharing class VisitPlanApprovalService {
       throw new AuraHandledException('This plan has no visit dates to approve.');
     }
 
-    validateNoDuplicateVisits(rep.Id, items);
+    validateNoDuplicateVisits(plan.User__c, items);
+
+    insertPlannedVisitsForApprovedPlan(
+      planId,
+      plan.User__c,
+      plan.Manager__c,
+      UserInfo.getUserId()
+    );
+
+    plan.Status__c = 'Approved';
+    plan.Approved_Date__c = System.now();
+    plan.Approved_By__c = UserInfo.getUserId();
+    update plan;
+    VisitPlanNotificationService.notifyRepOnApproval(plan.Id);
+  }
+
+  /**
+   * Creates Visit__c rows for an approved plan. Skips insert (no exception) when no active
+   * user can own the records — used by VisitPlanApprovalVisitQueueable after manager approval.
+   */
+  public static void insertPlannedVisitsForApprovedPlan(Id planId) {
+    Visit_Plan__c plan = [
+      SELECT Id, Status__c, User__c, Manager__c, Approved_By__c
+      FROM Visit_Plan__c
+      WHERE Id = :planId
+      LIMIT 1
+    ];
+    if (plan.Status__c != 'Submitted' && plan.Status__c != 'Approved') {
+      return;
+    }
+
+    Id approverId = plan.Approved_By__c != null ? plan.Approved_By__c : UserInfo.getUserId();
+    insertPlannedVisitsForApprovedPlan(planId, plan.User__c, plan.Manager__c, approverId);
+  }
+
+  private static void insertPlannedVisitsForApprovedPlan(
+    Id planId,
+    Id repUserId,
+    Id managerId,
+    Id approvedById
+  ) {
+    Id visitOwnerId = resolveVisitOwnerId(repUserId, managerId, approvedById);
+    if (visitOwnerId == null) {
+      return;
+    }
+
+    List<Visit_Plan_Item__c> items = [
+      SELECT Id, Account__c, Planned_Date__c
+      FROM Visit_Plan_Item__c
+      WHERE Visit_Plan__c = :planId AND Planned_Date__c != NULL
+    ];
+    if (items.isEmpty()) {
+      return;
+    }
 
     List<Visit__c> visitsToInsert = new List<Visit__c>();
     for (Visit_Plan_Item__c item : items) {
       visitsToInsert.add(
         new Visit__c(
-          OwnerId = rep.Id,
-          Assigned_To__c = rep.Id,
+          OwnerId = visitOwnerId,
+          Assigned_To__c = repUserId,
           Account__c = item.Account__c,
           Visit_Type__c = 'Planned (Automatically)',
           Visit_Date__c = DateTime.newInstanceGmt(
@@ -143,12 +195,29 @@ public with sharing class VisitPlanApprovalService {
     }
 
     new VisitInserter().insertPlannedVisits(visitsToInsert);
+  }
 
-    plan.Status__c = 'Approved';
-    plan.Approved_Date__c = System.now();
-    plan.Approved_By__c = UserInfo.getUserId();
-    update plan;
-    VisitPlanNotificationService.notifyRepOnApproval(plan.Id);
+  @TestVisible
+  private static Id resolveVisitOwnerId(Id repUserId, Id managerId, Id approvedById) {
+    if (repUserId != null) {
+      User rep = [SELECT IsActive FROM User WHERE Id = :repUserId LIMIT 1];
+      if (rep.IsActive) {
+        return repUserId;
+      }
+    }
+    if (managerId != null) {
+      User manager = [SELECT IsActive FROM User WHERE Id = :managerId LIMIT 1];
+      if (manager.IsActive) {
+        return managerId;
+      }
+    }
+    if (approvedById != null) {
+      User approver = [SELECT IsActive FROM User WHERE Id = :approvedById LIMIT 1];
+      if (approver.IsActive) {
+        return approvedById;
+      }
+    }
+    return null;
   }
 
   public static void updatePlanItems(
