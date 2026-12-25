@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>VisitPlanApprovalController</members>
+        <members>VisitPlanApprovalControllerTest</members>
+        <members>VisitPlanApprovalService</members>
+        <members>VisitPlanApprovalVisitQueueable</members>
+        <members>VisitPlanApprovalVisitQueueableTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Visit_Plan__c.Approved_By__c</members>
+        <members>Visit_Plan__c.Manager__c</members>
+        <members>Visit_Plan__c.Rejection_Reason__c</members>
+        <members>Visit_Plan__c.User__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>visitPlanManagerReview</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <version>62.0</version>
+</Package>

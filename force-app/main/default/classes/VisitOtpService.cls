@@ -152,11 +152,6 @@ public with sharing class VisitOtpService {
         result.allowed = true;
         result.message = '';
 
-        if (config.geofenceEnabled != true) {
-            result.message = 'Geofence disabled.';
-            return result;
-        }
-
         Visit__c visit = [
             SELECT Id, Geofence_Bypass__c,
                    Account__r.ShippingLatitude, Account__r.ShippingLongitude
@@ -164,28 +159,34 @@ public with sharing class VisitOtpService {
             WHERE Id = :visitId
             LIMIT 1
         ];
-        if (visit.Geofence_Bypass__c == true) {
-            result.message = 'Geofence bypassed for this visit.';
-            return result;
-        }
 
         Decimal baseRadiusKm = config.geofenceRadiusKm != null ? config.geofenceRadiusKm : 0;
         Decimal toleranceKm = config.geofenceToleranceKm != null ? config.geofenceToleranceKm : 0;
         result.effectiveRadiusKm = baseRadiusKm + toleranceKm;
 
-        if (baseRadiusKm <= 0) {
-            result.message = 'Geofence disabled.';
-            return result;
-        }
-
         if (distanceMi == null && userLatitude != null && userLongitude != null) {
-            Decimal accountLat = visit.Account__r.ShippingLatitude;
-            Decimal accountLon = visit.Account__r.ShippingLongitude;
+            Decimal accountLat = visit.Account__r == null ? null : visit.Account__r.ShippingLatitude;
+            Decimal accountLon = visit.Account__r == null ? null : visit.Account__r.ShippingLongitude;
             if (accountLat != null && accountLon != null) {
                 Location userLocation = Location.newInstance(userLatitude, userLongitude);
                 Location accountLocation = Location.newInstance(accountLat, accountLon);
                 distanceMi = Location.getDistance(userLocation, accountLocation, 'mi');
             }
+        }
+
+        if (distanceMi != null) {
+            result.distanceMi = distanceMi;
+            result.distanceKm = distanceMi * MILES_TO_KM;
+        }
+
+        Boolean geofenceOn = config.geofenceEnabled == true && baseRadiusKm > 0;
+        if (!geofenceOn) {
+            result.message = 'Geofence disabled.';
+            return result;
+        }
+        if (visit.Geofence_Bypass__c == true) {
+            result.message = 'Geofence bypassed for this visit.';
+            return result;
         }
 
         if (distanceMi == null) {
@@ -197,9 +198,6 @@ public with sharing class VisitOtpService {
             result.message = 'Account location unavailable. Continuing check-in.';
             return result;
         }
-
-        result.distanceMi = distanceMi;
-        result.distanceKm = distanceMi * MILES_TO_KM;
 
         if (result.distanceKm > result.effectiveRadiusKm) {
             result.allowed = false;

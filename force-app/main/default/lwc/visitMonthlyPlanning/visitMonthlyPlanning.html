@@ -1,4 +1,5 @@
 <template>
+    <div class="account-drag-ghost" data-drag-ghost role="presentation"></div>
     <lightning-card title="Visit Monthly Planning" icon-name="standard:event">
         <div class="planner-shell">
             <div class="planner-toolbar">
@@ -13,12 +14,12 @@
                     <template lwc:if={showSaveStatus}>
                         <span class="planner-save-status" role="status">{saveStatusLabel}</span>
                     </template>
-                    <template lwc:if={showActions}>
+                    <template lwc:if={showSubmitButton}>
                         <lightning-button
                             variant="brand"
-                            label="Submit for Approval"
+                            label={submitButtonLabel}
                             onclick={handleSubmit}
-                            disabled={isSaving}
+                            disabled={isSubmitting}
                         ></lightning-button>
                     </template>
                 </div>
@@ -28,7 +29,7 @@
                 <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
             </template>
 
-            <template lwc:else>
+            <template lwc:elseif={hasPlanningContext}>
                 <template lwc:if={planningWindowTestModeMessage}>
                     <div class="planner-testmode-banner" role="status">
                         <lightning-icon
@@ -63,6 +64,56 @@
                 <template lwc:if={showReadOnlyBanner}>
                     <div class="planner-readonly-banner">
                         {readOnlyBannerMessage}
+                    </div>
+                </template>
+
+                <template lwc:if={showAddOnlyBanner}>
+                    <div class="planner-readonly-banner planner-addonly-banner" role="status">
+                        {addOnlyBannerMessage}
+                    </div>
+                </template>
+
+                <template lwc:if={showTapScheduleBanner}>
+                    <div class="planner-tap-schedule-banner" role="status">
+                        {tapScheduleBannerMessage}
+                    </div>
+                </template>
+
+                <template lwc:if={showPendingMoveBanner}>
+                    <div class="planner-pending-move-banner" role="status">
+                        <span>{pendingMoveBannerMessage}</span>
+                        <lightning-button
+                            variant="base"
+                            label="Cancel"
+                            onclick={handleCancelPendingMove}
+                            class="planner-pending-move-cancel"
+                        ></lightning-button>
+                    </div>
+                </template>
+
+                <template lwc:if={showMinimumVisitRequirement}>
+                    <div
+                        class={minimumVisitBannerClass}
+                        role="status"
+                        aria-live="polite"
+                    >
+                        <lightning-icon
+                            icon-name={minimumVisitBannerIcon}
+                            size="small"
+                            alternative-text="Minimum visits"
+                            class="planner-minimum-banner-icon"
+                        ></lightning-icon>
+                        <div class="planner-minimum-banner-copy">
+                            <p class="planner-minimum-banner-title">
+                                {minimumVisitRequirementTitle}
+                            </p>
+                            <p class="planner-minimum-banner-message">
+                                {minimumVisitRequirementDetail}
+                            </p>
+                            <p class="planner-minimum-banner-progress">
+                                {minimumVisitRequirementProgress}
+                            </p>
+                        </div>
                     </div>
                 </template>
 
@@ -103,12 +154,20 @@
                                     key={account.assignedUserVisitsId}
                                     class={account.chipClass}
                                     title={account.chipTitle}
-                                    draggable={accountChipDraggable}
                                     data-auv-id={account.assignedUserVisitsId}
+                                    draggable={account.isDraggable}
                                     ondragstart={handleAccountDragStart}
                                     ondragend={handleDragEnd}
+                                    onclick={handleAccountTapSchedule}
                                 >
                                     <div class="account-card-header">
+                                        <div class={account.dragHandleClass} title="Drag to calendar">
+                                            <lightning-icon
+                                                icon-name="utility:drag_and_drop"
+                                                size="x-small"
+                                                alternative-text="Drag account"
+                                            ></lightning-icon>
+                                        </div>
                                         <button
                                             type="button"
                                             class="account-toggle"
@@ -126,6 +185,12 @@
                                         </button>
                                         <div class="account-summary">
                                             <span class="account-summary-name">{account.accountNameDisplay}</span>
+                                            <span class="account-summary-code">
+                                                {account.externalIdCleanDisplay}
+                                            </span>
+                                            <span class="account-summary-specialty">
+                                                {account.specialtyDisplay}
+                                            </span>
                                             <span class="account-summary-mago">
                                                 MAGO {account.magoDisplay}
                                             </span>
@@ -234,6 +299,7 @@
                                                             ondragover={handleDragOver}
                                                             ondragleave={handleDragLeave}
                                                             ondrop={handleCalendarDrop}
+                                                            onclick={handleCalendarDayTap}
                                                         >
                                                             <div class="month-day-top">
                                                                 <span class="month-day-number">{day.dayNumber}</span>
@@ -245,14 +311,16 @@
                                                                 <template for:each={day.visits} for:item="visit">
                                                                     <div
                                                                         key={visit.key}
-                                                                        class="calendar-visit-chip"
+                                                                        class={visit.chipClass}
                                                                         title={visit.visitTitle}
-                                                                        draggable={accountChipDraggable}
+                                                                        draggable={visit.isDraggable}
                                                                         data-auv-id={visit.assignedUserVisitsId}
-                                                                        data-date={day.isoDate}
-                                                                        onclick={handleVisitClick}
+                                                                        data-date={visit.instancePlannedDate}
+                                                                        data-instance-kind={visit.instanceKind}
+                                                                        data-instance-index={visit.instanceIndex}
                                                                         ondragstart={handleVisitDragStart}
                                                                         ondragend={handleDragEnd}
+                                                                        onclick={handleVisitChipTap}
                                                                     >
                                                                         {visit.accountName}
                                                                     </div>
@@ -275,33 +343,97 @@
             </template>
         </div>
 
-        <template lwc:if={showScheduleModal}>
-            <section class="schedule-modal-backdrop" role="presentation" onclick={handleScheduleCancel}>
-                <div class="schedule-modal" role="dialog" aria-modal="true" onclick={handleModalClick}>
-                    <h2 class="schedule-modal-title">{pendingSchedule.modalTitle}</h2>
-                    <p class="schedule-modal-account">{pendingSchedule.accountName}</p>
-                    <p class="schedule-modal-date">{pendingSchedule.dateLabel}</p>
-                    <lightning-input
-                        class="schedule-modal-time"
-                        type="time"
-                        label="Visit time"
-                        value={pendingSchedule.plannedTime}
-                        onchange={handleScheduleTimeChange}
-                    ></lightning-input>
-                    <div class="schedule-modal-actions">
-                        <lightning-button
-                            label="Cancel"
-                            onclick={handleScheduleCancel}
-                        ></lightning-button>
-                        <lightning-button
-                            class="slds-m-left_x-small"
-                            variant="brand"
-                            label="Confirm"
-                            onclick={handleScheduleConfirm}
-                        ></lightning-button>
+        <template lwc:if={showDayDetailModal}>
+            <div class="day-detail-backdrop" onclick={handleDayDetailBackdropClick} role="presentation">
+                <section
+                    class="day-detail-panel"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="day-detail-title"
+                    onclick={handleDayDetailPanelClick}
+                >
+                    <header class="day-detail-header">
+                        <h2 id="day-detail-title" class="day-detail-title">{dayDetailTitle}</h2>
+                        <lightning-button-icon
+                            icon-name="utility:close"
+                            alternative-text="Close"
+                            title="Close"
+                            onclick={handleDayDetailCloseClick}
+                            class="day-detail-close"
+                        ></lightning-button-icon>
+                    </header>
+
+                    <div class="day-detail-body">
+                        <template lwc:if={dayDetailCanScheduleSelected}>
+                            <div class="day-detail-schedule-selected">
+                                <lightning-button
+                                    variant="brand"
+                                    label="Schedule selected account on this day"
+                                    onclick={handleDayDetailScheduleSelected}
+                                ></lightning-button>
+                            </div>
+                        </template>
+
+                        <template lwc:if={dayDetailIsEmpty}>
+                            <p class="day-detail-empty">No visits scheduled on this day.</p>
+                        </template>
+
+                        <template for:each={dayDetailVisitRows} for:item="visit">
+                            <article key={visit.key} class="day-detail-visit-card">
+                                <p class="day-detail-visit-name">{visit.accountName}</p>
+                                <template lwc:if={visit.specialtyDisplay}>
+                                    <p class="day-detail-visit-specialty">{visit.specialtyDisplay}</p>
+                                </template>
+                                <p class={visit.statusClass}>{visit.statusLabel}</p>
+
+                                <template lwc:if={visit.canRemove}>
+                                    <div class="day-detail-visit-actions">
+                                        <lightning-button
+                                            variant="destructive-text"
+                                            label="Remove"
+                                            data-auv-id={visit.assignedUserVisitsId}
+                                            onclick={handleDayDetailRemove}
+                                        ></lightning-button>
+                                        <lightning-button
+                                            variant="neutral"
+                                            label={visit.moveButtonLabel}
+                                            data-auv-id={visit.assignedUserVisitsId}
+                                            onclick={handleDayDetailMoveToggle}
+                                        ></lightning-button>
+                                    </div>
+                                    <template lwc:if={visit.isMoveExpanded}>
+                                        <div class="day-detail-move-form">
+                                            <lightning-input
+                                                type="date"
+                                                label="Move to date"
+                                                value={dayDetailMoveTargetDate}
+                                                min={dayDetailMoveDateMin}
+                                                max={dayDetailMoveDateMax}
+                                                onchange={handleDayDetailMoveDateChange}
+                                            ></lightning-input>
+                                            <div class="day-detail-move-actions">
+                                                <lightning-button
+                                                    variant="brand"
+                                                    label="Move visit"
+                                                    data-auv-id={visit.assignedUserVisitsId}
+                                                    onclick={handleDayDetailMoveConfirm}
+                                                ></lightning-button>
+                                                <lightning-button
+                                                    variant="neutral"
+                                                    label="Pick day on calendar"
+                                                    data-auv-id={visit.assignedUserVisitsId}
+                                                    onclick={handleDayDetailMoveOnCalendar}
+                                                ></lightning-button>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </template>
+                            </article>
+                        </template>
                     </div>
-                </div>
-            </section>
+                </section>
+            </div>
         </template>
+
     </lightning-card>
 </template>

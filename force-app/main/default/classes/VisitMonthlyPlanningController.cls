@@ -1,6 +1,6 @@
 public with sharing class VisitMonthlyPlanningController {
 
-  @AuraEnabled(cacheable=true)
+  @AuraEnabled
   public static VisitMonthlyPlanningService.PlanningDataResult getPlanningData(
     Integer planYear,
     Integer planMonth
@@ -11,8 +11,10 @@ public with sharing class VisitMonthlyPlanningController {
         planYear,
         planMonth
       );
+    } catch (AuraHandledException e) {
+      throw e;
     } catch (Exception e) {
-      throw new AuraHandledException(e.getMessage());
+      throw new AuraHandledException(resolveAuraErrorMessage(e));
     }
   }
 
@@ -32,8 +34,10 @@ public with sharing class VisitMonthlyPlanningController {
         lines
       );
       return plan.Id;
+    } catch (AuraHandledException e) {
+      throw e;
     } catch (Exception e) {
-      throw new AuraHandledException(e.getMessage());
+      throw new AuraHandledException(resolveAuraErrorMessage(e));
     }
   }
 
@@ -53,8 +57,21 @@ public with sharing class VisitMonthlyPlanningController {
         lines
       );
       return plan.Id;
+    } catch (AuraHandledException e) {
+      throw e;
     } catch (Exception e) {
-      throw new AuraHandledException(e.getMessage());
+      throw new AuraHandledException(resolveAuraErrorMessage(e));
     }
+  }
+
+  @TestVisible
+  private static String resolveAuraErrorMessage(Exception e) {
+    if (e == null) {
+      return 'Unknown error';
+    }
+    if (String.isNotBlank(e.getMessage())) {
+      return e.getMessage();
+    }
+    return e.getTypeName();
   }
 }

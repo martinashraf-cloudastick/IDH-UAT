@@ -3,11 +3,22 @@
  */
 public without sharing class VisitPlanNotificationService {
 
+  @TestVisible
+  private static Boolean skipNotificationsForTest;
+
+  public static void setSkipNotificationsForTest(Boolean value) {
+    skipNotificationsForTest = value != null && value;
+  }
+
   private static final String NOTIF_TYPE_DEV_NAME = 'Visit_Plan_Update';
   private static final String FALLBACK_NOTIF_TYPE_DEV_NAME = 'Notification';
+  private static Id cachedNotificationTypeId;
 
   public static void notifyManagerOnSubmit(Id planId) {
     if (planId == null) {
+      return;
+    }
+    if (Test.isRunningTest() && skipNotificationsForTest == true) {
       return;
     }
     try {
@@ -55,6 +66,9 @@ public without sharing class VisitPlanNotificationService {
 
   public static void notifyRepOnRejection(Id planId, String rejectionReason) {
     if (planId == null) {
+      return;
+    }
+    if (Test.isRunningTest() && skipNotificationsForTest == true) {
       return;
     }
     try {
@@ -105,6 +119,9 @@ public without sharing class VisitPlanNotificationService {
 
   public static void notifyRepOnApproval(Id planId) {
     if (planId == null) {
+      return;
+    }
+    if (Test.isRunningTest() && skipNotificationsForTest == true) {
       return;
     }
     try {
@@ -306,6 +323,9 @@ public without sharing class VisitPlanNotificationService {
   }
 
   private static Id resolveNotificationTypeId() {
+    if (cachedNotificationTypeId != null) {
+      return cachedNotificationTypeId;
+    }
     List<CustomNotificationType> types = [
       SELECT Id
       FROM CustomNotificationType
@@ -313,7 +333,8 @@ public without sharing class VisitPlanNotificationService {
       LIMIT 1
     ];
     if (!types.isEmpty()) {
-      return types[0].Id;
+      cachedNotificationTypeId = types[0].Id;
+      return cachedNotificationTypeId;
     }
     types = [
       SELECT Id
@@ -321,6 +342,9 @@ public without sharing class VisitPlanNotificationService {
       WHERE DeveloperName = :FALLBACK_NOTIF_TYPE_DEV_NAME
       LIMIT 1
     ];
-    return types.isEmpty() ? null : types[0].Id;
+    if (!types.isEmpty()) {
+      cachedNotificationTypeId = types[0].Id;
+    }
+    return cachedNotificationTypeId;
   }
 }

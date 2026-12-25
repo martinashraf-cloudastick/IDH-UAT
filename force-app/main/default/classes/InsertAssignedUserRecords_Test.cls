@@ -1,20 +1,23 @@
 @IsTest
 public class InsertAssignedUserRecords_Test {
+    private static String setupToken;
+
   @TestSetup
     static void makeData(){
+        setupToken = String.valueOf(System.currentTimeMillis());
             TestDataFactory.createCustomSettings(true);
                 User testUser = new User(
             FirstName = 'Test',
             LastName = 'User',
-            Email = 'testuser@example.com',
-            Username = 'testpoiubbbser@example.com',
+            Email = 'testuser.' + setupToken + '@example.com',
+            Username = 'testpoiubbbser.' + setupToken + '@example.com',
             Alias = 'tuser',
             TimeZoneSidKey = 'America/Los_Angeles',
             LocaleSidKey = 'en_US',
             EmailEncodingKey = 'UTF-8',
             ProfileId = UserInfo.getProfileId(),
             LanguageLocaleKey = 'en_US',
-            External_Id__c = 'USER-001'
+            External_Id__c = 'USER-001-' + setupToken
         );
         insert testUser;
         
@@ -22,33 +25,32 @@ public class InsertAssignedUserRecords_Test {
         User testUser2 = new User(
             FirstName = 'Test',
             LastName = 'User',
-            Email = 'testuser@example.com',
-            Username = 'testprubbbser@example.com',
-            Alias = 'tuser',
+            Email = 'testuser2.' + setupToken + '@example.com',
+            Username = 'testprubbbser.' + setupToken + '@example.com',
+            Alias = 'tusr2',
             TimeZoneSidKey = 'America/Los_Angeles',
             LocaleSidKey = 'en_US',
             EmailEncodingKey = 'UTF-8',
             ProfileId = UserInfo.getProfileId(),
             LanguageLocaleKey = 'en_US',
             full_time__c = true,
-           // External_Id__c ='100_Dr Lead' ,
             AM_Manager__c=testUser.id,
-            External_Id__c = 'USER-002'
+            External_Id__c = 'USER-002-' + setupToken
         );
         insert testUser2;
-        
+                
                 Account testAccount = new Account(
             Name = 'Test Account',
             AccountType__c='Corporate Lead',
-			External_Id__c = 'ACC-001',
+			External_Id__c = 'ACC-001-' + setupToken,
             External_Id_Created__c = true
         );
         insert testAccount;
         
           Account testAccount2 = new Account(
-            Name = 'Test Account',
+            Name = 'Test Account 2',
             AccountType__c='Corporate Lead',
-			External_Id__c = 'ACC-0023',
+			External_Id__c = 'ACC-0023-' + setupToken,
             External_Id_Created__c = true
         );
         insert testAccount2;
@@ -76,14 +78,18 @@ public class InsertAssignedUserRecords_Test {
         
         List <Assigned_User__c> recordslist =  new List<Assigned_User__c>{ testAssignedUser };
     }
+    private static String token() {
+        return [SELECT External_Id__c FROM User WHERE External_Id__c LIKE 'USER-001-%' ORDER BY CreatedDate DESC LIMIT 1].External_Id__c.removeStart('USER-001-');
+    }
+
     @IsTest
     static void testGiveAccess() {
-        // Create test data
-        User testUser = [SELECT Id, External_Id__c,ProfileId FROM User WHERE External_Id__c = 'USER-001'];
+        String t = token();
+        User testUser = [SELECT Id, External_Id__c,ProfileId FROM User WHERE External_Id__c = :('USER-001-' + t)];
 
-        User testUser2 = [SELECT Id, External_Id__c,ProfileId FROM User WHERE External_Id__c = 'USER-002'];
+        User testUser2 = [SELECT Id, External_Id__c,ProfileId FROM User WHERE External_Id__c = :('USER-002-' + t)];
         
-        Account testAccount = [SELECT Id, External_Id__c FROM Account WHERE External_Id__c = 'ACC-001'];
+        Account testAccount = [SELECT Id, External_Id__c FROM Account WHERE External_Id__c = :('ACC-001-' + t)];
 
 
 
@@ -130,14 +136,14 @@ public class InsertAssignedUserRecords_Test {
 }
      @isTest
     static void testPreviewAssignedUserCSV_Success() {
-        // Get the test user and account created in @testSetup
-        User testUser = [SELECT Id, External_Id__c,ProfileId FROM User WHERE External_Id__c = 'USER-001'];
-        Account testAccount = [SELECT Id, External_Id__c FROM Account WHERE External_Id__c = 'ACC-001'];
+        String t = token();
+        User testUser = [SELECT Id, External_Id__c,ProfileId FROM User WHERE External_Id__c = :('USER-001-' + t)];
+        Account testAccount = [SELECT Id, External_Id__c FROM Account WHERE External_Id__c = :('ACC-001-' + t)];
 
         // Prepare a valid CSV data payload
         List<Object> rowsData = new List<Object>{
             new Map<String, Object>{'External Id' => testUser.External_Id__c, 'Account External Id' => testAccount.External_Id__c, 'Title' => 'Terriotry Manager'},
-            new Map<String, Object>{'External Id' => 'USER-002', 'Account External Id' => 'ACC-003', 'Title' => 'Admin'}
+            new Map<String, Object>{'External Id' => 'USER-002-' + t, 'Account External Id' => 'ACC-003-' + t, 'Title' => 'Admin'}
         };
         
         // Create the non-existent records in Salesforce that we are uploading
@@ -145,10 +151,10 @@ public class InsertAssignedUserRecords_Test {
         User newUser = new User(
             FirstName = 'New',
             LastName = 'User',
-            External_Id__c = 'USER-0023',
+            External_Id__c = 'USER-0023-' + t,
             Alias = 'nuser',
             Email = 'new.user@example.com',
-            Username ='testpoiubbbser2@example.com',
+            Username ='testpoiubbbser2.' + t + '@example.com',
             ProfileId = testUser.ProfileId,
             LanguageLocaleKey = 'en_US',
             LocaleSidKey = 'en_US',
@@ -157,8 +163,8 @@ public class InsertAssignedUserRecords_Test {
         );
         insert newUser;
 
-        Account newAccount1 = new Account(Name = 'New Account 1', External_Id__c = 'ACC-002');
-        Account newAccount2 = new Account(Name = 'New Account 2', External_Id__c = 'ACC-003');
+        Account newAccount1 = new Account(Name = 'New Account 1', External_Id__c = 'ACC-002-' + t);
+        Account newAccount2 = new Account(Name = 'New Account 2', External_Id__c = 'ACC-003-' + t);
         insert new List<Account>{newAccount1, newAccount2};
         
         Test.startTest();
@@ -174,9 +180,9 @@ public class InsertAssignedUserRecords_Test {
     
     @isTest
     static void testPreviewAssignedUserCSV_WithErrors() {
-        // Get the test user and account created in @testSetup
-        User testUser = [SELECT External_Id__c,ProfileId FROM User WHERE External_Id__c = 'USER-001'];
-        Account testAccount = [SELECT External_Id__c FROM Account WHERE External_Id__c = 'ACC-001'];
+        String t = token();
+        User testUser = [SELECT External_Id__c,ProfileId FROM User WHERE External_Id__c = :('USER-001-' + t)];
+        Account testAccount = [SELECT External_Id__c FROM Account WHERE External_Id__c = :('ACC-001-' + t)];
 
         // Prepare CSV data with errors:
         // 1. Missing Account External ID
@@ -187,22 +193,22 @@ public class InsertAssignedUserRecords_Test {
         List<Object> rowsData = new List<Object>{
             new Map<String, Object>{'External Id' => testUser.External_Id__c, 'Account External Id' => '', 'Title' => 'Admin'},
             new Map<String, Object>{'External Id' => 'USER-999', 'Account External Id' => testAccount.External_Id__c, 'Title' => 'Admin'},
-            new Map<String, Object>{'External Id' => testUser.External_Id__c, 'Account External Id' => 'ACC-002', 'Title' => 'Invalid Type'},
-            new Map<String, Object>{'External Id' => 'USER-998', 'Account External Id' => 'ACC-002', 'Title' => 'Admin'},
-            new Map<String, Object>{'External Id' => 'USER-998', 'Account External Id' => 'ACC-002', 'Title' => 'Admin'}, // In-CSV duplicate
+            new Map<String, Object>{'External Id' => testUser.External_Id__c, 'Account External Id' => ('ACC-002-' + t), 'Title' => 'Invalid Type'},
+            new Map<String, Object>{'External Id' => ('USER-998-' + t), 'Account External Id' => ('ACC-002-' + t), 'Title' => 'Admin'},
+            new Map<String, Object>{'External Id' => ('USER-998-' + t), 'Account External Id' => ('ACC-002-' + t), 'Title' => 'Admin'}, // In-CSV duplicate
             new Map<String, Object>{'External Id' => testUser.External_Id__c, 'Account External Id' => testAccount.External_Id__c, 'Title' => 'Admin'} // Database duplicate
         };
                     // Create the non-existent records in Salesforce that we are uploading
         // to ensure the external IDs are found during the preview step
-        Account newAccount = new Account(Name = 'New Account', External_Id__c = 'ACC-002');
+        Account newAccount = new Account(Name = 'New Account', External_Id__c = 'ACC-002-' + t);
         insert newAccount;
         User newUser = new User(
             FirstName = 'New',
             LastName = 'User',
-            External_Id__c = 'USER-998',
+            External_Id__c = 'USER-998-' + t,
             Alias = 'nuser',
-            Email = 'new.user.2@example.com',
-            Username = 'vngbgrbg@example.com',
+            Email = 'new.user.2.' + t + '@example.com',
+            Username = 'vngbgrbg.' + t + '@example.com',
             ProfileId = testUser.ProfileId,
             LanguageLocaleKey = 'en_US',
             LocaleSidKey = 'en_US',

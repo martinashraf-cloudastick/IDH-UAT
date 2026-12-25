@@ -75,12 +75,18 @@ public without sharing class AccountSharingRecalculationBatch implements Databas
             return;
         }
 
+        Set<Id> scopeAccountIds = new Set<Id>();
         if (targetUserId != null) {
             for (Account acc : scope) {
                 scopedAccountIds.add(acc.Id);
+                scopeAccountIds.add(acc.Id);
                 if (acc.ParentId != null) {
                     scopedAccountIds.add(acc.ParentId);
                 }
+            }
+        } else {
+            for (Account acc : scope) {
+                scopeAccountIds.add(acc.Id);
             }
         }
 
@@ -93,7 +99,16 @@ public without sharing class AccountSharingRecalculationBatch implements Databas
             }
         }
 
-        if (allAssignedUsers.isEmpty()) {
+        List<Assigned_User_Visits__c> visitAssignments = [
+            SELECT User__c, Account__c, Status__c, Account__r.AccountType__c
+            FROM Assigned_User_Visits__c
+            WHERE Account__c IN :scopeAccountIds
+            AND Status__c = 'Active'
+            AND User__c != NULL
+            AND User__r.IsActive = TRUE
+        ];
+
+        if (allAssignedUsers.isEmpty() && visitAssignments.isEmpty()) {
             return;
         }
 
@@ -105,8 +120,13 @@ public without sharing class AccountSharingRecalculationBatch implements Databas
             }
         }
 
-        AssignedUserHelperclass.deleteManualAccountShares(allAssignedUsers);
-        AssignedUserHelperclass.giveAccess(allAssignedUsers);
+        AssignedUserHelperclass.deleteManualAccountSharesForAccountIds(scopeAccountIds);
+        if (!allAssignedUsers.isEmpty()) {
+            AssignedUserHelperclass.giveAccess(allAssignedUsers);
+        }
+        if (!visitAssignments.isEmpty()) {
+            AssignedUserHelperclass.giveAccountAccessFromVisitAssignments(visitAssignments);
+        }
     }
     
     /**

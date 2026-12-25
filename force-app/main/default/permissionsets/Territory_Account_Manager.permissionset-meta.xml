@@ -5,6 +5,10 @@
         <visible>true</visible>
     </applicationVisibilities>
     <classAccesses>
+        <apexClass>VisitCheckInVerificationInvocable</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>mrmDistanceCalculateInvocable</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -50,6 +54,14 @@
     </classAccesses>
     <classAccesses>
         <apexClass>VisitMonthlyPlanningService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EmployeeTimeCardMtdYtdController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>EmployeeTimeCardMtdYtdService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <fieldPermissions>
@@ -2105,6 +2117,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.Description</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Distance_From_Record_km__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

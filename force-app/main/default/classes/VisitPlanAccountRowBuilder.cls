@@ -93,13 +93,20 @@ public without sharing class VisitPlanAccountRowBuilder {
         Visit_Plan_Item__c item = itemsByAuv.get(auv.Id);
         row.planItemId = item.Id;
         row.plannedDate = item.Planned_Date__c != null
-          ? VisitMonthlyPlanningService.formatPlannedDateTime(item.Planned_Date__c)
+          ? VisitMonthlyPlanningService.formatPlannedDateForUi(item.Planned_Date__c)
           : null;
         applyStoredSortGrowth(row, item);
       }
       row.magoDisplayLabel = VisitPlanMagoService.formatMagoDisplay(row.priorityGrowth);
       rows.add(row);
     }
+
+    VisitMonthlyPlanningService.applyMaterializedPlannedDatesToRows(
+      rows,
+      userId,
+      viewYear,
+      viewMonth
+    );
 
     rows.sort(new AccountPlanningRowComparator());
     return rows;

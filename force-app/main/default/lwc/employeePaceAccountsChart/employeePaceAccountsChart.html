@@ -1,0 +1,115 @@
+<template>
+    <section class="pace-acct-chart" aria-label="Account revenue column chart">
+        <div class="pace-acct-chart__filters">
+            <div class="pace-acct-chart__filter-row">
+                <span class="pace-acct-chart__filter-title">Chart filters</span>
+                <template if:true={hasActiveFilters}>
+                    <button type="button" class="pace-acct-chart__clear" onclick={handleClearFilters}>
+                        Clear
+                    </button>
+                </template>
+            </div>
+            <div class="pace-acct-chart__filter-grid">
+                <div class="pace-acct-chart__filter">
+                    <span class="pace-acct-chart__filter-label">Account region</span>
+                    <lightning-combobox
+                        variant="label-hidden"
+                        value={filterRegion}
+                        options={regionFilterOptions}
+                        data-filter="filterRegion"
+                        onchange={handleFilterChange}
+                    ></lightning-combobox>
+                </div>
+                <div class="pace-acct-chart__filter">
+                    <span class="pace-acct-chart__filter-label">Account specialty</span>
+                    <lightning-combobox
+                        variant="label-hidden"
+                        value={filterSpecialty}
+                        options={specialtyFilterOptions}
+                        data-filter="filterSpecialty"
+                        onchange={handleFilterChange}
+                    ></lightning-combobox>
+                </div>
+                <div class="pace-acct-chart__filter">
+                    <span class="pace-acct-chart__filter-label">Account category</span>
+                    <lightning-combobox
+                        variant="label-hidden"
+                        value={filterCategory}
+                        options={categoryFilterOptions}
+                        data-filter="filterCategory"
+                        onchange={handleFilterChange}
+                    ></lightning-combobox>
+                </div>
+                <div class="pace-acct-chart__filter">
+                    <span class="pace-acct-chart__filter-label">Account class</span>
+                    <lightning-combobox
+                        variant="label-hidden"
+                        value={filterAccountClass}
+                        options={accountClassFilterOptions}
+                        data-filter="filterAccountClass"
+                        onchange={handleFilterChange}
+                    ></lightning-combobox>
+                </div>
+            </div>
+        </div>
+
+        <div class="pace-acct-chart__totals" role="img" aria-label="Total revenue versus total target">
+            <article class="pace-acct-chart__total-row">
+                <span class="pace-acct-chart__total-label pace-acct-chart__total-label_rev">Total revenue</span>
+                <div class="pace-acct-chart__total-track">
+                    <div
+                        class="pace-acct-chart__total-fill pace-acct-chart__total-fill_rev"
+                        style={totalRevenueBarStyle}
+                    ></div>
+                </div>
+                <span class="pace-acct-chart__total-value">{totalRevenueLabel}</span>
+            </article>
+            <article class="pace-acct-chart__total-row">
+                <span class="pace-acct-chart__total-label pace-acct-chart__total-label_tgt">Total target</span>
+                <div class="pace-acct-chart__total-track">
+                    <div
+                        class="pace-acct-chart__total-fill pace-acct-chart__total-fill_tgt"
+                        style={totalTargetBarStyle}
+                    ></div>
+                </div>
+                <span class="pace-acct-chart__total-value">{totalTargetLabel}</span>
+            </article>
+        </div>
+
+        <template if:true={hasChartData}>
+            <div class="pace-acct-chart__legend">
+                <span class="pace-acct-chart__legend-item pace-acct-chart__legend-item_rev">Revenue</span>
+                <span class="pace-acct-chart__legend-item pace-acct-chart__legend-item_tgt">Target</span>
+            </div>
+            <div class="pace-acct-chart__columns-wrap">
+                <div class="pace-acct-chart__columns" role="list">
+                    <template for:each={formattedColumnGroups} for:item="col">
+                        <div key={col.key} class="pace-acct-chart__col" role="listitem" title={col.title}>
+                            <div class="pace-acct-chart__col-bars">
+                                <div class="pace-acct-chart__bar-wrap" title={col.revenueLabel}>
+                                    <div
+                                        class="pace-acct-chart__bar pace-acct-chart__bar_rev"
+                                        style={col.revenueHeightStyle}
+                                    ></div>
+                                </div>
+                                <div class="pace-acct-chart__bar-wrap" title={col.targetLabel}>
+                                    <div
+                                        class="pace-acct-chart__bar pace-acct-chart__bar_tgt"
+                                        style={col.targetHeightStyle}
+                                    ></div>
+                                </div>
+                            </div>
+                            <span class="pace-acct-chart__col-label">{col.label}</span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+            <template if:true={hasTruncatedNote}>
+                <p class="pace-acct-chart__note">{truncatedChartNote}</p>
+            </template>
+        </template>
+        <template if:false={hasChartData}>
+            <p class="pace-acct-chart__empty">No accounts match the chart filters.</p>
+        </template>
+    </section>
+</template>

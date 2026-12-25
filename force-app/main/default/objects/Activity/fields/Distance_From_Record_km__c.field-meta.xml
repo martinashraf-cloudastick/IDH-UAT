@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Distance_From_Record_km__c</fullName>
+    <externalId>false</externalId>
+    <inlineHelpText>Straight-line distance in kilometers between check-in coordinates and the related Account shipping location. Use this field for geofencing—not Created Location Accuracy (m), which reflects GPS precision only.</inlineHelpText>
+    <label>Distance From Record (km)</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>4</scale>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

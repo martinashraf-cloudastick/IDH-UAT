@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>Director_Sharing_Excluded_Creator_Profiles</fullName>
+        <categories>DirectorCategorySharing</categories>
+        <language>en_US</language>
+        <protected>true</protected>
+        <shortDescription>Director sharing: excluded Opportunity creator profiles</shortDescription>
+        <value>Minimum Access - API Only Integrations</value>
+    </labels>
+</CustomLabels>

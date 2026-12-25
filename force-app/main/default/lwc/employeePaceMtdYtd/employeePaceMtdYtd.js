@@ -489,8 +489,17 @@ export default class EmployeePaceMtdYtd extends LightningElement {
         return pct != null && pct > 0 ? pct / 100 : 1;
     }
 
-    get showAccountTable() {
+    get hasAccountRows() {
         return (this.result?.accountRows?.length ?? 0) > 0;
+    }
+
+    get showAccountsSection() {
+        return Boolean(this.result?.workingDays || (this.result?.brands?.length ?? 0) > 0);
+    }
+
+    /** @deprecated use hasAccountRows */
+    get showAccountTable() {
+        return this.hasAccountRows;
     }
 
     get showEmployeeAccountColumns() {

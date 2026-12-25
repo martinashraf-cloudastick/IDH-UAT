@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>AssignedUserVisitsSharingHelper</members>
+        <members>AssignedUserVisitsTriggerHandler</members>
+        <members>AssignedUserVisitsSharingBatch</members>
+        <members>AuVisitsRelRefreshBatch</members>
+        <members>AuVisitsRelRefreshScheduler</members>
+        <members>AssignedUsersTriggerHandler</members>
+        <members>AssignedUserHelperclass</members>
+        <members>AssignedUserRecordSharingBatch</members>
+        <members>AccountSharingRecalculationBatch</members>
+        <members>VisitHelperClass</members>
+        <members>VisitTriggerHandler</members>
+        <members>VisitSharingRecalculationbatch</members>
+        <members>SharingRecalculationScheduler</members>
+        <members>AssignedUserVisitsSyncService</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>AssignedUserVisitsTrigger</members>
+        <name>ApexTrigger</name>
+    </types>
+    <version>65.0</version>
+</Package>

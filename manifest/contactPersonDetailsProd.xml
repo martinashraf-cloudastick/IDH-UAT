@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>ContactPersonDetailTriggerHandler</members>
+        <members>ContactPersonDetailTriggerHandlerTest</members>
+        <members>ContactPersonMaintainAccessInvocable</members>
+        <members>ContactPersonMaintainAccessInvocableTest</members>
+        <members>VisitContactPersonInvocable</members>
+        <members>VisitContactPersonInvocableTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>ContactPersonDetailTrigger</members>
+        <name>ApexTrigger</name>
+    </types>
+    <types>
+        <members>Contact_Person_Detail__c</members>
+        <members>Visit_Contact_Person__c</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>Contact_Person_Detail__c.Contact_Person_Detail</members>
+        <name>CompactLayout</name>
+    </types>
+    <types>
+        <members>Account.New_Contact_Person</members>
+        <name>QuickAction</name>
+    </types>
+    <types>
+        <members>Account_New_Contact_Person_Detail</members>
+        <members>Maps_Visit_Questionaire</members>
+        <members>Visit_Screen_Flow_Check_Out_Action</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Account</members>
+        <members>Account_Mobile</members>
+        <members>Account_Record_Page_Three_Column</members>
+        <members>Contact_Person_Detail_Record_Page</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>Account-Account Layout</members>
+        <members>Account-Account Layout - Commercial Planning</members>
+        <members>Contact_Person_Detail__c-Contact Person Detail Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>IDH_Sales</members>
+        <members>IDH_Sales_Field</members>
+        <name>CustomApplication</name>
+    </types>
+    <types>
+        <members>Contact_Person_Details</members>
+        <members>Contact_Person_Details_Maintain</members>
+        <members>Sales_Rep_Al_Borg</members>
+        <members>Sales_Rep_Al_Borg_Scan</members>
+        <members>Sales_Rep_Al_Mokhtabar</members>
+        <members>Sales_Rep_IDH</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>66.0</version>
+</Package>

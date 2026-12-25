@@ -469,5 +469,40 @@ private class EmployeeTimeCardMtdYtdControllerTest {
     System.assertEquals(200, row.mokhtabar.target);
     System.assertEquals(4, row.mokhtabar.testPerVisit);
     System.assertEquals(175, row.total.revenue, '100+50+25 brand rollup');
+
+    seededAutr = [
+      SELECT Account_External_ID__c
+      FROM AssignedUserTargetRevenue__c
+      WHERE Id = :seededAutr.Id
+    ];
+    AssignedUserTargetRevenue__c priorAutr = new AssignedUserTargetRevenue__c(
+      Assigned_User__c = au.Id,
+      Year__c = 2026,
+      Month__c = 4,
+      Type__c = 'Month',
+      AlMokhtabarWalkInRevenue__c = 3000,
+      AlBorgWalkInRevenue__c = 0,
+      AlBorgScanWalkInRevenue__c = 0
+    );
+    insert priorAutr;
+
+    EmployeeTimeCardMtdYtdService.MtdYtdResult withPrior = EmployeeTimeCardMtdYtdService.buildMtdYtdDetail(
+      queryCard(etc.Id),
+      days,
+      Date.newInstance(2026, 5, 15)
+    );
+    EmployeeTimeCardMtdYtdService.AccountRow withPriorRow;
+    for (EmployeeTimeCardMtdYtdService.AccountRow candidate : withPrior.accountRows) {
+      if (candidate.mokhtabar != null && candidate.mokhtabar.revenue == 100) {
+        withPriorRow = candidate;
+        break;
+      }
+    }
+    System.assertNotEquals(null, withPriorRow);
+    System.assertEquals(
+      3000,
+      withPriorRow.mokhtabar.priorMonthRevenue,
+      'Prior month walk-in revenue for MAGO'
+    );
   }
 }

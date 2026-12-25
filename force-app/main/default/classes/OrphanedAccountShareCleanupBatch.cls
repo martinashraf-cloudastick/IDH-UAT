@@ -1,6 +1,7 @@
 /**
  * @description Batch class to delete residual manual AccountShare records for accounts
- * that no longer have any active Assigned_User__c records. Chained automatically from
+ * that no longer have any active Assigned_User__c or Assigned_User_Visits__c records.
+ * Chained automatically from
  * AccountSharingRecalculationBatch.finish() so the full recalculation covers both
  * active-user accounts (delete + recreate) and orphaned accounts (delete only).
  *
@@ -71,6 +72,12 @@ public without sharing class OrphanedAccountShareCleanupBatch implements Databas
                     SELECT Account__c FROM Assigned_User__c
                     WHERE Status__c != 'Inactive' AND User__r.IsActive = true
                 )
+                AND AccountId NOT IN (
+                    SELECT Account__c FROM Assigned_User_Visits__c
+                    WHERE Status__c = 'Active'
+                      AND User__r.IsActive = true
+                      AND Account__c != NULL
+                )
                 AND AccountId NOT IN :parentAccountIdsToExclude
             ]);
         }
@@ -82,6 +89,12 @@ public without sharing class OrphanedAccountShareCleanupBatch implements Databas
             AND AccountId NOT IN (
                 SELECT Account__c FROM Assigned_User__c
                 WHERE Status__c != 'Inactive' AND User__r.IsActive = true
+            )
+            AND AccountId NOT IN (
+                SELECT Account__c FROM Assigned_User_Visits__c
+                WHERE Status__c = 'Active'
+                  AND User__r.IsActive = true
+                  AND Account__c != NULL
             )
             AND AccountId NOT IN :parentAccountIdsToExclude
         ]);

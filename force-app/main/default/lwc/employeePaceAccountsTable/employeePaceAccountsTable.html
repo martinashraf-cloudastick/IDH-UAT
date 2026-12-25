@@ -37,6 +37,8 @@
                             </button>
                         </th>
                         <th scope="col" class="autr-th autr-th_num">Test / visit</th>
+                        <th scope="col" class="autr-th autr-th_num">Revenue / test</th>
+                        <th scope="col" class="autr-th autr-th_num">MAGO Growth %</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -62,6 +64,8 @@
                                     <span class={row.visitAchClass}>{row.visitAchPercentLabel}</span>
                                 </td>
                                 <td class="autr-td autr-td_num">{row.testPerVisitLabel}</td>
+                                <td class="autr-td autr-td_num">{row.revenuePerTestLabel}</td>
+                                <td class="autr-td autr-td_num">{row.magoGrowthPercentLabel}</td>
                             </tr>
                         </template>
                         <template lwc:elseif={row.isMulti}>
@@ -101,6 +105,8 @@
                                     <span class={row.visitAchClass}>{row.visitAchPercentLabel}</span>
                                 </td>
                                 <td class="autr-td autr-td_num">{row.testPerVisitLabel}</td>
+                                <td class="autr-td autr-td_num">{row.revenuePerTestLabel}</td>
+                                <td class="autr-td autr-td_num">{row.magoGrowthPercentLabel}</td>
                             </tr>
                         </template>
                         <template lwc:else>
@@ -124,6 +130,8 @@
                                     <span class={row.visitAchClass}>{row.visitAchPercentLabel}</span>
                                 </td>
                                 <td class="autr-td autr-td_num">{row.testPerVisitLabel}</td>
+                                <td class="autr-td autr-td_num">{row.revenuePerTestLabel}</td>
+                                <td class="autr-td autr-td_num">{row.magoGrowthPercentLabel}</td>
                             </tr>
                         </template>
                     </template>

@@ -1,4 +1,7 @@
-public with sharing class InsertAssignedUserRecords {
+/**
+ * CSV upload runs without sharing so preview can resolve users and accounts in the org.
+ */
+public without sharing class InsertAssignedUserRecords {
   public class ProcessCSVResponse {
     @AuraEnabled
     public Boolean isSuccess;
@@ -105,7 +108,6 @@ public with sharing class InsertAssignedUserRecords {
           dbComboKeys.add(dbRec.User__r.External_Id__c + '|' + dbRec.Account__r.External_Id__c);
         }
       }*/
-      // Check for duplicates in the uploaded CSV
       for (Integer i = 0; i < normalizedRowsData.size(); i++) {
         Map<String, String> row = normalizedRowsData[i];
         String userExtId = row.get('userExternalId');
@@ -133,12 +135,22 @@ public with sharing class InsertAssignedUserRecords {
       }
       
       Map<String, Account> accountExternalIdMap = new Map<String, Account>();
+      Set<String> alternateAccountKeyValues = new Set<String>();
       if (!accountExternalIds.isEmpty()) {
-        for (Account a : [SELECT Id, Name, External_Id__c FROM Account WHERE External_Id__c IN :accountExternalIds]) {
-          accountExternalIdMap.put(a.External_Id__c, a);
+        for (Account a : [
+          SELECT Id, Name, External_Id__c, External_Id_Clean_Region__c, External_Id_Clean__c
+          FROM Account
+          WHERE External_Id__c IN :accountExternalIds
+          OR External_Id_Clean_Region__c IN :accountExternalIds
+          OR External_Id_Clean__c IN :accountExternalIds
+        ]) {
+          if (String.isNotBlank(a.External_Id__c) && accountExternalIds.contains(a.External_Id__c)) {
+            accountExternalIdMap.put(a.External_Id__c, a);
+          }
+          collectAlternateAccountKeyValues(a, accountExternalIds, alternateAccountKeyValues, accountExternalIdMap);
         }
       }
-      
+
       // Get active picklist values for Type__c
       Set<String> validTypeValues = new Set<String>();
       List<Schema.PicklistEntry> typePicklistEntries = Assigned_User__c.Type__c.getDescribe().getPicklistValues();
@@ -179,6 +191,11 @@ public with sharing class InsertAssignedUserRecords {
         if (String.isBlank(accountExtId)) {
           hasError = true;
           rowErrors.add('Account External ID is missing');
+        } else if (alternateAccountKeyValues.contains(accountExtId)) {
+          hasError = true;
+          rowErrors.add(
+            'Use Account External Id only (not Clean Region / Clean Id). Value: "' + accountExtId + '"'
+          );
         } else if (!accountExternalIdMap.containsKey(accountExtId)) {
           hasError = true;
           rowErrors.add('Account with External ID "' + accountExtId + '" not found');
@@ -193,7 +210,7 @@ public with sharing class InsertAssignedUserRecords {
           hasError = true;
           rowErrors.add('Type value "' + typeValue + '" is not a valid option. Allowed values: ' + String.join(new List<String>(validTypeValues), ', '));
         }
-        
+
         if (hasError) {
           errorCount++;
         }
@@ -248,11 +265,26 @@ public with sharing class InsertAssignedUserRecords {
       }
     }
     
-    // Query Accounts by External_Id__c
     Map<String, Id> accountExternalIdToIdMap = new Map<String, Id>();
     if (!accountExternalIds.isEmpty()) {
-      for (Account a : [SELECT Id, External_Id__c FROM Account WHERE External_Id__c IN :accountExternalIds]) {
-        accountExternalIdToIdMap.put(a.External_Id__c, a.Id);
+      Map<String, Account> resolved = new Map<String, Account>();
+      Set<String> alternateKeys = new Set<String>();
+      for (Account a : [
+        SELECT Id, External_Id__c, External_Id_Clean_Region__c, External_Id_Clean__c
+        FROM Account
+        WHERE External_Id__c IN :accountExternalIds
+        OR External_Id_Clean_Region__c IN :accountExternalIds
+        OR External_Id_Clean__c IN :accountExternalIds
+      ]) {
+        if (String.isNotBlank(a.External_Id__c) && accountExternalIds.contains(a.External_Id__c)) {
+          resolved.put(a.External_Id__c, a);
+        }
+        collectAlternateAccountKeyValues(a, accountExternalIds, alternateKeys, resolved);
+      }
+      for (String extId : accountExternalIds) {
+        if (resolved.containsKey(extId)) {
+          accountExternalIdToIdMap.put(extId, resolved.get(extId).Id);
+        }
       }
     }
     
@@ -317,6 +349,31 @@ public with sharing class InsertAssignedUserRecords {
     return new ProcessCSVResponse(isSuccess, message);
   }
   
+  private static void collectAlternateAccountKeyValues(
+    Account a,
+    Set<String> requestedKeys,
+    Set<String> alternateOnlyKeys,
+    Map<String, Account> resolvedByExternalId
+  ) {
+    if (a == null || requestedKeys == null || alternateOnlyKeys == null) {
+      return;
+    }
+  List<String> alternates = new List<String>{
+      a.External_Id_Clean_Region__c,
+      a.External_Id_Clean__c
+    };
+    for (String alt : alternates) {
+      if (String.isBlank(alt) || !requestedKeys.contains(alt)) {
+        continue;
+      }
+      Boolean hasTrueExternalId =
+        String.isNotBlank(a.External_Id__c) && requestedKeys.contains(a.External_Id__c);
+      if (!hasTrueExternalId && !resolvedByExternalId.containsKey(alt)) {
+        alternateOnlyKeys.add(alt);
+      }
+    }
+  }
+
   // private static void deleteAssignedUsersWithNoTotal_Revenue(List<id> accountsIds){
     //   if (accountsIds == null || accountsIds.isEmpty()) {
       //     return;

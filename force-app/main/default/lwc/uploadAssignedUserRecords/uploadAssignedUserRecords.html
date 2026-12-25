@@ -1,5 +1,27 @@
 <template>
   <div class="simple-container">
+    <lightning-card
+      if:true={showCopyVisitsToCommission}
+      title="Copy visit assignments to commission"
+      class="copy-visits-card slds-m-bottom_medium"
+    >
+      <div class="slds-m-around_small">
+        <p class="copy-visits-help slds-m-bottom_small">
+          Copies active <strong>Assigned User Visits</strong> rows into
+          <strong>Assigned User (commission)</strong> records. Commission rows not on the visit
+          roster are set to Inactive. Run when the visit planning roster is finalized (for example
+          after the first week of the month).
+        </p>
+        <lightning-button
+          label="Copy AU Visits to AU Commission"
+          title="Copy AU Visits to AU Commission"
+          variant="brand"
+          onclick={handleCopyVisitsToCommission}
+          disabled={copyVisitsInProgress}
+        ></lightning-button>
+      </div>
+    </lightning-card>
+
     <!-- Spinner -->
     <div if:true={showSpinner} class="spinner-overlay">
       <lightning-spinner variant="brand" alternative-text="Processing..." size="medium">
@@ -7,9 +29,19 @@
     </div>
 
     <!-- File Upload -->
-    <lightning-card title="Upload Assigned Users CSV File" class="upload-card">
+    <lightning-card title="Upload Assigned Users (CSV or Excel)" class="upload-card">
       <div class="slds-m-around_small">
-        <lightning-input type="file" label="Select CSV File" accept=".csv" onchange={handleCSV} class="file-input">
+        <p class="slds-text-body_small slds-m-bottom_x-small">
+          Use the first sheet with columns: <strong>External Id</strong>, <strong>Account External Id</strong>,
+          <strong>Title</strong> (must match the Title picklist exactly).
+        </p>
+        <lightning-input
+          type="file"
+          label="Select CSV or Excel (.xlsx)"
+          accept=".csv,.xlsx,.xls"
+          onchange={handleFileSelected}
+          class="file-input"
+        >
         </lightning-input>
 
         <div class="example-link slds-m-top_x-small" style="font-size: x-small;">

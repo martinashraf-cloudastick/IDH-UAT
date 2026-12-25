@@ -134,6 +134,7 @@
         </value>
     </processMetadataValues>
     <processType>Flow</processType>
+    <runInMode>SystemModeWithoutSharing</runInMode>
     <recordLookups>
         <name>Get_Open_Task</name>
         <label>Get Open Task</label>
@@ -156,6 +157,13 @@
             <operator>EqualTo</operator>
             <value>
                 <stringValue>Open</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>Contains</operator>
+            <value>
+                <stringValue>Check In @</stringValue>
             </value>
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>

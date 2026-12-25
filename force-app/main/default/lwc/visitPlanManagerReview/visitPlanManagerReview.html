@@ -48,9 +48,34 @@
                             <template lwc:elseif={showDetail}>
                                 <div class="review-detail">
                                     <header class="review-detail-header">
-                                        <h2 class="review-detail-title">{planDetail.repName}</h2>
-                                        <p class="review-detail-subtitle">{detailSubtitle}</p>
+                                        <div class="review-detail-header-main">
+                                            <h2 class="review-detail-title">{planDetail.repName}</h2>
+                                            <p class="review-detail-subtitle">{detailSubtitle}</p>
+                                        </div>
+                                        <div class="review-action-buttons">
+                                            <lightning-button
+                                                label="Reject"
+                                                variant="destructive-text"
+                                                onclick={handleReject}
+                                                disabled={reviewActionsDisabled}
+                                            ></lightning-button>
+                                            <lightning-button
+                                                variant="brand"
+                                                label="Approve"
+                                                onclick={handleApprove}
+                                                disabled={reviewActionsDisabled}
+                                            ></lightning-button>
+                                        </div>
                                     </header>
+
+                                    <div class="review-reject-field review-reject-field_top">
+                                        <lightning-textarea
+                                            label="Rejection reason"
+                                            placeholder="Required if rejecting this plan"
+                                            value={rejectionReason}
+                                            onchange={handleReasonChange}
+                                        ></lightning-textarea>
+                                    </div>
 
                                     <div class="review-planner-body">
                                         <aside class="review-planner-sidebar">
@@ -114,6 +139,9 @@
                                                                 <span class="account-summary-name">
                                                                     {account.accountNameDisplay}
                                                                 </span>
+                                                                <span class="account-summary-specialty">
+                                                                    {account.specialtyDisplay}
+                                                                </span>
                                                                 <span class="account-summary-mago">
                                                                     MAGO {account.magoDisplay}
                                                                 </span>
@@ -160,7 +188,27 @@
                                             <template lwc:if={showCalendar}>
                                                 <div class="calendar-view">
                                                     <div class="calendar-toolbar">
-                                                        <div class="calendar-toolbar-label">{calendarTitle}</div>
+                                                        <div class="calendar-toolbar-nav">
+                                                            <template lwc:if={showMonthNavigation}>
+                                                                <lightning-button-icon
+                                                                    icon-name="utility:chevronleft"
+                                                                    alternative-text="Previous month"
+                                                                    title="Previous month"
+                                                                    onclick={handlePreviousMonth}
+                                                                    disabled={cannotGoPreviousMonth}
+                                                                ></lightning-button-icon>
+                                                            </template>
+                                                            <div class="calendar-toolbar-label">{calendarTitle}</div>
+                                                            <template lwc:if={showMonthNavigation}>
+                                                                <lightning-button-icon
+                                                                    icon-name="utility:chevronright"
+                                                                    alternative-text="Next month"
+                                                                    title="Next month"
+                                                                    onclick={handleNextMonth}
+                                                                    disabled={cannotGoNextMonth}
+                                                                ></lightning-button-icon>
+                                                            </template>
+                                                        </div>
                                                         <div class="calendar-toolbar-hint">
                                                             {calendarToolbarHint}
                                                         </div>
@@ -211,12 +259,11 @@
                                                                                     >
                                                                                         <div
                                                                                             key={visit.key}
-                                                                                            class="calendar-visit-chip"
+                                                                                            class={visit.chipClass}
                                                                                             title={visit.visitTitle}
-                                                                                            draggable={accountChipDraggable}
+                                                                                            draggable={visit.isDraggable}
                                                                                             data-auv-id={visit.assignedUserVisitsId}
                                                                                             data-date={day.isoDate}
-                                                                                            onclick={handleVisitClick}
                                                                                             ondragstart={handleVisitDragStart}
                                                                                             ondragend={handleDragEnd}
                                                                                         >
@@ -241,35 +288,6 @@
                                         </section>
                                     </div>
 
-                                    <div class="review-actions">
-                                        <div class="review-reject-field">
-                                            <lightning-textarea
-                                                label="Rejection reason"
-                                                placeholder="Required if rejecting this plan"
-                                                value={rejectionReason}
-                                                onchange={handleReasonChange}
-                                            ></lightning-textarea>
-                                        </div>
-                                        <div class="review-action-buttons">
-                                            <lightning-button
-                                                label="Save Changes"
-                                                onclick={handleSaveChanges}
-                                                disabled={saveDisabled}
-                                            ></lightning-button>
-                                            <lightning-button
-                                                label="Reject"
-                                                variant="destructive-text"
-                                                onclick={handleReject}
-                                                disabled={isProcessing}
-                                            ></lightning-button>
-                                            <lightning-button
-                                                variant="brand"
-                                                label="Approve"
-                                                onclick={handleApprove}
-                                                disabled={isProcessing}
-                                            ></lightning-button>
-                                        </div>
-                                    </div>
                                 </div>
                             </template>
 
@@ -278,7 +296,7 @@
                                     <p class="review-empty-title">Select a request</p>
                                     <p class="review-empty-hint">
                                         Choose a submitted plan from the list to review visits on the
-                                        calendar, edit dates and times, then approve or reject.
+                                        calendar, edit visit dates, then approve or reject.
                                     </p>
                                 </div>
                             </template>
@@ -297,33 +315,5 @@
             </template>
         </div>
 
-        <template lwc:if={showScheduleModal}>
-            <section class="schedule-modal-backdrop" role="presentation" onclick={handleScheduleCancel}>
-                <div class="schedule-modal" role="dialog" aria-modal="true" onclick={handleModalClick}>
-                    <h2 class="schedule-modal-title">{pendingSchedule.modalTitle}</h2>
-                    <p class="schedule-modal-account">{pendingSchedule.accountName}</p>
-                    <p class="schedule-modal-date">{pendingSchedule.dateLabel}</p>
-                    <lightning-input
-                        class="schedule-modal-time"
-                        type="time"
-                        label="Visit time"
-                        value={pendingSchedule.plannedTime}
-                        onchange={handleScheduleTimeChange}
-                    ></lightning-input>
-                    <div class="schedule-modal-actions">
-                        <lightning-button
-                            label="Cancel"
-                            onclick={handleScheduleCancel}
-                        ></lightning-button>
-                        <lightning-button
-                            class="slds-m-left_x-small"
-                            variant="brand"
-                            label="Confirm"
-                            onclick={handleScheduleConfirm}
-                        ></lightning-button>
-                    </div>
-                </div>
-            </section>
-        </template>
     </lightning-card>
 </template>

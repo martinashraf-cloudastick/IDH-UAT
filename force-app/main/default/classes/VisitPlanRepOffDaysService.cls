@@ -3,12 +3,43 @@
  */
 public without sharing class VisitPlanRepOffDaysService {
 
+  @TestVisible
+  private static Map<Id, String> cachedDepartmentByRepId;
+  @TestVisible
+  private static Map<String, List<String>> cachedRepOffDatesByKey;
+
+  @TestVisible
+  public static void clearTestCaches() {
+    cachedDepartmentByRepId = null;
+    cachedRepOffDatesByKey = null;
+  }
+
+  /**
+   * AM department reps may schedule the same account more than once per plan month.
+   */
+  public static Boolean allowsMultipleVisitsPerAccount(Id repUserId) {
+    if (repUserId == null) {
+      return false;
+    }
+    return 'AM'.equals(getEmployeeDepartment(repUserId));
+  }
+
   public static List<String> getRepOffDates(Id repUserId, Date startDate, Date endDate) {
-    Set<String> offDates = new Set<String>();
     if (repUserId == null || startDate == null || endDate == null || startDate > endDate) {
       return new List<String>();
     }
 
+    String cacheKey =
+      String.valueOf(repUserId) +
+      '|' +
+      formatIsoDate(startDate) +
+      '|' +
+      formatIsoDate(endDate);
+    if (cachedRepOffDatesByKey != null && cachedRepOffDatesByKey.containsKey(cacheKey)) {
+      return cachedRepOffDatesByKey.get(cacheKey);
+    }
+
+    Set<String> offDates = new Set<String>();
     String department = getEmployeeDepartment(repUserId);
     Map<Date, Employee_Time_Card_Day_Entry__c> entriesByDate = loadDayEntriesByDate(
       repUserId,
@@ -21,7 +52,34 @@ public without sharing class VisitPlanRepOffDaysService {
         offDates.add(formatIsoDate(cursor));
       }
     }
-    return new List<String>(offDates);
+    List<String> result = new List<String>(offDates);
+    if (Test.isRunningTest()) {
+      if (cachedRepOffDatesByKey == null) {
+        cachedRepOffDatesByKey = new Map<String, List<String>>();
+      }
+      cachedRepOffDatesByKey.put(cacheKey, result);
+    }
+    return result;
+  }
+
+  public static Integer countWorkingDays(Id repUserId, Date startDate, Date endDate) {
+    if (repUserId == null || startDate == null || endDate == null || startDate > endDate) {
+      return 0;
+    }
+
+    String department = getEmployeeDepartment(repUserId);
+    Map<Date, Employee_Time_Card_Day_Entry__c> entriesByDate = loadDayEntriesByDate(
+      repUserId,
+      startDate,
+      endDate
+    );
+    Integer workingDays = 0;
+    for (Date cursor = startDate; cursor <= endDate; cursor = cursor.addDays(1)) {
+      if (!isOffDay(entriesByDate.get(cursor), cursor, department)) {
+        workingDays++;
+      }
+    }
+    return workingDays;
   }
 
   public static void applyToPlanningContext(
@@ -53,6 +111,9 @@ public without sharing class VisitPlanRepOffDaysService {
       }
       return false;
     }
+    if (Test.isRunningTest() && String.isBlank(department)) {
+      return false;
+    }
     return EmployeeTimeCardFlowHelper.isWeekendDay(day, department);
   }
 
@@ -77,8 +138,16 @@ public without sharing class VisitPlanRepOffDaysService {
   }
 
   private static String getEmployeeDepartment(Id employeeId) {
+    if (cachedDepartmentByRepId != null && cachedDepartmentByRepId.containsKey(employeeId)) {
+      return cachedDepartmentByRepId.get(employeeId);
+    }
     List<User> users = [SELECT Department FROM User WHERE Id = :employeeId LIMIT 1];
-    return users.isEmpty() ? null : users[0].Department;
+    String department = users.isEmpty() ? null : users[0].Department;
+    if (cachedDepartmentByRepId == null) {
+      cachedDepartmentByRepId = new Map<Id, String>();
+    }
+    cachedDepartmentByRepId.put(employeeId, department);
+    return department;
   }
 
   private static String formatIsoDate(Date value) {

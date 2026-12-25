@@ -1,0 +1,405 @@
+<template>
+    <div class={rootClass}>
+        <header class="cp-header">
+            <div>
+                <h1 class="cp-title">Customer Performance</h1>
+                <p class="cp-subtitle">Account Target Revenue · actual vs target vs last year, by Clean Region</p>
+            </div>
+            <div class="cp-header__actions">
+                <button
+                    type="button"
+                    class="cp-theme-toggle"
+                    role="switch"
+                    aria-checked={themeAriaChecked}
+                    aria-label="Dark theme"
+                    title="Switch light / dark"
+                    onclick={handleThemeToggle}
+                >
+                    <span class="cp-theme-toggle__track" aria-hidden="true">
+                        <span class="cp-theme-toggle__thumb"></span>
+                    </span>
+                    <span>{themeToggleLabel}</span>
+                </button>
+                <lightning-button
+                    label="Export Excel"
+                    icon-name="utility:download"
+                    onclick={handleExport}
+                    disabled={isExportDisabled}
+                ></lightning-button>
+                <lightning-button-icon
+                    icon-name="utility:refresh"
+                    alternative-text="Refresh"
+                    title="Refresh"
+                    onclick={handleRefresh}
+                    disabled={isLoading}
+                ></lightning-button-icon>
+                <!-- Download target for Excel export (LWS needs an anchor that lives in the template) -->
+                <a class="cp-download" aria-hidden="true" tabindex="-1"></a>
+            </div>
+        </header>
+
+        <section class="cp-filters-card" aria-label="Filters">
+            <div class="cp-filters">
+                <lightning-combobox
+                    label="From month"
+                    value={fromMonth}
+                    options={monthOptions}
+                    onchange={handleFromChange}
+                    class="cp-field"
+                ></lightning-combobox>
+                <lightning-combobox
+                    label="To month"
+                    value={toMonth}
+                    options={monthOptions}
+                    onchange={handleToChange}
+                    class="cp-field"
+                ></lightning-combobox>
+                <lightning-combobox
+                    label="Customer type"
+                    value={customerType}
+                    options={customerTypeOptions}
+                    data-filter="customerType"
+                    onchange={handleFilterChange}
+                    class="cp-field"
+                ></lightning-combobox>
+                <lightning-combobox
+                    label="Company"
+                    value={company}
+                    options={companyOptions}
+                    data-filter="company"
+                    onchange={handleFilterChange}
+                    class="cp-field"
+                ></lightning-combobox>
+                <lightning-combobox
+                    label="Account type"
+                    value={accountType}
+                    options={accountTypeComboOptions}
+                    data-filter="accountType"
+                    onchange={handleFilterChange}
+                    class="cp-field"
+                ></lightning-combobox>
+
+                <!-- AM picker -->
+                <div class="cp-picker" onclick={stopPropagation}>
+                    <span class="cp-picker__label">AM</span>
+                    <button
+                        type="button"
+                        class="cp-picker__trigger"
+                        data-side={amPicker.side}
+                        onclick={togglePicker}
+                        disabled={amPicker.disabled}
+                        aria-haspopup="listbox"
+                        aria-expanded={amPicker.ariaExpanded}
+                    >
+                        <span class="cp-picker__value">{amPicker.valueLabel}</span>
+                        <lightning-icon icon-name="utility:down" size="xx-small"></lightning-icon>
+                    </button>
+                    <template lwc:if={amPicker.isOpen}>
+                        <div class="cp-picker__menu">
+                            <input
+                                type="search"
+                                class="cp-picker__search"
+                                data-side={amPicker.side}
+                                placeholder="Search name…"
+                                value={pickerSearch}
+                                oninput={handlePickerSearch}
+                            />
+                            <ul class="cp-picker__list" role="listbox">
+                                <template for:each={amPicker.items} for:item="item">
+                                    <li
+                                        key={item.value}
+                                        class={item.itemClass}
+                                        role="option"
+                                        data-side={amPicker.side}
+                                        data-value={item.value}
+                                        onclick={handlePickerSelect}
+                                    >
+                                        <span class="cp-picker__item-label">{item.label}</span>
+                                        <span class="cp-picker__item-sub">{item.subLabel}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- PM picker -->
+                <div class="cp-picker" onclick={stopPropagation}>
+                    <span class="cp-picker__label">PM</span>
+                    <button
+                        type="button"
+                        class="cp-picker__trigger"
+                        data-side={pmPicker.side}
+                        onclick={togglePicker}
+                        disabled={pmPicker.disabled}
+                        aria-haspopup="listbox"
+                        aria-expanded={pmPicker.ariaExpanded}
+                    >
+                        <span class="cp-picker__value">{pmPicker.valueLabel}</span>
+                        <lightning-icon icon-name="utility:down" size="xx-small"></lightning-icon>
+                    </button>
+                    <template lwc:if={pmPicker.isOpen}>
+                        <div class="cp-picker__menu">
+                            <input
+                                type="search"
+                                class="cp-picker__search"
+                                data-side={pmPicker.side}
+                                placeholder="Search name…"
+                                value={pickerSearch}
+                                oninput={handlePickerSearch}
+                            />
+                            <ul class="cp-picker__list" role="listbox">
+                                <template for:each={pmPicker.items} for:item="item">
+                                    <li
+                                        key={item.value}
+                                        class={item.itemClass}
+                                        role="option"
+                                        data-side={pmPicker.side}
+                                        data-value={item.value}
+                                        onclick={handlePickerSelect}
+                                    >
+                                        <span class="cp-picker__item-label">{item.label}</span>
+                                        <span class="cp-picker__item-sub">{item.subLabel}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <template lwc:if={showMoreFilters}>
+                <div class="cp-filters cp-filters_more">
+                    <template for:each={moreFilters} for:item="f">
+                        <lightning-combobox
+                            key={f.name}
+                            label={f.label}
+                            value={f.value}
+                            options={f.comboOptions}
+                            data-filter={f.name}
+                            onchange={handleFilterChange}
+                            class="cp-field"
+                        ></lightning-combobox>
+                    </template>
+                </div>
+            </template>
+
+            <div class="cp-filters__actions">
+                <lightning-button
+                    variant="base"
+                    label={moreFiltersLabel}
+                    icon-name={moreFiltersIcon}
+                    onclick={handleToggleMoreFilters}
+                ></lightning-button>
+                <lightning-button
+                    variant="base"
+                    label="Clear filters"
+                    icon-name="utility:close"
+                    onclick={handleClearFilters}
+                    disabled={isClearDisabled}
+                ></lightning-button>
+            </div>
+        </section>
+
+        <template lwc:if={optionsError}>
+            <div class="cp-message cp-message_error">{optionsError}</div>
+        </template>
+        <template lwc:if={errorMessage}>
+            <div class="cp-message cp-message_error">{errorMessage}</div>
+        </template>
+
+        <template lwc:if={report}>
+            <section class="cp-meta">
+                <span class="cp-chip cp-chip_accent">{periodChip}</span>
+                <span class="cp-chip">{report.customerTypeLabel}</span>
+                <template lwc:if={showCompanyChip}>
+                    <span class="cp-chip">{report.companyLabel}</span>
+                </template>
+                <template lwc:if={report.scopeLabel}>
+                    <span class="cp-chip">{report.scopeLabel}</span>
+                </template>
+                <template for:each={filterChips} for:item="chip">
+                    <span key={chip.key} class="cp-chip">{chip.label}</span>
+                </template>
+                <template lwc:if={accessChip}>
+                    <span class="cp-chip">{accessChip}</span>
+                </template>
+                <template lwc:if={hasRows}>
+                    <span class="cp-chip">{customerCountLabel}</span>
+                </template>
+            </section>
+        </template>
+
+        <template lwc:if={hasRows}>
+            <section class="cp-kpis">
+                <template for:each={kpis} for:item="kpi">
+                    <article key={kpi.key} class="cp-kpi">
+                        <div class="cp-kpi__head">
+                            <span class="cp-kpi__label">{kpi.label}</span>
+                            <span class={kpi.growthClass}>{kpi.growth}</span>
+                        </div>
+                        <p class="cp-kpi__value">{kpi.actual}</p>
+                        <dl class="cp-kpi__stats">
+                            <div>
+                                <dt>Target</dt>
+                                <dd class="cp-kpi__stat-value">{kpi.target}</dd>
+                            </div>
+                            <div>
+                                <dt>Achievement</dt>
+                                <dd class={kpi.achievementClass}>{kpi.achievement}</dd>
+                            </div>
+                            <div>
+                                <dt>Gap</dt>
+                                <dd class={kpi.gapClass}>{kpi.gap}</dd>
+                            </div>
+                            <div>
+                                <dt>Last year</dt>
+                                <dd class="cp-kpi__stat-value">{kpi.ly}</dd>
+                            </div>
+                        </dl>
+                    </article>
+                </template>
+                <article class="cp-kpi">
+                    <div class="cp-kpi__head">
+                        <span class="cp-kpi__label">Rep visits</span>
+                    </div>
+                    <p class="cp-kpi__value">{visitKpi.total}</p>
+                    <dl class="cp-kpi__stats">
+                        <div>
+                            <dt>Completed</dt>
+                            <dd class="cp-kpi__stat-value">{visitKpi.completed}</dd>
+                        </div>
+                        <div>
+                            <dt>Call rate</dt>
+                            <dd class="cp-kpi__stat-value">{visitKpi.callRate}</dd>
+                        </div>
+                    </dl>
+                </article>
+            </section>
+        </template>
+
+        <section class="cp-table-card">
+            <div class="cp-table-toolbar">
+                <lightning-input
+                    type="search"
+                    label="Search customers"
+                    variant="label-hidden"
+                    placeholder="Search Clean Region, account or contact…"
+                    value={searchTerm}
+                    onchange={handleSearchChange}
+                    class="cp-search"
+                    disabled={isLoading}
+                ></lightning-input>
+                <template lwc:if={hasRows}>
+                    <span class="cp-table-toolbar__count">{showingLabel}</span>
+                </template>
+            </div>
+
+            <template lwc:if={isLoading}>
+                <div class="cp-loading">
+                    <lightning-spinner alternative-text="Loading report" size="medium"></lightning-spinner>
+                    <p class="cp-loading__label" aria-live="polite">{progressLabel}</p>
+                </div>
+            </template>
+
+            <template lwc:if={showEmpty}>
+                <div class="cp-empty">No account revenue, targets, visits or tests for these filters.</div>
+            </template>
+            <template lwc:if={showNoMatches}>
+                <div class="cp-empty">No customers match "{searchTerm}".</div>
+            </template>
+
+            <template lwc:if={hasVisibleRows}>
+                <div class="cp-table-wrap">
+                    <table class="cp-table">
+                        <thead>
+                            <tr>
+                                <template for:each={headerTextColumns} for:item="col">
+                                    <th key={col.key} class={col.thClass} aria-sort={col.ariaSort} rowspan="2" scope="col">
+                                        <button type="button" class={col.btnClass} data-key={col.key} onclick={handleSort}>
+                                            <span>{col.label}</span>
+                                            <span class="cp-sort-icons" aria-hidden="true">
+                                                <span class="cp-sort-caret cp-sort-caret_up">▲</span>
+                                                <span class="cp-sort-caret cp-sort-caret_down">▼</span>
+                                            </span>
+                                        </button>
+                                    </th>
+                                </template>
+                                <th class="cp-th cp-th_group" colspan={repVisitColspan} scope="colgroup">Rep Visits</th>
+                                <template for:each={metricGroups} for:item="grp">
+                                    <th key={grp.key} class="cp-th cp-th_group" colspan={grp.colspan} scope="colgroup">{grp.label}</th>
+                                </template>
+                            </tr>
+                            <tr>
+                                <template for:each={headerSubColumns} for:item="col">
+                                    <th key={col.key} class={col.thClass} aria-sort={col.ariaSort} scope="col">
+                                        <button type="button" class={col.btnClass} data-key={col.key} onclick={handleSort}>
+                                            <span>{col.label}</span>
+                                            <span class="cp-sort-icons" aria-hidden="true">
+                                                <span class="cp-sort-caret cp-sort-caret_up">▲</span>
+                                                <span class="cp-sort-caret cp-sort-caret_down">▼</span>
+                                            </span>
+                                        </button>
+                                    </th>
+                                </template>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={bodyRows} for:item="row">
+                                <tr key={row.key} class={row.rowClass}>
+                                    <td class="cp-td cp-td_region">
+                                        <template lwc:if={row.isGroup}>
+                                            <button
+                                                type="button"
+                                                class="cp-expand-btn"
+                                                data-key={row.groupKey}
+                                                onclick={handleToggleGroup}
+                                                aria-expanded={row.ariaExpanded}
+                                                aria-label={row.expandLabel}
+                                                title={row.expandLabel}
+                                            >
+                                                <lightning-icon icon-name={row.expandIcon} size="xx-small"></lightning-icon>
+                                                <span>{row.cleanRegion}</span>
+                                            </button>
+                                        </template>
+                                        <template lwc:else>{row.cleanRegion}</template>
+                                    </td>
+                                    <td class="cp-td cp-td_name" title={row.accountName}>
+                                        {row.accountName}
+                                        <template lwc:if={row.isGroup}>
+                                            <span class="cp-count-badge">{row.accountCountLabel}</span>
+                                        </template>
+                                    </td>
+                                    <template for:each={row.textCells} for:item="cell">
+                                        <td key={cell.key} class="cp-td cp-td_wrap" title={cell.value}>{cell.value}</td>
+                                    </template>
+                                    <td class="cp-td cp-td_num">{row.repsLabel}</td>
+                                    <template for:each={row.visitCells} for:item="cell">
+                                        <td key={cell.key} class={cell.className}>{cell.label}</td>
+                                    </template>
+                                    <template for:each={row.cells} for:item="cell">
+                                        <td key={cell.key} class={cell.className}>{cell.label}</td>
+                                    </template>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+                <template lwc:if={hasMore}>
+                    <div class="cp-more">
+                        <lightning-button label="Show more" onclick={handleShowMore}></lightning-button>
+                    </div>
+                </template>
+            </template>
+        </section>
+
+        <p class="cp-footnote">
+            Achievement % = Actual ÷ Target. Gap = Target − Actual (red = behind target). Growth % = This year ÷
+            Last year − 1, for the same months. Rep Visits = visits logged on the account in the period (cancelled
+            excluded); Call Rate % = Completed ÷ Total. Reps = distinct active Territory Managers (TM) assigned to the
+            account (Assigned Users), or Account Managers (AM) when there are none. With a company selected, only
+            visits by that company's users and reps assigned to that company are counted; IDH reps and their visits
+            count under every company.
+        </p>
+    </div>
+</template>

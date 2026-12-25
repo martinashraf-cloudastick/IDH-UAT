@@ -7,6 +7,16 @@
     <description>FLS and Apex access required for geofence + SMS OTP during Visit check-in.</description>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Task.Distance_From_Record_km__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Task.Distance_From_Record_mi__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Visit__c.Check_In_Distance_km__c</field>
         <readable>true</readable>
     </fieldPermissions>

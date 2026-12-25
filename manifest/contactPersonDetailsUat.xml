@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>ContactPersonDetailTriggerHandler</members>
+        <members>ContactPersonDetailTriggerHandlerTest</members>
+        <members>VisitContactPersonInvocable</members>
+        <members>VisitContactPersonInvocableTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>ContactPersonDetailTrigger</members>
+        <name>ApexTrigger</name>
+    </types>
+    <types>
+        <members>Contact_Person_Detail__c</members>
+        <members>Visit_Contact_Person__c</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>Contact_Person_Detail__c.Contact_Person_Detail</members>
+        <name>CompactLayout</name>
+    </types>
+    <types>
+        <members>Contact_Person_Detail__c-Contact Person Detail Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>Maps_Visit_Questionaire</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Contact_Person_Details</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>Account</members>
+        <members>Contact_Person_Detail_Record_Page</members>
+        <name>FlexiPage</name>
+    </types>
+    <version>66.0</version>
+</Package>

@@ -7,12 +7,18 @@ public without sharing class AssignedUserHelperclass {
         // shares are not re-created by giveAccess, so deleting them here would wipe
         // shares created by other batch chunks for those higher-level accounts.
         for (Assigned_User__c au : assignedUsers) {
-            accountIdsToDeleteSharesFor.add(au.Account__c);
+            if (au.Account__c != null) {
+                accountIdsToDeleteSharesFor.add(au.Account__c);
+            }
         }
-        
-        if (accountIdsToDeleteSharesFor.isEmpty()) {
+        deleteManualAccountSharesForAccountIds(accountIdsToDeleteSharesFor);
+    }
+
+    public static void deleteManualAccountSharesForAccountIds(Set<Id> accountIds) {
+        if (accountIds == null || accountIds.isEmpty()) {
             return;
         }
+        Set<Id> accountIdsToDeleteSharesFor = accountIds;
         
         // Find all existing manual shares for the accounts in scope.
         // It's crucial to only delete shares with the 'Manual' RowCause to avoid
@@ -30,8 +36,89 @@ public without sharing class AssignedUserHelperclass {
             Database.delete(sharesToDelete, false);
         }
     }
-    
-    
+
+    /**
+     * Account Read for reps on Monthly Visit Planning when assignment is AU-for Visits only.
+     */
+    public static void giveAccountAccessFromVisitAssignments(
+        List<Assigned_User_Visits__c> visitAssignments
+    ) {
+        if (visitAssignments == null || visitAssignments.isEmpty()) {
+            return;
+        }
+
+        Set<Id> userIds = new Set<Id>();
+        Set<Id> accountIds = new Set<Id>();
+        for (Assigned_User_Visits__c auv : visitAssignments) {
+            if (auv.User__c != null) {
+                userIds.add(auv.User__c);
+            }
+            if (auv.Account__c != null) {
+                accountIds.add(auv.Account__c);
+            }
+        }
+        if (userIds.isEmpty() || accountIds.isEmpty()) {
+            return;
+        }
+
+        Map<Id, Account> accountMap = new Map<Id, Account>([
+            SELECT Id, AccountType__c
+            FROM Account
+            WHERE Id IN :accountIds
+        ]);
+        Map<Id, User> allUsersMap = fetchManagerChainUsers(userIds);
+        Set<Id> activeUserIds = new Set<Id>();
+        for (User u : allUsersMap.values()) {
+            if (u.IsActive == true) {
+                activeUserIds.add(u.Id);
+            }
+        }
+        Map<Id, Id> userToManagerGroupIdMap = new Map<Id, Id>();
+        if (!allUsersMap.isEmpty()) {
+            for (Group g : [
+                SELECT Id, RelatedId
+                FROM Group
+                WHERE Type = 'Manager' AND RelatedId IN :allUsersMap.keySet()
+            ]) {
+                userToManagerGroupIdMap.put(g.RelatedId, g.Id);
+            }
+        }
+
+        Map<String, AccountShare> byKey = new Map<String, AccountShare>();
+        for (Assigned_User_Visits__c auv : visitAssignments) {
+            if (auv.Status__c == 'Inactive' || auv.User__c == null || auv.Account__c == null) {
+                continue;
+            }
+            User assignedUser = allUsersMap.get(auv.User__c);
+            Account assignedAccount = accountMap.get(auv.Account__c);
+            if (assignedUser == null || assignedAccount == null) {
+                continue;
+            }
+            String accountType = assignedAccount.AccountType__c;
+            Set<Id> granteeIds = new Set<Id>();
+            collectManagerGroupGrantees(
+                assignedUser.Id,
+                accountType,
+                allUsersMap,
+                userToManagerGroupIdMap,
+                granteeIds
+            );
+            Set<Id> filteredGrantees = filterActiveGrantees(granteeIds, activeUserIds);
+            if (filteredGrantees.isEmpty()) {
+                continue;
+            }
+            for (Id granteeId : filteredGrantees) {
+                String key = assignedAccount.Id + ':' + granteeId;
+                if (!byKey.containsKey(key)) {
+                    byKey.put(key, createShare(assignedAccount.Id, granteeId));
+                }
+            }
+        }
+        if (!byKey.isEmpty()) {
+            Database.insert(byKey.values(), false);
+        }
+    }
+
     /*public static void giveAccess(List<Assigned_User__c> newList) {
         
         // Sets for collecting initial IDs from the trigger list
@@ -342,10 +429,13 @@ public without sharing class AssignedUserHelperclass {
             if (currentUser == null) break;
             
             if (currentUser.Full_Time__c == true) {
-                // Full-time: pick the relevant manager based on account type
+                // Full-time: AM or PM manager by account type; fall back to standard ManagerId.
                 Id nextManagerId = (accountType == 'Dr Lead')
                     ? currentUser.PM_Manager__c
                     : currentUser.AM_Manager__c;
+                if (nextManagerId == null) {
+                    nextManagerId = currentUser.ManagerId;
+                }
                 System.debug('At user ' + currentUserId + ' with account type ' + accountType + ', next manager is ' + nextManagerId);
                 if (nextManagerId == null) break;
                 // add the manager group of the user
@@ -387,6 +477,205 @@ public without sharing class AssignedUserHelperclass {
      * Fetches the manager chain users starting from the provided userIds.
      * Returns a map of userId -> User with up to 5 levels of managers (PM/AM/ManagerId).
      */
+    /**
+     * @description Keeps active users and all groups from a grantee set (users/groups).
+     */
+    public static Set<Id> filterActiveGrantees(Set<Id> granteeIds, Set<Id> activeUserIds) {
+        Set<Id> filtered = new Set<Id>();
+        if (granteeIds == null || granteeIds.isEmpty()) {
+            return filtered;
+        }
+        for (Id gId : granteeIds) {
+            String prefix = String.valueOf(gId).substring(0, 3);
+            if (prefix == '005') {
+                if (activeUserIds != null && activeUserIds.contains(gId)) {
+                    filtered.add(gId);
+                }
+            } else if (prefix == '00G') {
+                filtered.add(gId);
+            }
+        }
+        return filtered;
+    }
+
+    /**
+     * Removes leftover manual AccountShare rows after AU / AU-Visits deactivate,
+     * delete, or reassignment. Keeps shares still required by remaining active
+     * assignments, and does not touch unrelated Manual shares (for example
+     * director role groups) because only the assignment's user/manager grantees
+     * are considered.
+     */
+    public static void revokeStaleManualAccountShares(
+        Set<Id> accountIds,
+        Set<Id> candidateUserIds
+    ) {
+        if (accountIds == null || accountIds.isEmpty()
+            || candidateUserIds == null || candidateUserIds.isEmpty()) {
+            return;
+        }
+        Set<Id> scopedAccountIds = new Set<Id>();
+        for (Id accountId : accountIds) {
+            if (accountId != null) {
+                scopedAccountIds.add(accountId);
+            }
+        }
+        Set<Id> scopedUserIds = new Set<Id>();
+        for (Id userId : candidateUserIds) {
+            if (userId != null) {
+                scopedUserIds.add(userId);
+            }
+        }
+        if (scopedAccountIds.isEmpty() || scopedUserIds.isEmpty()) {
+            return;
+        }
+
+        for (Account acc : [
+            SELECT Id, ParentId
+            FROM Account
+            WHERE Id IN :scopedAccountIds
+        ]) {
+            if (acc.ParentId != null) {
+                scopedAccountIds.add(acc.ParentId);
+            }
+        }
+
+        Set<Id> candidateGrantees = collectCandidateGrantees(scopedUserIds);
+        if (candidateGrantees.isEmpty()) {
+            return;
+        }
+
+        Map<Id, Set<Id>> entitledByAccount = entitledGranteesByAccount(scopedAccountIds);
+        List<AccountShare> toDelete = new List<AccountShare>();
+        for (AccountShare shareRow : [
+            SELECT Id, AccountId, UserOrGroupId
+            FROM AccountShare
+            WHERE AccountId IN :scopedAccountIds
+            AND RowCause = :Schema.AccountShare.RowCause.Manual
+            AND UserOrGroupId IN :candidateGrantees
+        ]) {
+            Set<Id> entitled = entitledByAccount.get(shareRow.AccountId);
+            if (entitled == null || !entitled.contains(shareRow.UserOrGroupId)) {
+                toDelete.add(shareRow);
+            }
+        }
+        if (!toDelete.isEmpty()) {
+            Database.delete(toDelete, false);
+        }
+    }
+
+    private static Set<Id> collectCandidateGrantees(Set<Id> userIds) {
+        Set<Id> granteeIds = new Set<Id>();
+        Map<Id, User> allUsersMap = fetchManagerChainUsers(userIds);
+        Map<Id, Id> userToManagerGroupIdMap = managerGroupIdsByUser(allUsersMap.keySet());
+        for (Id userId : userIds) {
+            collectManagerGroupGrantees(
+                userId,
+                'Dr Lead',
+                allUsersMap,
+                userToManagerGroupIdMap,
+                granteeIds
+            );
+            collectManagerGroupGrantees(
+                userId,
+                'Corporate Lead',
+                allUsersMap,
+                userToManagerGroupIdMap,
+                granteeIds
+            );
+        }
+        return granteeIds;
+    }
+
+    private static Map<Id, Id> managerGroupIdsByUser(Set<Id> userIds) {
+        Map<Id, Id> userToManagerGroupIdMap = new Map<Id, Id>();
+        if (userIds == null || userIds.isEmpty()) {
+            return userToManagerGroupIdMap;
+        }
+        for (Group g : [
+            SELECT Id, RelatedId
+            FROM Group
+            WHERE Type = 'Manager' AND RelatedId IN :userIds
+        ]) {
+            userToManagerGroupIdMap.put(g.RelatedId, g.Id);
+        }
+        return userToManagerGroupIdMap;
+    }
+
+    private static Map<Id, Set<Id>> entitledGranteesByAccount(Set<Id> accountIds) {
+        Map<Id, Set<Id>> entitled = new Map<Id, Set<Id>>();
+        if (accountIds == null || accountIds.isEmpty()) {
+            return entitled;
+        }
+
+        List<Assigned_User__c> activeAssignedUsers = [
+            SELECT User__c, Type__c, Account__c, Account__r.AccountType__c, Account__r.ParentId
+            FROM Assigned_User__c
+            WHERE (Account__c IN :accountIds OR Account__r.ParentId IN :accountIds)
+            AND Status__c != 'Inactive'
+            AND User__c != NULL
+            AND User__r.IsActive = TRUE
+        ];
+        List<Assigned_User_Visits__c> activeVisitAssignments = [
+            SELECT User__c, Account__c, Account__r.AccountType__c
+            FROM Assigned_User_Visits__c
+            WHERE Account__c IN :accountIds
+            AND Status__c = 'Active'
+            AND User__c != NULL
+            AND User__r.IsActive = TRUE
+        ];
+
+        Set<Id> entitledUserIds = new Set<Id>();
+        for (Assigned_User__c au : activeAssignedUsers) {
+            entitledUserIds.add(au.User__c);
+        }
+        for (Assigned_User_Visits__c auv : activeVisitAssignments) {
+            entitledUserIds.add(auv.User__c);
+        }
+        if (entitledUserIds.isEmpty()) {
+            return entitled;
+        }
+
+        Map<Id, User> allUsersMap = fetchManagerChainUsers(entitledUserIds);
+        Map<Id, Id> userToManagerGroupIdMap = managerGroupIdsByUser(allUsersMap.keySet());
+
+        for (Assigned_User__c au : activeAssignedUsers) {
+            Set<Id> granteeIds = new Set<Id>();
+            collectManagerGroupGrantees(
+                au.User__c,
+                au.Account__r != null ? au.Account__r.AccountType__c : null,
+                allUsersMap,
+                userToManagerGroupIdMap,
+                granteeIds
+            );
+            addEntitled(entitled, au.Account__c, granteeIds);
+            if (au.Type__c == 'Head Client Relationship' && au.Account__r != null) {
+                addEntitled(entitled, au.Account__r.ParentId, granteeIds);
+            }
+        }
+        for (Assigned_User_Visits__c auv : activeVisitAssignments) {
+            Set<Id> granteeIds = new Set<Id>();
+            collectManagerGroupGrantees(
+                auv.User__c,
+                auv.Account__r != null ? auv.Account__r.AccountType__c : null,
+                allUsersMap,
+                userToManagerGroupIdMap,
+                granteeIds
+            );
+            addEntitled(entitled, auv.Account__c, granteeIds);
+        }
+        return entitled;
+    }
+
+    private static void addEntitled(Map<Id, Set<Id>> entitled, Id accountId, Set<Id> granteeIds) {
+        if (accountId == null || granteeIds == null || granteeIds.isEmpty()) {
+            return;
+        }
+        if (!entitled.containsKey(accountId)) {
+            entitled.put(accountId, new Set<Id>());
+        }
+        entitled.get(accountId).addAll(granteeIds);
+    }
+
     public static Map<Id, User> fetchManagerChainUsers(Set<Id> userIds) {
         Map<Id, User> allUsersMap = new Map<Id, User>();
         if (userIds == null || userIds.isEmpty()) return allUsersMap;

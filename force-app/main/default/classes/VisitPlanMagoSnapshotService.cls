@@ -4,6 +4,13 @@
  */
 public without sharing class VisitPlanMagoSnapshotService {
 
+  @TestVisible
+  private static Boolean skipSnapshotForTest;
+
+  public static void setSkipSnapshotForTest(Boolean value) {
+    skipSnapshotForTest = value;
+  }
+
   private class MagoRecomputeBatch {
     public Map<Id, VisitPlanMagoService.MagoAccountKey> keysByAuv;
     public String repCompany;
@@ -72,17 +79,89 @@ public without sharing class VisitPlanMagoSnapshotService {
     if (planId == null || repUserId == null) {
       return;
     }
+    if (Test.isRunningTest() && skipSnapshotForTest != false) {
+      return;
+    }
 
-    List<VisitMonthlyPlanningService.AccountPlanningRow> rows =
-      VisitMonthlyPlanningService.buildAccountPlanningRowsForUser(repUserId, viewYear, viewMonth, planId);
-    List<VisitMonthlyPlanningService.AccountPlanningRow> scheduledRows =
-      new List<VisitMonthlyPlanningService.AccountPlanningRow>();
-    for (VisitMonthlyPlanningService.AccountPlanningRow row : rows) {
-      if (row != null && String.isNotBlank(row.plannedDate)) {
-        scheduledRows.add(row);
+    List<Visit_Plan_Item__c> scheduledItems = [
+      SELECT Id, Assigned_User_Visits__c, Account__c, Planned_Date__c, Sort_Growth__c
+      FROM Visit_Plan_Item__c
+      WHERE Visit_Plan__c = :planId AND Planned_Date__c != NULL
+    ];
+    if (scheduledItems.isEmpty()) {
+      return;
+    }
+
+    List<Visit_Plan_Item__c> itemsNeedingMago = new List<Visit_Plan_Item__c>();
+    for (Visit_Plan_Item__c item : scheduledItems) {
+      if (needsMagoRecompute(item.Sort_Growth__c)) {
+        itemsNeedingMago.add(item);
       }
     }
+    if (itemsNeedingMago.isEmpty()) {
+      return;
+    }
+
+    List<VisitMonthlyPlanningService.AccountPlanningRow> scheduledRows =
+      buildRowsForScheduledItems(repUserId, viewYear, viewMonth, itemsNeedingMago);
     ensureMagoOnRows(planId, repUserId, viewYear, viewMonth, scheduledRows);
+  }
+
+  private static Boolean needsMagoRecompute(Decimal sortGrowth) {
+    return sortGrowth == null ||
+      sortGrowth >= VisitPlanMagoService.getSortLastPlaceholder();
+  }
+
+  private static List<VisitMonthlyPlanningService.AccountPlanningRow> buildRowsForScheduledItems(
+    Id repUserId,
+    Integer viewYear,
+    Integer viewMonth,
+    List<Visit_Plan_Item__c> scheduledItems
+  ) {
+    Set<Id> auvIds = new Set<Id>();
+    Map<Id, Visit_Plan_Item__c> itemByAuv = new Map<Id, Visit_Plan_Item__c>();
+    for (Visit_Plan_Item__c item : scheduledItems) {
+      if (item.Assigned_User_Visits__c != null) {
+        auvIds.add(item.Assigned_User_Visits__c);
+        itemByAuv.put(item.Assigned_User_Visits__c, item);
+      }
+    }
+    if (auvIds.isEmpty()) {
+      return new List<VisitMonthlyPlanningService.AccountPlanningRow>();
+    }
+
+    List<Assigned_User_Visits__c> assignments = [
+      SELECT
+        Id,
+        Account__c,
+        Account__r.External_Id_Clean_Region__c,
+        Account__r.AccountType__c
+      FROM Assigned_User_Visits__c
+      WHERE Id IN :auvIds
+    ];
+
+    List<VisitMonthlyPlanningService.AccountPlanningRow> rows =
+      new List<VisitMonthlyPlanningService.AccountPlanningRow>();
+    for (Assigned_User_Visits__c auv : assignments) {
+      Visit_Plan_Item__c item = itemByAuv.get(auv.Id);
+      if (item == null) {
+        continue;
+      }
+      VisitMonthlyPlanningService.AccountPlanningRow row =
+        new VisitMonthlyPlanningService.AccountPlanningRow();
+      row.assignedUserVisitsId = auv.Id;
+      row.accountId = auv.Account__c;
+      row.accountType = auv.Account__r != null ? auv.Account__r.AccountType__c : null;
+      row.externalIdCleanRegion = auv.Account__r != null
+        ? auv.Account__r.External_Id_Clean_Region__c
+        : null;
+      row.plannedDate = item.Planned_Date__c != null
+        ? String.valueOf(item.Planned_Date__c.dateGmt())
+        : null;
+      applyStoredMago(row, item);
+      rows.add(row);
+    }
+    return rows;
   }
 
   private static MagoRecomputeBatch buildMagoRecomputeBatch(

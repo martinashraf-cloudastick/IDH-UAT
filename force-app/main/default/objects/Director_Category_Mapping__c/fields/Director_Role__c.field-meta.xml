@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Director_Role__c</fullName>
+    <description>API name (DeveloperName) of the UserRole that receives read access. Access goes to the role, so whoever holds the role gets it.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Role API name, for example Corporate_sales_Director.</inlineHelpText>
+    <label>Director Role</label>
+    <length>80</length>
+    <required>true</required>
+    <trackHistory>true</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

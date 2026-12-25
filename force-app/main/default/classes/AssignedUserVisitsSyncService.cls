@@ -3,7 +3,44 @@
  */
 public with sharing class AssignedUserVisitsSyncService {
 
+  @TestVisible
+  private static Boolean bypassCommissionToVisitsSync = false;
+
+  /** Skips heavy visit-share work in AUV triggers during commission→visits bulk sync. */
+  @TestVisible
+  private static Integer bulkSyncDepth = 0;
+
+  public static void setBypassCommissionToVisitsSync(Boolean bypass) {
+    bypassCommissionToVisitsSync = bypass != null && bypass;
+  }
+
+  public static void enterBulkSync() {
+    bulkSyncDepth++;
+  }
+
+  public static void exitBulkSync() {
+    if (bulkSyncDepth > 0) {
+      bulkSyncDepth--;
+    }
+  }
+
+  public static Boolean isBulkSyncActive() {
+    return bulkSyncDepth > 0;
+  }
+
+  public static Boolean isAutoSyncFromCommissionEnabled() {
+    Visit_Planning_Settings__c settings = Visit_Planning_Settings__c.getOrgDefaults();
+    if (settings != null && settings.Sync_Commission_AU_To_Visits_AU__c == true) {
+      return true;
+    }
+    settings = Visit_Planning_Settings__c.getInstance();
+    return settings != null && settings.Sync_Commission_AU_To_Visits_AU__c == true;
+  }
+
   public static void syncFromAssignedUsers(List<Assigned_User__c> assignedUsers) {
+    if (bypassCommissionToVisitsSync) {
+      return;
+    }
     if (assignedUsers == null || assignedUsers.isEmpty()) {
       return;
     }

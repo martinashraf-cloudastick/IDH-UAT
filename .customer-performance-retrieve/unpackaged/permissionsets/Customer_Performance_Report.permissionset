@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>CustomerPerformanceController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>CustomerPerformanceService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>CustomerPerformanceTeamService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>View_Customer_Performance_Report</name>
+    </customPermissions>
+    <description>Customer Performance report: ATR actual, target, gap, last year and growth per Clean Region, with AM / PM / customer type filters.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Customer Performance Report</label>
+    <tabSettings>
+        <tab>Customer_Performance</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+</PermissionSet>

@@ -138,17 +138,36 @@
                         </section>
                     </template>
 
-                    <template if:true={showAccountTable}>
+                    <template if:true={showAccountsSection}>
                         <section class="autr-section" aria-label="Account targets">
                             <h3 class="pace-section-title">Accounts</h3>
-                            <c-employee-pace-accounts-table
-                                account-rows={result.accountRows}
-                                active-brand-key={activeBrandKey}
-                                is-mtd-mode={isMtdMode}
-                                pace-ratio={paceRatio}
-                                show-employee-columns={showEmployeeAccountColumns}
-                                expand-regions-default={expandAccountRegionsDefault}
-                            ></c-employee-pace-accounts-table>
+                            <template if:true={hasAccountRows}>
+                                <c-employee-pace-accounts-chart
+                                    account-rows={result.accountRows}
+                                    active-brand-key={activeBrandKey}
+                                    is-mtd-mode={isMtdMode}
+                                    pace-ratio={paceRatio}
+                                    year={year}
+                                    month={month}
+                                ></c-employee-pace-accounts-chart>
+                                <c-employee-pace-accounts-table
+                                    account-rows={result.accountRows}
+                                    active-brand-key={activeBrandKey}
+                                    is-mtd-mode={isMtdMode}
+                                    pace-ratio={paceRatio}
+                                    year={year}
+                                    month={month}
+                                    show-employee-columns={showEmployeeAccountColumns}
+                                    expand-regions-default={expandAccountRegionsDefault}
+                                ></c-employee-pace-accounts-table>
+                            </template>
+                            <template if:false={hasAccountRows}>
+                                <p class="pace-hint">
+                                    No account-level target rows for this employee and month. Pace totals above
+                                    come from the time card; the chart and table need Assigned User Target Revenue
+                                    (AUTR) month records for their accounts.
+                                </p>
+                            </template>
                         </section>
                     </template>
                 </template>

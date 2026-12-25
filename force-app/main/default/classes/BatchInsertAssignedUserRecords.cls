@@ -25,17 +25,25 @@ global class BatchInsertAssignedUserRecords implements Database.Batchable<Assign
         for (Assigned_User__c rec : scope) {
             if (rec.Account__c != null) {
                 accountIds.add(rec.Account__c);
-                String key = rec.Account__c+'-'+rec.User__c+'-'+rec.Type__c;
-                rec.TF_uniqueKey__c = key;
-                rec.Status__c='Active';
-                uniqueKeymap.put(key,rec);
+                rec.Status__c = 'Active';
             }
         }
-        // Run your delete/update logic for this batch
+        List<Assigned_User__c> validScope = new List<Assigned_User__c>();
+        List<String> batchErrors = AssignedUserAssignmentValidator.validateBatchScope(scope, validScope);
+        for (String err : batchErrors) {
+            errors.add(err);
+        }
+        if (validScope.isEmpty()) {
+            return;
+        }
+        for (Assigned_User__c rec : validScope) {
+            if (rec.Account__c != null && String.isNotBlank(rec.TF_uniqueKey__c)) {
+                uniqueKeymap.put(rec.TF_uniqueKey__c, rec);
+            }
+        }
         deleteAssignedUsersWithNoTotal_Revenue(new List<Id>(accountIds));
-        // Insert the batch of Assigned_User__c records
-        upsert scope TF_UniqueKey__c;
-        successfulRecords += scope.size();
+        upsert validScope TF_UniqueKey__c;
+        successfulRecords += validScope.size();
         
     }
     

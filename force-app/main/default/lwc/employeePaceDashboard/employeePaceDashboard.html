@@ -292,11 +292,21 @@
                             </template>
                             <template if:true={panel.accountsLoaded}>
                                 <template if:true={panel.accountsHasRows}>
+                                    <c-employee-pace-accounts-chart
+                                        account-rows={panel.accountsRows}
+                                        active-brand-key="total"
+                                        is-mtd-mode={teamAccountsMtdMode}
+                                        pace-ratio={panel.accountsPaceRatio}
+                                        year={selectedYear}
+                                        month={selectedMonthNumber}
+                                    ></c-employee-pace-accounts-chart>
                                     <c-employee-pace-accounts-table
                                         account-rows={panel.accountsRows}
                                         active-brand-key="total"
                                         is-mtd-mode={teamAccountsMtdMode}
                                         pace-ratio={panel.accountsPaceRatio}
+                                        year={selectedYear}
+                                        month={selectedMonthNumber}
                                         expand-regions-default={teamAccountsExpandRegions}
                                     ></c-employee-pace-accounts-table>
                                 </template>

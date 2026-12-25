@@ -28,17 +28,20 @@ public without sharing class VisitSharingRecalculationbatch implements Database.
      * @return A QueryLocator for all Assigned_User__c records.
      */
     public Database.QueryLocator start(Database.BatchableContext bc) {
+        DateTime lookbackStart = VisitHelperClass.bulkVisitSharingLookbackStart();
         if (targetUserId != null) {
             return Database.getQueryLocator([
                 SELECT Account__c, Assigned_To__c, Assigned_To__r.ManagerId, OwnerId, Account__r.AccountType__c
                 FROM Visit__c
                 WHERE OwnerId = :targetUserId
+                AND Visit_Date__c >= :lookbackStart
             ]);
         }
 
         return Database.getQueryLocator([
             SELECT Account__c, Assigned_To__c, Assigned_To__r.ManagerId, OwnerId, Account__r.AccountType__c
-            FROM Visit__c 
+            FROM Visit__c
+            WHERE Visit_Date__c >= :lookbackStart
         ]);
     }
     

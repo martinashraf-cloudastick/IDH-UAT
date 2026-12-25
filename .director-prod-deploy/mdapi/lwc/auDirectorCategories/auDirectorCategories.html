@@ -1,0 +1,176 @@
+<template>
+  <template if:true={errorMessage}>
+    <div class="dc-alert" role="alert">{errorMessage}</div>
+  </template>
+
+  <section class="dc-card">
+    <div class="dc-card__head">
+      <div>
+        <h2 class="dc-card__title">Director categories</h2>
+        <p class="dc-card__hint">
+          Each Account Category belongs to one director role. Users in that role get read-only access to the
+          Accounts in the Category and their Visits, Account Activities, AU-Commission, AU-Visit, Account Target
+          Revenue and Opportunities, plus Leads in the Category. This is in addition to Assigned User access.
+          Categories with no mapping stay hidden from all directors.
+        </p>
+      </div>
+      <div class="dc-head-actions">
+        <lightning-button label="Export Excel" onclick={handleExport} class="dc-btn"></lightning-button>
+        <lightning-button label="Recalculate access" onclick={handleRecalculate} class="dc-btn"></lightning-button>
+        <lightning-button label="Add mapping" variant="brand" icon-name="utility:add" onclick={handleAdd} class="dc-btn"></lightning-button>
+      </div>
+    </div>
+
+    <template if:true={hasRoleSummary}>
+      <div class="dc-roles">
+        <template for:each={roleSummary} for:item="role">
+          <div key={role.key} class={role.cardClass}>
+            <span class="dc-role__count">{role.count}</span>
+            <span class="dc-role__label">{role.label}</span>
+            <span class="dc-role__users">{role.usersText}</span>
+          </div>
+        </template>
+        <div class="dc-role dc-role_muted">
+          <span class="dc-role__count">{unmappedCount}</span>
+          <span class="dc-role__label">Unmapped categories</span>
+          <template if:true={hasUnmapped}>
+            <button type="button" class="dc-link" onclick={handleToggleUnmapped}>{unmappedToggleLabel}</button>
+          </template>
+        </div>
+      </div>
+    </template>
+
+    <template if:true={showUnmapped}>
+      <div class="dc-unmapped">
+        <p class="dc-unmapped__hint">Hidden from all directors. Select one to map it.</p>
+        <div class="dc-unmapped__list">
+          <template for:each={unmappedCategories} for:item="cat">
+            <button key={cat} type="button" class="dc-pill" data-category={cat} onclick={handleAddForCategory}>{cat}</button>
+          </template>
+        </div>
+      </div>
+    </template>
+
+    <template if:true={showForm}>
+      <div class="dc-form">
+        <h3 class="dc-form__title">{formTitle}</h3>
+        <div class="dc-form__grid">
+          <lightning-combobox label="Director role" placeholder="Select a role" value={formRole}
+            options={roleOptions} onchange={handleFormRole} required></lightning-combobox>
+          <lightning-combobox label="Account Category" placeholder="Select a Category" value={formCategory}
+            options={categoryOptions} onchange={handleFormCategory} required></lightning-combobox>
+          <lightning-input type="checkbox" label="Active" checked={formActive} onchange={handleFormActive}
+            class="dc-form__check"></lightning-input>
+        </div>
+        <div class="dc-form__actions">
+          <lightning-button label="Cancel" onclick={handleCancelForm} class="dc-btn"></lightning-button>
+          <lightning-button label="Save" variant="brand" onclick={handleSave} disabled={isSaveDisabled} class="dc-btn"></lightning-button>
+        </div>
+      </div>
+    </template>
+
+    <div class="dc-filters">
+      <lightning-input type="search" label="Search" placeholder="Search Category or role" value={searchTerm}
+        onchange={handleSearch}></lightning-input>
+      <lightning-combobox label="Role" value={roleFilter} options={roleFilterOptions}
+        onchange={handleRoleFilter}></lightning-combobox>
+    </div>
+
+    <template if:true={hasRows}>
+      <div class="dc-table-wrap">
+        <table class="dc-table">
+          <thead>
+            <tr>
+              <th>Account Category</th>
+              <th>Director role</th>
+              <th class="dc-num">Users in role</th>
+              <th>Status</th>
+              <th class="dc-th_actions"><span class="dc-sr">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <template for:each={filteredRows} for:item="row">
+              <tr key={row.id}>
+                <td class="dc-cell-category" dir="auto">{row.category}</td>
+                <td>
+                  {row.roleLabel}
+                  <template if:true={row.warning}>
+                    <span class="dc-warn">{row.warning}</span>
+                  </template>
+                </td>
+                <td class="dc-num">{row.usersText}</td>
+                <td><span class={row.statusClass}>{row.statusLabel}</span></td>
+                <td class="dc-td_actions">
+                  <lightning-button-icon icon-name="utility:edit" variant="bare" alternative-text="Edit"
+                    title="Edit" data-id={row.id} onclick={handleEdit}></lightning-button-icon>
+                  <lightning-button-icon icon-name="utility:delete" variant="bare" alternative-text="Delete"
+                    title="Delete" data-id={row.id} onclick={handleDelete}></lightning-button-icon>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </template>
+    <template if:false={hasRows}>
+      <p class="dc-empty">{emptyMessage}</p>
+    </template>
+  </section>
+
+  <section class="dc-card">
+    <h2 class="dc-card__title">Import from Excel</h2>
+    <p class="dc-card__hint">
+      First sheet, with a <strong>Role</strong> column (role name or API name) and a <strong>Category Name</strong>
+      column. Rows are added or updated by Category. Mappings that aren't in the file are left unchanged.
+    </p>
+    <lightning-input type="file" label="Mapping file" accept=".xlsx" onchange={handleImportFile}
+      variant="label-hidden"></lightning-input>
+
+    <template if:true={hasImportRows}>
+      <div class="dc-import-head">
+        <span class="dc-chip">{importFileName}</span>
+        <span class="dc-chip dc-chip_new">{importCounts.New} new</span>
+        <span class="dc-chip dc-chip_update">{importCounts.Update} updated</span>
+        <span class="dc-chip">{importCounts.Unchanged} unchanged</span>
+        <span class="dc-chip dc-chip_error">{importCounts.Error} errors</span>
+      </div>
+      <div class="dc-table-wrap dc-table-wrap_scroll">
+        <table class="dc-table">
+          <thead>
+            <tr>
+              <th class="dc-num">Row</th>
+              <th>Role</th>
+              <th>Account Category</th>
+              <th>Result</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template for:each={importDisplayRows} for:item="row">
+              <tr key={row.key}>
+                <td class="dc-num">{row.rowNumber}</td>
+                <td>{row.roleDisplay}</td>
+                <td class="dc-cell-category" dir="auto">{row.categoryDisplay}</td>
+                <td><span class={row.actionClass}>{row.action}</span></td>
+                <td class="dc-details">{row.message}</td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+      <div class="dc-form__actions">
+        <lightning-button label="Cancel" onclick={handleCancelImport} class="dc-btn"></lightning-button>
+        <lightning-button label={applyImportLabel} variant="brand" onclick={handleApplyImport}
+          disabled={isApplyImportDisabled} class="dc-btn"></lightning-button>
+      </div>
+    </template>
+  </section>
+
+  <template if:true={isLoading}>
+    <div class="dc-loading">
+      <lightning-spinner alternative-text="Working" size="medium"></lightning-spinner>
+    </div>
+  </template>
+
+  <a class="dc-download" aria-hidden="true" tabindex="-1"></a>
+</template>

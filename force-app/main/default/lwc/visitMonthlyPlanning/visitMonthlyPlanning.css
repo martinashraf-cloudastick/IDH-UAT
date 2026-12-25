@@ -79,6 +79,16 @@
     font-size: 0.8125rem;
 }
 
+.planner-tap-schedule-banner {
+    padding: 0.65rem 1rem;
+    background: #eef4ff;
+    border-bottom: 1px solid #b9d7f6;
+    color: #014486;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    font-weight: 600;
+}
+
 .planner-window-disclaimer {
     display: flex;
     align-items: flex-start;
@@ -110,6 +120,60 @@
     margin: 0;
     font-size: 0.8125rem;
     line-height: 1.45;
+}
+
+.planner-minimum-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid #c9c9c9;
+}
+
+.planner-minimum-banner_pending {
+    background: #eef6fb;
+    color: #014486;
+}
+
+.planner-minimum-banner_met {
+    background: #eef9f0;
+    color: #194e31;
+    border-bottom-color: #b8dfc4;
+}
+
+.planner-minimum-banner-icon {
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.planner-minimum-banner_pending .planner-minimum-banner-icon {
+    --slds-c-icon-color-foreground-default: #014486;
+}
+
+.planner-minimum-banner_met .planner-minimum-banner-icon {
+    --slds-c-icon-color-foreground-default: #194e31;
+}
+
+.planner-minimum-banner-copy {
+    min-width: 0;
+}
+
+.planner-minimum-banner-title {
+    margin: 0 0 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.planner-minimum-banner-message,
+.planner-minimum-banner-progress {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
+.planner-minimum-banner-progress {
+    margin-top: 0.35rem;
+    font-weight: 600;
 }
 
 .planner-testmode-banner {
@@ -197,6 +261,27 @@
     border-radius: 999px;
 }
 
+.account-drag-ghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10000;
+    max-width: 16rem;
+    padding: 0.4rem 0.65rem;
+    border-radius: 0.375rem;
+    background: #fff;
+    border: 1px solid #0176d3;
+    box-shadow: 0 4px 14px rgba(1, 118, 211, 0.28);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #181818;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: translate(-9999px, -9999px);
+}
+
 .account-chip {
     display: block;
     padding: 0.625rem 0.75rem;
@@ -204,9 +289,56 @@
     border-radius: 0.375rem;
     background: #fff;
     border: 1px solid #ddd;
-    cursor: grab;
     user-select: none;
+    cursor: grab;
+    isolation: isolate;
+    contain: layout paint;
     transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.account-chip.is-dragging {
+    opacity: 0.45;
+}
+
+.account-chip:active {
+    cursor: grabbing;
+}
+
+.account-chip .account-toggle,
+.account-chip .account-field-list {
+    -webkit-user-drag: none;
+}
+
+.account-drag-handle lightning-icon {
+    pointer-events: none;
+}
+
+.account-drag-handle {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.1rem;
+    border-radius: 0.25rem;
+    color: #706e6b;
+    cursor: grab;
+}
+
+.account-drag-handle:hover {
+    background: #eef4ff;
+    color: #0176d3;
+}
+
+.account-drag-handle:active {
+    cursor: grabbing;
+}
+
+.account-drag-handle.is-disabled {
+    opacity: 0.35;
+    cursor: default;
+    pointer-events: none;
 }
 
 .account-chip:hover {
@@ -214,17 +346,184 @@
     box-shadow: 0 2px 6px rgba(1, 118, 211, 0.15);
 }
 
-.account-chip:active {
-    cursor: grabbing;
-}
-
 .account-chip.is-scheduled {
     border-left: 3px solid #0176d3;
+}
+
+.account-chip.is-approved-lock {
+    border-left-color: #2e844a;
+    background: #f3f9f4;
 }
 
 .account-chip.is-readonly {
     cursor: default;
     opacity: 0.85;
+}
+
+.account-chip.is-readonly,
+.account-chip[draggable='false'] {
+    cursor: default;
+}
+
+.account-chip.is-selected {
+    border-color: #0176d3;
+    box-shadow: 0 0 0 2px rgba(1, 118, 211, 0.35);
+}
+
+.month-day_tap-target {
+    background: rgba(1, 118, 211, 0.08);
+    outline: 2px dashed #0176d3;
+    outline-offset: -2px;
+    cursor: pointer;
+}
+
+.month-day:not(.month-day_blank) {
+    cursor: pointer;
+}
+
+.planner-pending-move-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    background: #fef3e2;
+    border-bottom: 1px solid #f4d5a8;
+    color: #8c4b00;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.day-detail-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9100;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 0;
+    background: rgba(24, 24, 24, 0.55);
+}
+
+.day-detail-panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 36rem;
+    max-height: 100vh;
+    margin: 0;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+}
+
+.day-detail-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1rem 0.75rem;
+    border-bottom: 1px solid #e5e5e5;
+    flex-shrink: 0;
+}
+
+.day-detail-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #181818;
+    padding-right: 0.5rem;
+}
+
+.day-detail-body {
+    flex: 1;
+    overflow: auto;
+    padding: 1rem;
+    -webkit-overflow-scrolling: touch;
+}
+
+.day-detail-empty {
+    margin: 0 0 1rem;
+    font-size: 0.875rem;
+    color: #706e6b;
+    text-align: center;
+}
+
+.day-detail-schedule-selected {
+    margin-bottom: 1rem;
+}
+
+.day-detail-visit-card {
+    padding: 0.85rem 0;
+    border-bottom: 1px solid #ecebea;
+}
+
+.day-detail-visit-card:last-child {
+    border-bottom: none;
+}
+
+.day-detail-visit-name {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #181818;
+    word-break: break-word;
+}
+
+.day-detail-visit-specialty {
+    margin: 0 0 0.35rem;
+    font-size: 0.8125rem;
+    color: #444;
+    word-break: break-word;
+}
+
+.day-detail-visit-status {
+    margin: 0 0 0.65rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.day-detail-visit-status_pending {
+    color: #014486;
+}
+
+.day-detail-visit-status_approved {
+    color: #194e31;
+}
+
+.day-detail-visit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.day-detail-move-form {
+    margin-top: 0.5rem;
+    padding: 0.75rem;
+    border-radius: 0.375rem;
+    background: #f3f3f3;
+}
+
+.day-detail-move-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .day-detail-backdrop {
+        align-items: center;
+        padding: 1.5rem;
+    }
+
+    .day-detail-panel {
+        max-height: min(90vh, 40rem);
+        border-radius: 0.5rem;
+    }
 }
 
 .account-card-header {
@@ -273,6 +572,22 @@
     font-weight: 700;
     color: #181818;
     line-height: 1.3;
+    word-break: break-word;
+}
+
+.account-summary-code {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #5c5c5c;
+    line-height: 1.25;
+    word-break: break-word;
+}
+
+.account-summary-specialty {
+    font-size: 0.6875rem;
+    font-weight: 400;
+    color: #444444;
+    line-height: 1.25;
     word-break: break-word;
 }
 
@@ -493,6 +808,11 @@
     white-space: nowrap;
 }
 
+.calendar-visit-chip_locked {
+    background: #2e844a;
+    cursor: default;
+}
+
 .calendar-visit-chip[draggable='true'] {
     cursor: pointer;
 }
@@ -502,20 +822,72 @@
 }
 
 @media (max-width: 1024px) {
+    .slds-card {
+        min-height: 0;
+    }
+
+    /* Let the Salesforce mobile page scroll; fixed viewport height traps the calendar. */
+    .planner-shell {
+        height: auto;
+        min-height: 0;
+    }
+
     .planner-body {
-        flex-direction: column;
+        display: block;
+        flex: none;
+        overflow: visible;
     }
 
     .planner-sidebar {
         width: 100%;
         min-width: 0;
-        max-height: 28rem;
+        max-height: none;
         border-right: none;
         border-bottom: 1px solid #e5e5e5;
+        display: block;
+        overflow: visible;
+    }
+
+    .account-list {
+        max-height: min(42vh, 24rem);
+        overflow: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .planner-main {
+        display: block;
+        min-height: auto;
+        overflow: visible;
+    }
+
+    .calendar-view {
+        overflow: visible;
+        min-height: auto;
+    }
+
+    .calendar-scroll {
+        flex: none;
+        overflow: visible;
+        padding-bottom: 2rem;
     }
 
     .month-calendar {
         min-width: 0;
+    }
+
+    .month-day,
+    .month-day_blank {
+        min-height: 4.25rem;
+    }
+
+    .calendar-toolbar-hint {
+        flex: 1 1 100%;
+    }
+
+    .account-chip,
+    .month-day,
+    .calendar-visit-chip {
+        touch-action: manipulation;
     }
 }
 

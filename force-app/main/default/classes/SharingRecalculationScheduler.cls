@@ -14,9 +14,24 @@ global class SharingRecalculationScheduler implements Schedulable {
             new AccountSharingRecalculationBatch(),
             35
         );
+
+        Database.executeBatch(
+            new AccountSharingFromVisitAssignmentsBatch(),
+            35
+        );
                 // Run Assigned user Sharing Recalculation Batch
         Database.executeBatch(
             new AssignedUserRecordSharingBatch(),
+            50
+        );
+
+        Database.executeBatch(
+            new AssignedUserVisitsSharingBatch(),
+            AssignedUserVisitsSharingBatch.SCOPE_SIZE
+        );
+
+        Database.executeBatch(
+            new AccountActivitySharingRecalculationBatch(),
             50
         );
     }

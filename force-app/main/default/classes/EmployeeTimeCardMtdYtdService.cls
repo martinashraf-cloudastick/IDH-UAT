@@ -73,6 +73,7 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     @AuraEnabled public Decimal visitTarget { get; set; }
     @AuraEnabled public Decimal tests { get; set; }
     @AuraEnabled public Decimal testPerVisit { get; set; }
+    @AuraEnabled public Decimal priorMonthRevenue { get; set; }
   }
 
   public class AccountRow {
@@ -85,6 +86,7 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     @AuraEnabled public String accountArabicName { get; set; }
     @AuraEnabled public String specialty { get; set; }
     @AuraEnabled public String category { get; set; }
+    @AuraEnabled public String accountClass { get; set; }
     @AuraEnabled public AccountBrandMetrics total { get; set; }
     @AuraEnabled public AccountBrandMetrics mokhtabar { get; set; }
     @AuraEnabled public AccountBrandMetrics alborg { get; set; }
@@ -240,6 +242,20 @@ public with sharing class EmployeeTimeCardMtdYtdService {
    * Brand walk-in metrics nested so LWC brand tabs switch columns client-side.
    */
   private static List<AccountRow> loadAccountRows(Id employeeUserId, Integer year, Integer month) {
+  if (employeeUserId == null || year == null || month == null) {
+      return new List<AccountRow>();
+    }
+    List<AccountRow> rows = queryAccountRowsForMonth(employeeUserId, year, month);
+    rows = dedupeAccountRowsByExtId(rows);
+    attachPriorMonthRevenue(rows, employeeUserId, year, month);
+    return rows;
+  }
+
+  private static List<AccountRow> queryAccountRowsForMonth(
+    Id employeeUserId,
+    Integer year,
+    Integer month
+  ) {
     List<AccountRow> rows = new List<AccountRow>();
     if (employeeUserId == null || year == null || month == null) {
       return rows;
@@ -256,6 +272,7 @@ public with sharing class EmployeeTimeCardMtdYtdService {
         AccountArabicName__c,
         Specialty__c,
         Category__c,
+        AccountClass__c,
         AlMokhtabarWalkInRevenue__c,
         AlMokhtabarWalkInRevenueTarget__c,
         AlMokhtabarWalkInVisits__c,
@@ -282,8 +299,67 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     ]) {
       rows.add(mapAccountRow(autr));
     }
-    // PACE.xlsx: one row per Account External ID (not once per Specialty/Category AUTR)
-    return dedupeAccountRowsByExtId(rows);
+    return rows;
+  }
+
+  private static void attachPriorMonthRevenue(
+    List<AccountRow> rows,
+    Id employeeUserId,
+    Integer year,
+    Integer month
+  ) {
+    if (rows == null || rows.isEmpty()) {
+      return;
+    }
+    Integer priorMonth = month - 1;
+    Integer priorYear = year;
+    if (priorMonth < 1) {
+      priorMonth = 12;
+      priorYear -= 1;
+    }
+    List<AccountRow> priorRows = dedupeAccountRowsByExtId(
+      queryAccountRowsForMonth(employeeUserId, priorYear, priorMonth)
+    );
+    Map<String, AccountRow> priorByExt = new Map<String, AccountRow>();
+    for (AccountRow prior : priorRows) {
+      String key = accountRowExtKey(prior);
+      if (key == null) {
+        continue;
+      }
+      priorByExt.put(key, prior);
+    }
+    for (AccountRow row : rows) {
+      String key = accountRowExtKey(row);
+      if (key == null || !priorByExt.containsKey(key)) {
+        continue;
+      }
+      stampPriorMonthRevenue(row, priorByExt.get(key));
+    }
+  }
+
+  private static String accountRowExtKey(AccountRow row) {
+    if (row == null || String.isBlank(row.accountExtId)) {
+      return null;
+    }
+    String key = row.accountExtId.trim();
+    return key == '0' ? null : key;
+  }
+
+  private static void stampPriorMonthRevenue(AccountRow current, AccountRow prior) {
+    if (current == null || prior == null) {
+      return;
+    }
+    stampBrandPrior(current.mokhtabar, prior.mokhtabar);
+    stampBrandPrior(current.alborg, prior.alborg);
+    stampBrandPrior(current.borgscan, prior.borgscan);
+    stampBrandPrior(current.total, prior.total);
+  }
+
+  private static void stampBrandPrior(AccountBrandMetrics current, AccountBrandMetrics prior) {
+    if (current == null || prior == null) {
+      return;
+    }
+    current.priorMonthRevenue = nvl(prior.revenue);
   }
 
   private static AccountRow mapAccountRow(AssignedUserTargetRevenue__c autr) {
@@ -297,6 +373,7 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     row.accountArabicName = autr.AccountArabicName__c;
     row.specialty = autr.Specialty__c;
     row.category = autr.Category__c;
+    row.accountClass = autr.AccountClass__c;
     row.mokhtabar = buildAccountBrandMetrics(
       autr.AlMokhtabarWalkInRevenue__c,
       autr.AlMokhtabarWalkInRevenueTarget__c,
@@ -372,6 +449,9 @@ public with sharing class EmployeeTimeCardMtdYtdService {
     targetRow.category = mergeDistinctText(targetRow.category, fromRow.category);
     if (String.isBlank(targetRow.accountRegion) && String.isNotBlank(fromRow.accountRegion)) {
       targetRow.accountRegion = fromRow.accountRegion;
+    }
+    if (String.isBlank(targetRow.accountClass) && String.isNotBlank(fromRow.accountClass)) {
+      targetRow.accountClass = fromRow.accountClass;
     }
     if (String.isBlank(targetRow.accountName) && String.isNotBlank(fromRow.accountName)) {
       targetRow.accountName = fromRow.accountName;

@@ -13,10 +13,11 @@ private class VisitSharingRecalculationbatchTest {
         Account acc = new Account(Name = 'Test Account');
         insert acc;
         
+        Long stamp = System.now().getTime();
         User myuser = new User(
-            Username = 'testu33ser@example.com',
+            Username = 'testu33ser.' + stamp + '@example.com',
         LastName = 'Test',
-        Email = 'testuser123@example.com',
+        Email = 'testuser123.' + stamp + '@example.com',
         Alias = 'tuser',
         TimeZoneSidKey = 'America/Los_Angeles',
         LocaleSidKey = 'en_US',
@@ -24,18 +25,30 @@ private class VisitSharingRecalculationbatchTest {
         ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1].Id,
         LanguageLocaleKey = 'en_US'
             );
+        Map<String, Schema.SObjectField> userFields = User.SObjectType.getDescribe().fields.getMap();
+        if (userFields.containsKey('External_Id__c')) {
+            myuser.put('External_Id__c', 'VSTB_' + stamp);
+        }
         insert myuser;
         
         system.debug(myuser.id);
         Visit__c visit = new Visit__c();
         visit.Account__c = acc.Id;
         visit.Assigned_to__c = myuser.id;
+        visit.Visit_Date__c = Datetime.now();
         
         insert visit;
         
         Test.startTest();
         Database.executeBatch(new VisitSharingRecalculationbatch());
         Test.stopTest();
+    }
+
+    private static void setUserExternalIdIfPresent(User u, String externalId) {
+        Map<String, Schema.SObjectField> userFields = User.SObjectType.getDescribe().fields.getMap();
+        if (userFields.containsKey('External_Id__c')) {
+            u.put('External_Id__c', externalId);
+        }
     }
 
     @IsTest
@@ -49,7 +62,7 @@ private class VisitSharingRecalculationbatchTest {
         User managerUser = new User(
             Username = 'manager.visit.' + stamp + '@example.com',
         LastName = 'ManagerVisit',
-        Email = 'manager.visit@example.com',
+        Email = 'manager.visit.' + stamp + '@example.com',
         Alias = 'mvis',
         TimeZoneSidKey = 'America/Los_Angeles',
         LocaleSidKey = 'en_US',
@@ -57,12 +70,13 @@ private class VisitSharingRecalculationbatchTest {
         ProfileId = standardProfile.Id,
         LanguageLocaleKey = 'en_US'
             );
+        setUserExternalIdIfPresent(managerUser, 'VSTMGR_' + stamp);
         insert managerUser;
 
         User targetUser = new User(
             Username = 'target.visit.' + stamp + '@example.com',
         LastName = 'TargetVisit',
-        Email = 'target.visit@example.com',
+        Email = 'target.visit.' + stamp + '@example.com',
         Alias = 'tvis',
         TimeZoneSidKey = 'America/Los_Angeles',
         LocaleSidKey = 'en_US',
@@ -71,10 +85,11 @@ private class VisitSharingRecalculationbatchTest {
         LanguageLocaleKey = 'en_US',
         ManagerId = managerUser.Id
             );
+        setUserExternalIdIfPresent(targetUser, 'VSTTGT_' + stamp);
         User otherUser = new User(
             Username = 'other.visit.' + stamp + '@example.com',
         LastName = 'OtherVisit',
-        Email = 'other.visit@example.com',
+        Email = 'other.visit.' + stamp + '@example.com',
         Alias = 'ovis',
         TimeZoneSidKey = 'America/Los_Angeles',
         LocaleSidKey = 'en_US',
@@ -82,11 +97,23 @@ private class VisitSharingRecalculationbatchTest {
         ProfileId = standardProfile.Id,
         LanguageLocaleKey = 'en_US'
             );
+        setUserExternalIdIfPresent(otherUser, 'VSTOTH_' + stamp);
         insert new List<User>{ targetUser, otherUser };
 
+        Datetime recentVisitDate = Datetime.now();
         List<Visit__c> visits = new List<Visit__c>{
-            new Visit__c(Account__c = acc.Id, OwnerId = targetUser.Id, Assigned_To__c = targetUser.Id),
-            new Visit__c(Account__c = acc.Id, OwnerId = otherUser.Id, Assigned_To__c = otherUser.Id)
+            new Visit__c(
+                Account__c = acc.Id,
+                OwnerId = targetUser.Id,
+                Assigned_To__c = targetUser.Id,
+                Visit_Date__c = recentVisitDate
+            ),
+            new Visit__c(
+                Account__c = acc.Id,
+                OwnerId = otherUser.Id,
+                Assigned_To__c = otherUser.Id,
+                Visit_Date__c = recentVisitDate
+            )
         };
         insert visits;
 

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sync_Commission_AU_To_Visits_AU__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>When enabled, changes to Assigned User (commission) automatically sync to Assigned User Visits. Leave disabled when visit rosters are copied manually from Visits to Commission.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Off by default. Enable only if commission AU should drive visit AU automatically.</inlineHelpText>
+    <label>Sync Commission AU To Visits AU</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+</CustomField>

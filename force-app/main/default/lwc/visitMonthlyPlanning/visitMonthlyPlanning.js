@@ -1,6 +1,5 @@
-import { LightningElement, wire } from 'lwc';
+import { LightningElement } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
-import { refreshApex } from '@salesforce/apex';
 import userId from '@salesforce/user/Id';
 import getPlanningData from '@salesforce/apex/VisitMonthlyPlanningController.getPlanningData';
 import saveDraftPlan from '@salesforce/apex/VisitMonthlyPlanningController.saveDraftPlan';
@@ -15,7 +14,6 @@ import {
 const DRAG_TYPE_ACCOUNT = 'account';
 const MAGO_SORT_ASC = 'asc';
 const MAGO_SORT_DESC = 'desc';
-const DEFAULT_PLANNED_TIME = '09:00';
 const AUTO_SAVE_DEBOUNCE_MS = 800;
 const SAVED_STATUS_HIDE_MS = 2500;
 
@@ -33,37 +31,95 @@ export default class VisitMonthlyPlanning extends LightningElement {
     magoSortDirection = MAGO_SORT_ASC;
     isLoading = true;
     isSaving = false;
+    isSubmitting = false;
     isDirty = false;
     saveState = 'idle';
     autoSaveTimer;
     savedStatusTimer;
     saveQueued = false;
-    wiredResult;
+    planningLoadId = 0;
     dragPayload;
+    dragSourceChip;
     expandedByAuvId = {};
     selectedPlanYear = null;
     selectedPlanMonth = null;
-    pendingSchedule = null;
     suppressVisitClick = false;
     offDateSet = new Set();
+    materializedVisitKeys = new Set();
+    pendingPlanVisitKeys = new Set();
+    selectedScheduleAuvId = null;
+    dayDetailIsoDate = null;
+    dayDetailMoveAuvId = null;
+    dayDetailMoveTargetDate = '';
+    pendingMoveAuvId = null;
+    pendingMoveAccountName = '';
+    tapToScheduleEnabled = false;
+    _tapModeMediaQuery;
+    _tapModeListener;
 
-    get showScheduleModal() {
-        return !!this.pendingSchedule;
+    connectedCallback() {
+        this.bindTapScheduleModeListener();
+        this.reloadPlanningData();
     }
 
-    @wire(getPlanningData, { planYear: '$selectedPlanYear', planMonth: '$selectedPlanMonth' })
-    wiredPlanningData(result) {
-        this.wiredResult = result;
-        const { data, error } = result;
-        if (data) {
-            this.applyPlanningData(data);
-            this.isLoading = false;
-        } else if (error) {
-            this.isLoading = false;
-            this.showToast('Error', this.reduceError(error), 'error');
-        } else if (!this.context) {
+    disconnectedCallback() {
+        if (this._tapModeMediaQuery && this._tapModeListener) {
+            if (this._tapModeMediaQuery.removeEventListener) {
+                this._tapModeMediaQuery.removeEventListener('change', this._tapModeListener);
+            } else if (this._tapModeMediaQuery.removeListener) {
+                this._tapModeMediaQuery.removeListener(this._tapModeListener);
+            }
+        }
+        this._tapModeMediaQuery = null;
+        this._tapModeListener = null;
+    }
+
+    bindTapScheduleModeListener() {
+        if (typeof window === 'undefined' || !window.matchMedia) {
+            this.tapToScheduleEnabled = false;
+            return;
+        }
+        this._tapModeMediaQuery = window.matchMedia('(max-width: 1024px), (pointer: coarse)');
+        this._tapModeListener = () => {
+            this.tapToScheduleEnabled = this._tapModeMediaQuery.matches;
+            if (!this.tapToScheduleEnabled) {
+                this.selectedScheduleAuvId = null;
+            }
+        };
+        this.tapToScheduleEnabled = this._tapModeMediaQuery.matches;
+        if (this._tapModeMediaQuery.addEventListener) {
+            this._tapModeMediaQuery.addEventListener('change', this._tapModeListener);
+        } else if (this._tapModeMediaQuery.addListener) {
+            this._tapModeMediaQuery.addListener(this._tapModeListener);
+        }
+    }
+
+    async reloadPlanningData({ showSpinner = true } = {}) {
+        const loadId = ++this.planningLoadId;
+        if (showSpinner) {
             this.isLoading = true;
         }
+        try {
+            const data = await getPlanningData({
+                planYear: this.selectedPlanYear,
+                planMonth: this.selectedPlanMonth
+            });
+            if (loadId !== this.planningLoadId) {
+                return;
+            }
+            this.applyPlanningData(data);
+            this.isLoading = !data?.context;
+        } catch (error) {
+            if (loadId !== this.planningLoadId) {
+                return;
+            }
+            this.isLoading = false;
+            this.showToast('Error', this.reduceError(error), 'error');
+        }
+    }
+
+    get hasPlanningContext() {
+        return !!this.context;
     }
 
     get hasAccounts() {
@@ -100,9 +156,110 @@ export default class VisitMonthlyPlanning extends LightningElement {
                 plannedDateDisplay: row.plannedDate
                     ? this.formatPlannedDate(row.plannedDate)
                     : this.displayValue(null),
-                magoDisplay: row.priorityGrowthDisplay || 'N/A'
+                magoDisplay: row.priorityGrowthDisplay || 'N/A',
+                isDraggable:
+                    this.canEdit &&
+                    !this.isScheduleLocked(row.assignedUserVisitsId) &&
+                    !this.tapToScheduleEnabled,
+                dragHandleClass: this.buildDragHandleClass(row)
             };
         });
+    }
+
+    get showTapScheduleBanner() {
+        return !!(this.tapToScheduleEnabled && this.canEdit && this.selectedScheduleAuvId);
+    }
+
+    get tapScheduleBannerMessage() {
+        if (!this.selectedScheduleAuvId) {
+            return '';
+        }
+        const row = this.accountRows.find(
+            (account) => account.assignedUserVisitsId === this.selectedScheduleAuvId
+        );
+        const name = row?.accountName || 'Account';
+        return `Selected: ${name}. Tap a working day on the calendar to schedule. Tap the account again to cancel.`;
+    }
+
+    get showPendingMoveBanner() {
+        return !!(this.pendingMoveAuvId && this.canEdit);
+    }
+
+    get pendingMoveBannerMessage() {
+        if (!this.pendingMoveAccountName) {
+            return 'Tap a working day on the calendar to move this visit.';
+        }
+        return `Tap a working day on the calendar to move "${this.pendingMoveAccountName}".`;
+    }
+
+    get showDayDetailModal() {
+        return !!this.dayDetailIsoDate;
+    }
+
+    get dayDetailTitle() {
+        if (!this.dayDetailIsoDate) {
+            return '';
+        }
+        const date = this.parseIsoDate(this.dayDetailIsoDate);
+        return date.toLocaleDateString(undefined, {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric'
+        });
+    }
+
+    get dayDetailVisitRows() {
+        if (!this.dayDetailIsoDate) {
+            return [];
+        }
+        const iso = this.dayDetailIsoDate;
+        return (this.accountRows || [])
+            .filter((row) => this.getDatePart(row.plannedDate) === iso)
+            .map((row) => {
+                const approved = this.isApprovedVisit(row.accountId, row.plannedDate);
+                const locked = this.isScheduleLocked(row.assignedUserVisitsId);
+                const canChange = this.canEdit && !this.isAddOnly && !approved && !locked;
+                return {
+                    key: row.assignedUserVisitsId,
+                    assignedUserVisitsId: row.assignedUserVisitsId,
+                    accountName: row.accountName || 'Account',
+                    specialtyDisplay: row.specialty || '',
+                    statusLabel: approved ? 'Approved — cannot change' : 'Pending approval',
+                    statusClass: approved
+                        ? 'day-detail-visit-status day-detail-visit-status_approved'
+                        : 'day-detail-visit-status day-detail-visit-status_pending',
+                    canRemove: canChange,
+                    canMove: canChange,
+                    isMoveExpanded: this.dayDetailMoveAuvId === row.assignedUserVisitsId,
+                    moveButtonLabel:
+                        this.dayDetailMoveAuvId === row.assignedUserVisitsId
+                            ? 'Cancel move'
+                            : 'Move to another day'
+                };
+            });
+    }
+
+    get dayDetailIsEmpty() {
+        return this.dayDetailVisitRows.length === 0;
+    }
+
+    get dayDetailCanScheduleSelected() {
+        return (
+            this.canEdit &&
+            this.selectedScheduleAuvId &&
+            this.dayDetailIsoDate &&
+            this.isPlanableDate(this.dayDetailIsoDate) &&
+            !this.isScheduleLocked(this.selectedScheduleAuvId)
+        );
+    }
+
+    get dayDetailMoveDateMin() {
+        return this.context?.minDate || '';
+    }
+
+    get dayDetailMoveDateMax() {
+        return this.context?.maxDate || '';
     }
 
     get accountCountLabel() {
@@ -139,8 +296,107 @@ export default class VisitMonthlyPlanning extends LightningElement {
         return 'No accounts match your search.';
     }
 
-    get accountChipDraggable() {
-        return this.canEdit;
+    get isAddOnly() {
+        return !!(this.context && this.context.addOnly);
+    }
+
+    get allowMultipleVisitsPerAccount() {
+        return !!this.context?.allowMultipleVisitsPerAccount;
+    }
+
+    isMaterializedKeyInPlanMonth(key) {
+        if (!key) {
+            return false;
+        }
+        const min = this.context?.minDate;
+        const max = this.context?.maxDate;
+        if (!min || !max) {
+            return true;
+        }
+        const datePart = String(key).split('|')[1];
+        return !!datePart && datePart >= min && datePart <= max;
+    }
+
+    normalizeAccountIdKey(accountId) {
+        if (!accountId) {
+            return '';
+        }
+        return String(accountId).substring(0, 15).toLowerCase();
+    }
+
+    visitKeyMatchesAccount(accountId, key) {
+        if (!accountId || !key) {
+            return false;
+        }
+        const parts = String(key).split('|');
+        if (parts.length < 2 || !parts[0]) {
+            return false;
+        }
+        return this.normalizeAccountIdKey(accountId) === this.normalizeAccountIdKey(parts[0]);
+    }
+
+    isApprovedVisit(accountId, plannedDate) {
+        if (!accountId) {
+            return false;
+        }
+        const datePart = this.getDatePart(plannedDate);
+        if (!datePart) {
+            return false;
+        }
+        for (const key of this.materializedVisitKeys || []) {
+            if (!this.visitKeyMatchesAccount(accountId, key)) {
+                continue;
+            }
+            if (!this.isMaterializedKeyInPlanMonth(key)) {
+                continue;
+            }
+            const keyDate = String(key).split('|')[1];
+            if (keyDate === datePart) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    hasMaterializedVisitForAccount(accountId) {
+        if (!accountId) {
+            return false;
+        }
+        for (const key of this.materializedVisitKeys || []) {
+            if (
+                this.visitKeyMatchesAccount(accountId, key) &&
+                this.isMaterializedKeyInPlanMonth(key)
+            ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    isScheduleLocked(auvId) {
+        const row = (this.accountRows || []).find((entry) => entry.assignedUserVisitsId === auvId);
+        if (!row?.accountId) {
+            return false;
+        }
+        const planned = this.getDatePart(row.plannedDate);
+        const rowIsApprovedCommitment = !!(
+            planned && this.isApprovedVisit(row.accountId, row.plannedDate)
+        );
+        const accountCommitted =
+            !this.allowMultipleVisitsPerAccount &&
+            this.hasMaterializedVisitForAccount(row.accountId);
+
+        // Approved plan + open window: add-only — cannot change approved dates or add a second visit for the same account.
+        if (this.isAddOnly) {
+            if (rowIsApprovedCommitment) {
+                return true;
+            }
+            return accountCommitted;
+        }
+        if (rowIsApprovedCommitment) {
+            return true;
+        }
+        return accountCommitted;
     }
 
     get isPlanningWindowClosed() {
@@ -151,7 +407,7 @@ export default class VisitMonthlyPlanning extends LightningElement {
         if (!this.context?.windowBypassEnabled) {
             return null;
         }
-        return 'Test mode: Visit Planning Settings has the planning window bypass enabled. Submitted or approved plans reopen as draft for testing.';
+        return 'Test mode: Visit Planning Settings has the planning window bypass enabled. Approved plans reopen as draft when you save for testing; submitted plans stay locked.';
     }
 
     get planningWindowLabel() {
@@ -174,11 +430,27 @@ export default class VisitMonthlyPlanning extends LightningElement {
         if (!this.canEdit) {
             return 'Accounts — view only';
         }
+        if (this.tapToScheduleEnabled) {
+            if (this.isAddOnly) {
+                return 'Accounts — tap unscheduled, then tap a calendar day';
+            }
+            return 'Accounts — tap to select, then tap a calendar day';
+        }
+        if (this.isAddOnly) {
+            return 'Accounts — drag unscheduled accounts to calendar';
+        }
         return 'Accounts — drag to calendar';
     }
 
     get allowedPlanMonths() {
         return this.context?.allowedPlanMonths || [];
+    }
+
+    get editablePlanMonths() {
+        if (this.context?.editablePlanMonths?.length) {
+            return this.context.editablePlanMonths;
+        }
+        return this.allowedPlanMonths;
     }
 
     get navigablePlanMonths() {
@@ -221,8 +493,8 @@ export default class VisitMonthlyPlanning extends LightningElement {
         if (!this.context?.planMonthLabel) {
             return 'Monthly Visit Planning';
         }
-        if (this.allowedPlanMonths.length > 1) {
-            const labels = this.allowedPlanMonths.map((entry) => entry.label).join(' and ');
+        if (this.editablePlanMonths.length > 0) {
+            const labels = this.editablePlanMonths.map((entry) => entry.label).join(' and ');
             return `Plan visits for ${labels}`;
         }
         return `Plan visits for ${this.context.planMonthLabel}`;
@@ -234,10 +506,22 @@ export default class VisitMonthlyPlanning extends LightningElement {
 
     get calendarToolbarHint() {
         if (this.canEdit) {
-            if (this.allowedPlanMonths.length > 1) {
-                return 'Use the arrows to switch between planning months. Drop accounts onto working days and choose a visit time. Grayed-out days are the rep\'s days off.';
+            if (this.isAddOnly) {
+                if (this.tapToScheduleEnabled) {
+                    return 'This plan is approved. Tap an unscheduled account, then tap a working day to add a visit. Existing visits cannot be moved or removed.';
+                }
+                return 'This plan is approved. You can add visits for accounts that are not scheduled yet until the planning window closes. Existing visits cannot be moved or removed.';
             }
-            return 'Drop accounts onto working days and choose a visit time. Grayed-out days are the rep\'s days off. Drag visits back to the account list to remove them, or drag visits to reschedule.';
+            if (this.tapToScheduleEnabled) {
+                if (this.navigablePlanMonths.length > 1) {
+                    return 'Tap an account, then tap a working day to schedule. Tap a day to open visits and see full account names. Use the arrows to browse other months (view-only).';
+                }
+                return 'Tap an account, then tap a working day to schedule. Tap any day to open visits, remove, or move them. Grayed-out days are the rep\'s days off.';
+            }
+            if (this.navigablePlanMonths.length > 1) {
+                return 'Click a day to see full account names and manage visits. Use the arrows to browse other months (view-only). Drag and drop to schedule on desktop.';
+            }
+            return 'Click a day to see full account names and manage visits. Drag and drop to schedule, or drag visits back to the account list to remove them.';
         }
         if (this.navigablePlanMonths.length > 1) {
             return 'View-only mode. Use the arrows to browse past plans and planning window months.';
@@ -262,7 +546,7 @@ export default class VisitMonthlyPlanning extends LightningElement {
     }
 
     get readOnlyBannerMessage() {
-        if (this.isLoading || !this.isReadOnly) {
+        if (this.isLoading || !this.isReadOnly || !this.context) {
             return null;
         }
         if (this.context.isActivePlanningMonth === false) {
@@ -272,7 +556,9 @@ export default class VisitMonthlyPlanning extends LightningElement {
             return 'This plan has been submitted and is awaiting manager approval.';
         }
         if (this.planStatus === 'Approved') {
-            return 'This plan has been approved and is read-only.';
+            return this.canEdit
+                ? 'This plan is approved. You can add new visits during the planning window; visits your manager already approved cannot be changed until they send an update request.'
+                : 'This plan has been approved and is read-only.';
         }
         return null;
     }
@@ -281,12 +567,307 @@ export default class VisitMonthlyPlanning extends LightningElement {
         return !!this.readOnlyBannerMessage;
     }
 
-    get showActions() {
-        return this.canEdit && this.hasAccounts;
+    get showAddOnlyBanner() {
+        return this.canEdit && this.isAddOnly;
+    }
+
+    get minVisitsRequired() {
+        const value = this.context?.minVisitsRequired;
+        return value == null ? 0 : Number(value);
+    }
+
+    get scheduledVisitCount() {
+        return (this.accountRows || []).filter((row) => row.plannedDate).length;
+    }
+
+    get approvedVisitCount() {
+        return this.materializedVisitKeys?.size ?? 0;
+    }
+
+    buildVisitMinimumKey(accountId, plannedDate) {
+        const datePart = this.getDatePart(plannedDate);
+        if (!accountId || !datePart) {
+            return null;
+        }
+        return `${accountId}|${datePart}`;
+    }
+
+    isVisitKeyInViewMonth(key) {
+        const viewMin = this.context?.minDate;
+        const viewMax = this.context?.maxDate;
+        if (!key || !viewMin || !viewMax) {
+            return false;
+        }
+        const datePart = key.split('|')[1];
+        return !!datePart && datePart >= viewMin && datePart <= viewMax;
+    }
+
+    isVisitKeyInMinimumCountRange(key) {
+        const rangeStart = this.context?.minVisitCountRangeStart;
+        const rangeEnd = this.context?.minVisitCountRangeEnd;
+        if (!key || !rangeStart || !rangeEnd) {
+            return false;
+        }
+        const datePart = key.split('|')[1];
+        return !!datePart && datePart >= rangeStart && datePart <= rangeEnd;
+    }
+
+    isVisitKeyInAllowedPlanMonth(key) {
+        if (!key) {
+            return false;
+        }
+        const datePart = key.split('|')[1];
+        if (!datePart) {
+            return false;
+        }
+        for (const ref of this.allowedPlanMonths || []) {
+            if (!ref?.year || !ref?.month) {
+                continue;
+            }
+            const year = Number(ref.year);
+            const month = Number(ref.month);
+            const monthStart = `${year}-${String(month).padStart(2, '0')}-01`;
+            const lastDay = new Date(year, month, 0).getDate();
+            const monthEnd = `${year}-${String(month).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`;
+            if (datePart >= monthStart && datePart <= monthEnd) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    get approvedVisitCountInQualifyingMonths() {
+        let count = 0;
+        for (const key of this.materializedVisitKeys || []) {
+            if (this.isVisitKeyInAllowedPlanMonth(key)) {
+                count += 1;
+            }
+        }
+        return count;
+    }
+
+    buildQualifyingVisitKeySet() {
+        const approvedKeys = new Set(
+            [...(this.materializedVisitKeys || [])].filter((key) =>
+                this.isVisitKeyInAllowedPlanMonth(key)
+            )
+        );
+        const keys = new Set(approvedKeys);
+
+        for (const key of this.pendingPlanVisitKeys || []) {
+            if (!approvedKeys.has(key) && this.isVisitKeyInAllowedPlanMonth(key)) {
+                keys.add(key);
+            }
+        }
+
+        if (!this.isDirty || !this.canEdit) {
+            return keys;
+        }
+
+        for (const key of [...keys]) {
+            if (!approvedKeys.has(key) && this.isVisitKeyInViewMonth(key)) {
+                keys.delete(key);
+            }
+        }
+
+        for (const row of this.accountRows || []) {
+            if (!row.accountId) {
+                continue;
+            }
+            const dates = this.getAllPlannedDatesForRow(row);
+            for (const date of dates) {
+                const key = this.buildVisitMinimumKey(row.accountId, date);
+                if (key && !approvedKeys.has(key) && this.isVisitKeyInAllowedPlanMonth(key)) {
+                    keys.add(key);
+                }
+            }
+        }
+        return keys;
+    }
+
+    getAllPlannedDatesForRow(row) {
+        if (!row) {
+            return [];
+        }
+        const dates = [];
+        const primary = this.getDatePart(row.plannedDate);
+        if (primary) {
+            dates.push(primary);
+        }
+        for (const extra of row.additionalPlannedDates || []) {
+            const datePart = this.getDatePart(extra);
+            if (datePart && !dates.includes(datePart)) {
+                dates.push(datePart);
+            }
+        }
+        return dates;
+    }
+
+    rowHasAnyPlannedDate(row) {
+        return this.getAllPlannedDatesForRow(row).length > 0;
+    }
+
+    get pendingApprovalCountInQualifyingMonths() {
+        const keys = this.buildQualifyingVisitKeySet();
+        const approved = this.approvedVisitCountInQualifyingMonths;
+        return Math.max(0, keys.size - approved);
+    }
+
+    buildQualifyingVisitStatusNote() {
+        const approved = this.approvedVisitCountInQualifyingMonths;
+        const pending = this.pendingApprovalCountInQualifyingMonths;
+        if (approved === 0 && pending === 0) {
+            return '';
+        }
+        const parts = [];
+        if (approved > 0) {
+            parts.push(`${approved} approved`);
+        }
+        if (pending > 0) {
+            parts.push(`${pending} pending approval`);
+        }
+        return ` (${parts.join(', ')})`;
+    }
+
+    get pendingApprovalCount() {
+        return this.pendingApprovalCountInQualifyingMonths;
+    }
+
+    get totalVisitsTowardMinimum() {
+        return this.buildQualifyingVisitKeySet().size;
+    }
+
+    get pendingVisitCountTowardMinimum() {
+        return this.pendingApprovalCount;
+    }
+
+    get showMinimumVisitRequirement() {
+        // Minimum is for the whole planning window (both allowed months), not one plan month.
+        return (
+            this.canEdit &&
+            this.minVisitsRequired > 0 &&
+            this.planStatus !== 'Submitted' &&
+            this.context?.isActivePlanningMonth !== false
+        );
+    }
+
+    get minimumVisitRequirementTitle() {
+        return `Plan at least ${this.minVisitsRequired} visits before submitting`;
+    }
+
+    get minimumVisitRequirementDetail() {
+        const daily = this.context?.dailyActivities ?? 0;
+        const days = this.context?.planningWorkingDaysRemaining ?? 0;
+        const minimum = this.minVisitsRequired;
+        const startDay = this.context?.windowStartDay;
+        const endDay = this.context?.windowEndDay;
+        const planYear = this.context?.planYear;
+        const planMonth = this.context?.planMonth;
+        const targetMonthName =
+            planYear != null && planMonth != null
+                ? new Date(planYear, planMonth - 1, 1).toLocaleString('en-US', { month: 'long' })
+                : this.context?.planMonthLabel || 'the plan month';
+        const windowPhrase = this.formatPlanningWindowCalendarPhrase(
+            startDay,
+            endDay,
+            planYear,
+            planMonth
+        );
+        return `This minimum is ${minimum} visits (${daily} daily activities × ${days} working days). You can add your planned visits of ${targetMonthName} ${windowPhrase}. You may plan more than the minimum.`;
+    }
+
+    /**
+     * Calendar labels for the configured window (e.g. 23rd Oct → 7th Nov when planning November).
+     */
+    formatPlanningWindowCalendarPhrase(startDay, endDay, planYear, planMonth) {
+        if (
+            startDay == null ||
+            endDay == null ||
+            planYear == null ||
+            planMonth == null ||
+            Number.isNaN(planYear) ||
+            Number.isNaN(planMonth)
+        ) {
+            return 'during the planning window';
+        }
+        const planMonthStart = new Date(planYear, planMonth - 1, 1);
+        const prevMonthStart = new Date(planYear, planMonth - 2, 1);
+
+        const monthLong = (d) => d.toLocaleString('en-US', { month: 'long' });
+
+        if (startDay > endDay) {
+            const startMonth = monthLong(prevMonthStart);
+            const endMonth = monthLong(planMonthStart);
+            return `from ${startDay} of ${startMonth} to ${endDay} of ${endMonth}`;
+        }
+        const m = monthLong(planMonthStart);
+        return `from ${startDay} of ${m} to ${endDay} of ${m}`;
+    }
+
+    get minimumVisitRequirementProgress() {
+        const total = this.totalVisitsTowardMinimum;
+        const minimum = this.minVisitsRequired;
+        const statusNote = this.buildQualifyingVisitStatusNote();
+
+        if (total >= minimum) {
+            return `You have ${total} of ${minimum} visits counted toward the minimum${statusNote} and meet the requirement for approval.`;
+        }
+        const remaining = minimum - total;
+        return `You have ${total} of ${minimum} visits counted toward the minimum${statusNote}. Schedule ${remaining} more before you submit for approval.`;
+    }
+
+    get minimumVisitRequirementMet() {
+        return this.totalVisitsTowardMinimum >= this.minVisitsRequired;
+    }
+
+    get minimumVisitRequirementMessage() {
+        return `${this.minimumVisitRequirementTitle} ${this.minimumVisitRequirementProgress}`;
+    }
+
+    get minimumVisitBannerClass() {
+        const base = 'planner-minimum-banner';
+        return this.minimumVisitRequirementMet
+            ? `${base} planner-minimum-banner_met`
+            : `${base} planner-minimum-banner_pending`;
+    }
+
+    get minimumVisitBannerIcon() {
+        return this.minimumVisitRequirementMet ? 'utility:success' : 'utility:info';
+    }
+
+    get addOnlyBannerMessage() {
+        const windowLabel = this.planningWindowLabel;
+        return `Plan approved. Add new visits until the planning window closes (${windowLabel}), then submit additions for manager approval. Visits already approved by your manager cannot be changed or removed; pending visits can be moved or removed until you submit.`;
+    }
+
+    get isAdditionSubmit() {
+        return this.context?.addOnly === true;
+    }
+
+    get meetsMinimumVisitRequirementForSubmit() {
+        if (this.isAdditionSubmit || this.minVisitsRequired <= 0) {
+            return true;
+        }
+        return this.totalVisitsTowardMinimum >= this.minVisitsRequired;
+    }
+
+    get showSubmitButton() {
+        return (
+            this.canEdit &&
+            this.hasAccounts &&
+            this.planStatus !== 'Submitted' &&
+            this.meetsMinimumVisitRequirementForSubmit
+        );
+    }
+
+    get submitButtonLabel() {
+        return this.isAdditionSubmit
+            ? 'Submit Additions for Approval'
+            : 'Submit for Approval';
     }
 
     get saveStatusLabel() {
-        if (!this.showActions) {
+        if (!this.canEdit || !this.hasAccounts) {
             return '';
         }
         switch (this.saveState) {
@@ -304,7 +885,7 @@ export default class VisitMonthlyPlanning extends LightningElement {
     }
 
     get showSaveStatus() {
-        return !!this.saveStatusLabel;
+        return this.canEdit && this.hasAccounts && !!this.saveStatusLabel;
     }
 
     disconnectedCallback() {
@@ -319,6 +900,14 @@ export default class VisitMonthlyPlanning extends LightningElement {
         return this.context && this.context.minDate && this.context.maxDate;
     }
 
+    applyWindowVisitKeySnapshot(context) {
+        if (!context) {
+            return;
+        }
+        this.materializedVisitKeys = new Set(context.materializedVisitKeys || []);
+        this.pendingPlanVisitKeys = new Set(context.pendingPlanVisitKeys || []);
+    }
+
     applyPlanningData(data) {
         this.context = data.context;
         this.offDateSet = new Set(data.context?.repOffDates || []);
@@ -331,9 +920,14 @@ export default class VisitMonthlyPlanning extends LightningElement {
         this.accountRows = (data.accounts || []).map((row) => ({
             ...row,
             plannedDate: row.plannedDate || '',
+            additionalPlannedDates: row.additionalPlannedDates || [],
+            additionalPlanItemIds: row.additionalPlanItemIds || [],
             priorityGrowthDisplay: row.magoDisplayLabel || this.formatGrowth(row.priorityGrowth)
         }));
 
+        this.applyWindowVisitKeySnapshot(data.context);
+
+        window.clearTimeout(this.autoSaveTimer);
         if (this.canEdit) {
             const cached = readPlanCache(userId, this.context?.planYear, this.context?.planMonth);
             if (cached?.plannedDates && this.hasCacheDifferences(this.accountRows, cached.plannedDates)) {
@@ -415,6 +1009,9 @@ export default class VisitMonthlyPlanning extends LightningElement {
 
     scheduleAutoSave(delayMs = AUTO_SAVE_DEBOUNCE_MS) {
         window.clearTimeout(this.autoSaveTimer);
+        if (!this.canEdit || this.planStatus === 'Submitted') {
+            return;
+        }
         this.autoSaveTimer = window.setTimeout(() => {
             this.persistDraft({ silent: true });
         }, delayMs);
@@ -443,6 +1040,33 @@ export default class VisitMonthlyPlanning extends LightningElement {
             return '—';
         }
         return value;
+    }
+
+    materializedVisitBlockedMessage(auvIdOrRow) {
+        const row =
+            typeof auvIdOrRow === 'string'
+                ? (this.accountRows || []).find((entry) => entry.assignedUserVisitsId === auvIdOrRow)
+                : auvIdOrRow;
+        const name = this.displayValue(row?.accountName);
+        const extId = this.displayValue(row?.externalIdClean);
+        const accountId = row?.accountId;
+        const planned = this.getDatePart(row?.plannedDate);
+        const rowApproved = !!(planned && this.isApprovedVisit(accountId, row.plannedDate));
+        const accountCommitted = this.hasMaterializedVisitForAccount(accountId);
+        const accountLabel = `Account: ${name} (External Id Clean: ${extId}).`;
+
+        if (accountCommitted && !rowApproved) {
+            return (
+                'This account already has a manager-approved visit in this plan month. ' +
+                'If you see two roster lines with the same name, check External Id Clean — ' +
+                'only the account code that already has a visit is locked. ' +
+                accountLabel
+            );
+        }
+        return (
+            'This account already has a manager-approved visit in this plan month and cannot be scheduled again. ' +
+            accountLabel
+        );
     }
 
     formatDisplayDate(isoDate) {
@@ -504,30 +1128,62 @@ export default class VisitMonthlyPlanning extends LightningElement {
 
     buildChipClass(row) {
         const classes = ['account-chip'];
-        if (row.plannedDate) {
+        if (this.rowHasAnyPlannedDate(row) || this.hasMaterializedVisitForAccount(row.accountId)) {
             classes.push('is-scheduled');
+        }
+        if (this.isScheduleLocked(row.assignedUserVisitsId)) {
+            classes.push('is-approved-lock');
         }
         if (!this.canEdit) {
             classes.push('is-readonly');
         }
+        if (this.selectedScheduleAuvId === row.assignedUserVisitsId) {
+            classes.push('is-selected');
+        }
         return classes.join(' ');
+    }
+
+    buildDragHandleClass(row) {
+        const classes = ['account-drag-handle'];
+        const draggable = this.canEdit && !this.isScheduleLocked(row.assignedUserVisitsId);
+        if (!draggable) {
+            classes.push('is-disabled');
+        }
+        return classes.join(' ');
+    }
+
+    setAccountDragGhost(event, label) {
+        if (!event.dataTransfer?.setDragImage) {
+            return;
+        }
+        const ghost = this.template.querySelector('[data-drag-ghost]');
+        if (!ghost) {
+            return;
+        }
+        ghost.textContent = label || 'Account';
+        ghost.style.transform = 'translate(0, 0)';
+        ghost.style.left = `${Math.max(0, event.clientX - 20)}px`;
+        ghost.style.top = `${Math.max(0, event.clientY - 16)}px`;
+        try {
+            event.dataTransfer.setDragImage(ghost, 20, 16);
+        } catch (e) {
+            // Fall back to browser default if setDragImage is rejected.
+        }
+        ghost.style.left = '0';
+        ghost.style.top = '0';
+        ghost.style.transform = 'translate(-9999px, -9999px)';
     }
 
     formatPlannedDate(value) {
         if (!value) {
             return '';
         }
-        const date = this.parsePlannedDateTime(value);
-        const dateText = date.toLocaleDateString(undefined, {
+        const date = this.parsePlannedDate(value);
+        return date.toLocaleDateString(undefined, {
             month: 'short',
             day: 'numeric',
             year: 'numeric'
         });
-        const timeText = date.toLocaleTimeString(undefined, {
-            hour: 'numeric',
-            minute: '2-digit'
-        });
-        return `${dateText} at ${timeText}`;
     }
 
     getDatePart(value) {
@@ -537,43 +1193,13 @@ export default class VisitMonthlyPlanning extends LightningElement {
         return value.trim().split(/[T ]/)[0];
     }
 
-    extractTimeFromPlannedDate(value) {
-        if (!value) {
-            return DEFAULT_PLANNED_TIME;
-        }
-        const parts = value.trim().split(/[T ]/);
-        if (parts.length < 2) {
-            return DEFAULT_PLANNED_TIME;
-        }
-        const timeParts = parts[1].split(':');
-        return `${timeParts[0].padStart(2, '0')}:${(timeParts[1] || '00').padStart(2, '0')}`;
-    }
-
-    parsePlannedDateTime(value) {
-        const normalized = value.trim().replace('T', ' ');
-        const [datePart, timePart = `${DEFAULT_PLANNED_TIME}:00`] = normalized.split(' ');
-        const [year, month, day] = datePart.split('-').map(Number);
-        const [hour, minute] = timePart.split(':').map(Number);
-        return new Date(year, month - 1, day, hour || 0, minute || 0, 0);
-    }
-
-    buildPlannedDateTimeValue(isoDate, plannedTime) {
-        const time = plannedTime || DEFAULT_PLANNED_TIME;
-        const [hour, minute] = time.split(':');
-        return `${isoDate} ${hour.padStart(2, '0')}:${(minute || '00').padStart(2, '0')}:00`;
-    }
-
-    formatScheduleDateLabel(isoDate) {
+    parsePlannedDate(value) {
+        const isoDate = this.getDatePart(value);
         if (!isoDate) {
-            return '';
+            return null;
         }
-        const date = this.parseIsoDate(isoDate);
-        return date.toLocaleDateString(undefined, {
-            weekday: 'long',
-            month: 'long',
-            day: 'numeric',
-            year: 'numeric'
-        });
+        const [year, month, day] = isoDate.split('-').map(Number);
+        return new Date(year, month - 1, day);
     }
 
     buildCalendar() {
@@ -623,16 +1249,49 @@ export default class VisitMonthlyPlanning extends LightningElement {
     }
 
     getVisitsForDate(isoDate) {
-        return (this.accountRows || [])
-            .filter((row) => this.getDatePart(row.plannedDate) === isoDate)
-            .map((row) => ({
-                key: `${row.assignedUserVisitsId}-${isoDate}`,
-                accountName: row.accountName,
-                assignedUserVisitsId: row.assignedUserVisitsId,
-                visitTitle: row.plannedDate
-                    ? `${row.accountName} — ${this.formatPlannedDate(row.plannedDate)}`
-                    : row.accountName
-            }));
+        const visits = [];
+        for (const row of this.accountRows || []) {
+            const primary = this.getDatePart(row.plannedDate);
+            if (primary === isoDate) {
+                visits.push(this.buildCalendarVisitChip(row, isoDate, 'primary', null));
+            }
+            (row.additionalPlannedDates || []).forEach((extraDate, index) => {
+                if (this.getDatePart(extraDate) === isoDate) {
+                    visits.push(
+                        this.buildCalendarVisitChip(row, isoDate, 'additional', index)
+                    );
+                }
+            });
+        }
+        return visits;
+    }
+
+    buildCalendarVisitChip(row, isoDate, kind, extraIndex) {
+        const plannedDateValue = kind === 'primary' ? row.plannedDate : row.additionalPlannedDates[extraIndex];
+        const approved = this.isApprovedVisit(row.accountId, plannedDateValue);
+        const classes = ['calendar-visit-chip'];
+        if (approved) {
+            classes.push('calendar-visit-chip_locked');
+        }
+        const key =
+            kind === 'primary'
+                ? `${row.assignedUserVisitsId}|${isoDate}|primary`
+                : `${row.assignedUserVisitsId}|${isoDate}|extra|${extraIndex}`;
+        return {
+            key,
+            accountName: row.accountName,
+            assignedUserVisitsId: row.assignedUserVisitsId,
+            instanceKind: kind,
+            instanceIndex: extraIndex,
+            instancePlannedDate: isoDate,
+            chipClass: classes.join(' '),
+            isDraggable: this.canEdit && !approved && !this.tapToScheduleEnabled,
+            visitTitle: plannedDateValue
+                ? `${row.accountName} — ${this.formatPlannedDate(plannedDateValue)}${
+                      approved ? ' (approved)' : ' (pending approval)'
+                  }`
+                : row.accountName
+        };
     }
 
     refreshCalendarVisits() {
@@ -660,6 +1319,13 @@ export default class VisitMonthlyPlanning extends LightningElement {
         return new Date(year, month - 1, day);
     }
 
+    /** Compare YYYY-MM-DD strings (calendar days); avoids TZ bugs from Date object comparison. */
+    compareIsoCalendarDates(isoA, isoB) {
+        const a = (isoA && String(isoA).split(/[T ]/)[0]) || '';
+        const b = (isoB && String(isoB).split(/[T ]/)[0]) || '';
+        return a.localeCompare(b);
+    }
+
     toIsoDate(year, monthIndex, day) {
         const month = String(monthIndex + 1).padStart(2, '0');
         const dayText = String(day).padStart(2, '0');
@@ -671,17 +1337,24 @@ export default class VisitMonthlyPlanning extends LightningElement {
     }
 
     buildDayDropClass(isoDate, isPlanable) {
+        const classes = ['month-day'];
         if (isPlanable) {
-            return 'month-day';
+            if (this.tapToScheduleEnabled && this.selectedScheduleAuvId) {
+                classes.push('month-day_tap-target');
+            }
+        } else if (this.isRepOffDate(isoDate)) {
+            classes.push('month-day_off');
+        } else {
+            classes.push('month-day_past');
         }
-        if (this.isRepOffDate(isoDate)) {
-            return 'month-day month-day_off';
-        }
-        return 'month-day month-day_past';
+        return classes.join(' ');
     }
 
     isPlanableDate(isoDate) {
         if (!isoDate) {
+            return false;
+        }
+        if (!this.canEdit || this.context?.isActivePlanningMonth === false) {
             return false;
         }
         if (this.isRepOffDate(isoDate)) {
@@ -690,52 +1363,117 @@ export default class VisitMonthlyPlanning extends LightningElement {
         if (!this.context?.earliestPlanDate) {
             return true;
         }
-        const target = this.parseIsoDate(isoDate);
-        const earliest = this.parseIsoDate(this.context.earliestPlanDate);
-        return target >= earliest;
+        return this.compareIsoCalendarDates(isoDate, this.context.earliestPlanDate) >= 0;
     }
 
-    normalizePlannedDateTime(value) {
-        if (!value) {
-            return '';
+    setPlannedDate(auvId, isoDate) {
+        if (!isoDate) {
+            return false;
         }
-        const normalized = value.trim().replace('T', ' ');
-        const [datePart, timePart = '09:00:00'] = normalized.split(' ');
-        const [hour, minute, second = '00'] = timePart.split(':');
-        return `${datePart} ${hour.padStart(2, '0')}:${(minute || '00').padStart(2, '0')}:${(second || '00').padStart(2, '0')}`;
-    }
-
-    hasPlannedSlotConflict(auvId, plannedDateTime) {
-        const slotKey = this.normalizePlannedDateTime(plannedDateTime);
-        return (this.accountRows || []).some(
-            (row) =>
-                row.assignedUserVisitsId !== auvId &&
-                row.plannedDate &&
-                this.normalizePlannedDateTime(row.plannedDate) === slotKey
-        );
-    }
-
-    setPlannedDateTime(auvId, plannedDateTime) {
-        const isoDate = this.getDatePart(plannedDateTime);
+        const account = this.accountRows.find((row) => row.assignedUserVisitsId === auvId);
+        if (this.isScheduleLocked(auvId)) {
+            this.showToast('Validation', this.materializedVisitBlockedMessage(auvId), 'warning');
+            return false;
+        }
         if (this.isRepOffDate(isoDate)) {
             this.showToast('Validation', 'Visits cannot be planned on the rep\'s days off.', 'warning');
             return false;
         }
         if (!this.isPlanableDate(isoDate)) {
-            this.showToast('Validation', 'Visits can only be planned for future dates.', 'warning');
-            return false;
-        }
-        if (this.hasPlannedSlotConflict(auvId, plannedDateTime)) {
             this.showToast(
                 'Validation',
-                'Two accounts cannot be scheduled for the same day and time. Please choose a different time.',
+                'That date can’t be used. Schedule within the open plan month (including earlier days this month) and not on days off.',
                 'warning'
             );
             return false;
         }
         this.accountRows = this.accountRows.map((row) =>
-            row.assignedUserVisitsId === auvId ? { ...row, plannedDate: plannedDateTime } : row
+            row.assignedUserVisitsId === auvId ? { ...row, plannedDate: isoDate } : row
         );
+        this.selectedScheduleAuvId = null;
+        this.refreshCalendarVisits();
+        this.markPlanChanged();
+        return true;
+    }
+
+    scheduleAccountOnDate(auvId, isoDate) {
+        const row = this.accountRows.find((entry) => entry.assignedUserVisitsId === auvId);
+        if (
+            this.allowMultipleVisitsPerAccount &&
+            row &&
+            this.rowHasAnyPlannedDate(row) &&
+            !this.getAllPlannedDatesForRow(row).includes(isoDate)
+        ) {
+            return this.addAdditionalPlannedDate(auvId, isoDate);
+        }
+        return this.setPlannedDate(auvId, isoDate);
+    }
+
+    addAdditionalPlannedDate(auvId, isoDate) {
+        if (!this.allowMultipleVisitsPerAccount || !isoDate) {
+            return false;
+        }
+        const row = this.accountRows.find((entry) => entry.assignedUserVisitsId === auvId);
+        if (!row || this.isScheduleLocked(auvId)) {
+            return false;
+        }
+        if (this.isRepOffDate(isoDate) || !this.isPlanableDate(isoDate)) {
+            return false;
+        }
+        const dates = this.getAllPlannedDatesForRow(row);
+        if (dates.includes(isoDate)) {
+            this.showToast('Validation', 'That account is already planned on this day.', 'warning');
+            return false;
+        }
+        if (!this.getDatePart(row.plannedDate)) {
+            return this.setPlannedDate(auvId, isoDate);
+        }
+        this.accountRows = this.accountRows.map((entry) => {
+            if (entry.assignedUserVisitsId !== auvId) {
+                return entry;
+            }
+            const additionalPlannedDates = [...(entry.additionalPlannedDates || []), isoDate];
+            const additionalPlanItemIds = [...(entry.additionalPlanItemIds || [])];
+            while (additionalPlanItemIds.length < additionalPlannedDates.length) {
+                additionalPlanItemIds.push(null);
+            }
+            return {
+                ...entry,
+                additionalPlannedDates,
+                additionalPlanItemIds
+            };
+        });
+        this.selectedScheduleAuvId = null;
+        this.refreshCalendarVisits();
+        this.markPlanChanged();
+        return true;
+    }
+
+    movePlannedDateInstance(auvId, fromIso, toIso) {
+        if (!fromIso || !toIso || fromIso === toIso) {
+            return false;
+        }
+        const row = this.accountRows.find((entry) => entry.assignedUserVisitsId === auvId);
+        if (!row) {
+            return false;
+        }
+        if (this.getDatePart(row.plannedDate) === fromIso) {
+            return this.setPlannedDate(auvId, toIso);
+        }
+        const index = (row.additionalPlannedDates || []).findIndex(
+            (extra) => this.getDatePart(extra) === fromIso
+        );
+        if (index < 0) {
+            return false;
+        }
+        this.accountRows = this.accountRows.map((entry) => {
+            if (entry.assignedUserVisitsId !== auvId) {
+                return entry;
+            }
+            const additionalPlannedDates = [...(entry.additionalPlannedDates || [])];
+            additionalPlannedDates[index] = toIso;
+            return { ...entry, additionalPlannedDates };
+        });
         this.refreshCalendarVisits();
         this.markPlanChanged();
         return true;
@@ -744,6 +1482,14 @@ export default class VisitMonthlyPlanning extends LightningElement {
     clearPlannedDate(auvId) {
         const account = this.accountRows.find((row) => row.assignedUserVisitsId === auvId);
         if (!account?.plannedDate) {
+            return;
+        }
+        if (this.isScheduleLocked(auvId)) {
+            this.showToast(
+                'Validation',
+                'Existing scheduled visits cannot be removed after approval.',
+                'warning'
+            );
             return;
         }
         this.accountRows = this.accountRows.map((row) =>
@@ -758,54 +1504,6 @@ export default class VisitMonthlyPlanning extends LightningElement {
             this.dragPayload?.dragSource === 'calendar' &&
             !!this.getDatePart(this.dragPayload?.account?.plannedDate)
         );
-    }
-
-    openScheduleModal(auvId, isoDate) {
-        const account = this.accountRows.find((row) => row.assignedUserVisitsId === auvId);
-        const isEditing = this.getDatePart(account?.plannedDate) === isoDate;
-        this.pendingSchedule = {
-            auvId,
-            isoDate,
-            accountName: account?.accountName || 'Account',
-            dateLabel: this.formatScheduleDateLabel(isoDate),
-            plannedTime: this.extractTimeFromPlannedDate(account?.plannedDate),
-            modalTitle: isEditing ? 'Edit visit time' : 'Schedule visit'
-        };
-    }
-
-    closeScheduleModal() {
-        this.pendingSchedule = null;
-    }
-
-    handleScheduleTimeChange(event) {
-        if (!this.pendingSchedule) {
-            return;
-        }
-        this.pendingSchedule = {
-            ...this.pendingSchedule,
-            plannedTime: event.detail.value || DEFAULT_PLANNED_TIME
-        };
-    }
-
-    handleScheduleCancel() {
-        this.closeScheduleModal();
-    }
-
-    handleModalClick(event) {
-        event.stopPropagation();
-    }
-
-    handleScheduleConfirm() {
-        if (!this.pendingSchedule) {
-            return;
-        }
-        const plannedDateTime = this.buildPlannedDateTimeValue(
-            this.pendingSchedule.isoDate,
-            this.pendingSchedule.plannedTime
-        );
-        if (this.setPlannedDateTime(this.pendingSchedule.auvId, plannedDateTime)) {
-            this.closeScheduleModal();
-        }
     }
 
     handleAccountSearch(event) {
@@ -839,7 +1537,11 @@ export default class VisitMonthlyPlanning extends LightningElement {
         const targetMonth = this.navigablePlanMonths[nextIndex];
         this.selectedPlanYear = targetMonth.year;
         this.selectedPlanMonth = targetMonth.month;
-        this.isLoading = true;
+        this.selectedScheduleAuvId = null;
+        this.pendingMoveAuvId = null;
+        this.pendingMoveAccountName = '';
+        this.closeDayDetail();
+        await this.reloadPlanningData();
     }
 
     handleToggleExpand(event) {
@@ -855,46 +1557,283 @@ export default class VisitMonthlyPlanning extends LightningElement {
         };
     }
 
+    handleAccountTapSchedule(event) {
+        if (!this.tapToScheduleEnabled || !this.canEdit || this.suppressVisitClick) {
+            return;
+        }
+        if (event.target?.closest?.('.account-toggle')) {
+            return;
+        }
+        const chip = event.currentTarget.closest?.('.account-chip') || event.currentTarget;
+        const auvId = chip?.dataset?.auvId;
+        if (!auvId) {
+            return;
+        }
+        if (this.isScheduleLocked(auvId)) {
+            this.showToast('Validation', this.materializedVisitBlockedMessage(auvId), 'warning');
+            return;
+        }
+        if (this.selectedScheduleAuvId === auvId) {
+            this.selectedScheduleAuvId = null;
+        } else {
+            this.selectedScheduleAuvId = auvId;
+        }
+        this.refreshCalendarVisits();
+    }
+
+    handleCalendarDayTap(event) {
+        if (event.target?.closest?.('.calendar-visit-chip')) {
+            return;
+        }
+        const isoDate = event.currentTarget.dataset.date;
+        if (!isoDate) {
+            return;
+        }
+
+        if (this.pendingMoveAuvId && this.canEdit) {
+            if (this.setPlannedDate(this.pendingMoveAuvId, isoDate)) {
+                this.pendingMoveAuvId = null;
+                this.pendingMoveAccountName = '';
+            }
+            return;
+        }
+
+        if (this.tapToScheduleEnabled && this.canEdit && this.selectedScheduleAuvId) {
+            if (this.isPlanableDate(isoDate)) {
+                this.scheduleAccountOnDate(this.selectedScheduleAuvId, isoDate);
+                return;
+            }
+        }
+
+        this.openDayDetail(isoDate);
+    }
+
+    handleVisitChipTap(event) {
+        event.stopPropagation();
+        const isoDate = event.currentTarget.dataset.date;
+        if (isoDate) {
+            this.openDayDetail(isoDate);
+        }
+    }
+
+    openDayDetail(isoDate) {
+        if (!isoDate) {
+            return;
+        }
+        this.dayDetailIsoDate = isoDate;
+        this.dayDetailMoveAuvId = null;
+        this.dayDetailMoveTargetDate = '';
+        // After the day panel renders, scroll so the header is visible (mobile list views).
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                this.scrollPlannerToTop();
+            });
+        });
+    }
+
+    scrollPlannerToTop() {
+        if (typeof window === 'undefined') {
+            return;
+        }
+        try {
+            window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+        } catch (e) {
+            window.scrollTo(0, 0);
+        }
+
+        const scrollableRoots = [
+            this.template.querySelector('.day-detail-body'),
+            this.template.querySelector('.day-detail-panel'),
+            this.template.querySelector('.planner-shell')
+        ];
+        for (const element of scrollableRoots) {
+            if (element) {
+                element.scrollTop = 0;
+            }
+        }
+
+        let node = this.template.host?.parentElement;
+        while (node && node !== document.body) {
+            if (node.scrollTop > 0) {
+                try {
+                    node.scrollTo({ top: 0, behavior: 'smooth' });
+                } catch (e) {
+                    node.scrollTop = 0;
+                }
+            }
+            node = node.parentElement;
+        }
+
+        this.template.querySelector('.day-detail-panel')?.scrollIntoView?.({
+            behavior: 'smooth',
+            block: 'start'
+        });
+    }
+
+    closeDayDetail() {
+        this.dayDetailIsoDate = null;
+        this.dayDetailMoveAuvId = null;
+        this.dayDetailMoveTargetDate = '';
+    }
+
+    handleDayDetailBackdropClick() {
+        this.closeDayDetail();
+    }
+
+    handleDayDetailPanelClick(event) {
+        event.stopPropagation();
+    }
+
+    handleDayDetailCloseClick() {
+        this.closeDayDetail();
+    }
+
+    handleCancelPendingMove() {
+        this.pendingMoveAuvId = null;
+        this.pendingMoveAccountName = '';
+    }
+
+    handleDayDetailRemove(event) {
+        const auvId = event.currentTarget.dataset.auvId;
+        if (!auvId) {
+            return;
+        }
+        this.clearPlannedDate(auvId);
+        this.refreshCalendarVisits();
+    }
+
+    handleDayDetailMoveToggle(event) {
+        const auvId = event.currentTarget.dataset.auvId;
+        if (!auvId) {
+            return;
+        }
+        if (this.dayDetailMoveAuvId === auvId) {
+            this.dayDetailMoveAuvId = null;
+            this.dayDetailMoveTargetDate = '';
+            return;
+        }
+        this.dayDetailMoveAuvId = auvId;
+        this.dayDetailMoveTargetDate = this.dayDetailIsoDate;
+    }
+
+    handleDayDetailMoveDateChange(event) {
+        this.dayDetailMoveTargetDate = event.detail.value;
+    }
+
+    handleDayDetailMoveConfirm(event) {
+        const auvId = event.currentTarget.dataset.auvId;
+        const targetDate = this.getDatePart(this.dayDetailMoveTargetDate);
+        if (!auvId || !targetDate) {
+            return;
+        }
+        if (targetDate === this.dayDetailIsoDate) {
+            this.dayDetailMoveAuvId = null;
+            this.dayDetailMoveTargetDate = '';
+            return;
+        }
+        if (this.setPlannedDate(auvId, targetDate)) {
+            this.dayDetailMoveAuvId = null;
+            this.dayDetailMoveTargetDate = '';
+            this.refreshCalendarVisits();
+            if (this.getVisitsForDate(this.dayDetailIsoDate).length === 0) {
+                this.closeDayDetail();
+            }
+        }
+    }
+
+    handleDayDetailMoveOnCalendar(event) {
+        const auvId = event.currentTarget.dataset.auvId;
+        if (!auvId) {
+            return;
+        }
+        const row = this.accountRows.find((entry) => entry.assignedUserVisitsId === auvId);
+        this.pendingMoveAuvId = auvId;
+        this.pendingMoveAccountName = row?.accountName || 'Visit';
+        this.closeDayDetail();
+    }
+
+    handleDayDetailScheduleSelected() {
+        if (!this.dayDetailCanScheduleSelected) {
+            return;
+        }
+        this.scheduleAccountOnDate(this.selectedScheduleAuvId, this.dayDetailIsoDate);
+        this.refreshCalendarVisits();
+    }
+
     handleAccountDragStart(event, dragSource = 'sidebar') {
         if (!this.canEdit) {
             event.preventDefault();
             return;
         }
-        const auvId = event.currentTarget.dataset.auvId;
-        const account = this.accountRows.find((row) => row.assignedUserVisitsId === auvId);
-        if (!account) {
+        if (dragSource === 'sidebar' && event.target?.closest?.('.account-toggle')) {
+            event.preventDefault();
             return;
         }
+        const chip =
+            dragSource === 'sidebar'
+                ? event.currentTarget.closest('.account-chip') || event.currentTarget
+                : event.currentTarget;
+        const auvId = chip?.dataset?.auvId;
+        if (!auvId) {
+            event.preventDefault();
+            return;
+        }
+        if (this.isScheduleLocked(auvId)) {
+            event.preventDefault();
+            this.showToast('Validation', this.materializedVisitBlockedMessage(auvId), 'warning');
+            return;
+        }
+        const account = this.accountRows.find((row) => row.assignedUserVisitsId === auvId);
+        if (!account) {
+            event.preventDefault();
+            return;
+        }
+        const instancePlannedDate =
+            dragSource === 'calendar'
+                ? event.currentTarget?.dataset?.date || this.getDatePart(account.plannedDate)
+                : null;
         this.dragPayload = {
             kind: DRAG_TYPE_ACCOUNT,
             assignedUserVisitsId: auvId,
             account,
-            dragSource
+            dragSource,
+            instancePlannedDate,
+            instanceKind: event.currentTarget?.dataset?.instanceKind,
+            instanceIndex: event.currentTarget?.dataset?.instanceIndex
         };
-        event.dataTransfer.effectAllowed = this.getDatePart(account.plannedDate) ? 'move' : 'copy';
+        const canCopyAdditional =
+            this.allowMultipleVisitsPerAccount &&
+            dragSource === 'sidebar' &&
+            this.rowHasAnyPlannedDate(account);
+        event.dataTransfer.effectAllowed =
+            canCopyAdditional || !this.getDatePart(account.plannedDate) ? 'copy' : 'move';
         event.dataTransfer.setData('text/plain', auvId);
+        this.clearDragSourceChipHighlight();
+        this.dragSourceChip = chip;
+        chip?.classList?.add('is-dragging');
+        this.setAccountDragGhost(event, account.accountName || account.accountNameDisplay);
         event.stopPropagation();
+    }
+
+    clearDragSourceChipHighlight() {
+        if (this.dragSourceChip) {
+            this.dragSourceChip.classList.remove('is-dragging');
+            this.dragSourceChip = null;
+        }
     }
 
     handleVisitDragStart(event) {
         this.handleAccountDragStart(event, 'calendar');
     }
 
-    handleVisitClick(event) {
-        event.stopPropagation();
-        if (!this.canEdit || this.suppressVisitClick) {
-            return;
-        }
-        const auvId = event.currentTarget.dataset.auvId;
-        const isoDate = event.currentTarget.dataset.date;
-        if (!auvId || !isoDate) {
-            return;
-        }
-        this.openScheduleModal(auvId, isoDate);
-    }
-
     handleDragOver(event) {
-        if (!this.canEdit || this.dragPayload?.kind !== DRAG_TYPE_ACCOUNT) {
+        if (!this.canEdit) {
+            return;
+        }
+        const hasAccountDrag =
+            this.dragPayload?.kind === DRAG_TYPE_ACCOUNT ||
+            !!event.dataTransfer?.types?.includes?.('text/plain');
+        if (!hasAccountDrag) {
             return;
         }
         const isoDate = event.currentTarget.dataset.date;
@@ -902,9 +1841,14 @@ export default class VisitMonthlyPlanning extends LightningElement {
             return;
         }
         event.preventDefault();
-        event.dataTransfer.dropEffect = this.getDatePart(this.dragPayload?.account?.plannedDate)
-            ? 'move'
-            : 'copy';
+        const canCopyAdditional =
+            this.allowMultipleVisitsPerAccount &&
+            this.dragPayload?.dragSource === 'sidebar' &&
+            this.rowHasAnyPlannedDate(this.dragPayload?.account);
+        event.dataTransfer.dropEffect =
+            canCopyAdditional || !this.getDatePart(this.dragPayload?.account?.plannedDate)
+                ? 'copy'
+                : 'move';
         event.currentTarget.classList.add('calendar-drop-target');
     }
 
@@ -923,12 +1867,34 @@ export default class VisitMonthlyPlanning extends LightningElement {
         if (!isoDate || !auvId) {
             return;
         }
-        this.openScheduleModal(auvId, isoDate);
+        const dragFromSidebar = this.dragPayload?.dragSource === 'sidebar';
+        const row = this.accountRows.find((entry) => entry.assignedUserVisitsId === auvId);
+        const shouldAddCopy =
+            this.allowMultipleVisitsPerAccount &&
+            dragFromSidebar &&
+            row &&
+            this.rowHasAnyPlannedDate(row) &&
+            !this.getAllPlannedDatesForRow(row).includes(isoDate);
+
+        if (shouldAddCopy) {
+            this.addAdditionalPlannedDate(auvId, isoDate);
+        } else if (
+            this.dragPayload?.dragSource === 'calendar' &&
+            this.dragPayload?.instancePlannedDate
+        ) {
+            this.movePlannedDateInstance(
+                auvId,
+                this.dragPayload.instancePlannedDate,
+                isoDate
+            );
+        } else {
+            this.setPlannedDate(auvId, isoDate);
+        }
         this.dragPayload = null;
     }
 
     handleSidebarDragOver(event) {
-        if (!this.canEdit || !this.isCalendarVisitDrag()) {
+        if (!this.canEdit || this.isAddOnly || !this.isCalendarVisitDrag()) {
             return;
         }
         event.preventDefault();
@@ -943,7 +1909,7 @@ export default class VisitMonthlyPlanning extends LightningElement {
     handleSidebarDrop(event) {
         event.preventDefault();
         event.currentTarget.classList.remove('sidebar-drop-target');
-        if (!this.canEdit || !this.isCalendarVisitDrag()) {
+        if (!this.canEdit || this.isAddOnly || !this.isCalendarVisitDrag()) {
             return;
         }
         const auvId =
@@ -958,6 +1924,7 @@ export default class VisitMonthlyPlanning extends LightningElement {
     handleDragEnd() {
         this.suppressVisitClick = true;
         this.dragPayload = null;
+        this.clearDragSourceChipHighlight();
         this.template.querySelectorAll('.calendar-drop-target, .sidebar-drop-target').forEach((el) => {
             el.classList.remove('calendar-drop-target', 'sidebar-drop-target');
         });
@@ -968,23 +1935,44 @@ export default class VisitMonthlyPlanning extends LightningElement {
     }
 
     buildLineInputs() {
-        return this.accountRows.map((row) => ({
-            assignedUserVisitsId: row.assignedUserVisitsId,
-            accountId: row.accountId,
-            plannedDate: row.plannedDate || null,
-            priorityGrowth: row.priorityGrowth
-        }));
+        const lines = [];
+        for (const row of this.accountRows || []) {
+            const base = {
+                assignedUserVisitsId: row.assignedUserVisitsId,
+                accountId: row.accountId,
+                accountName: row.accountName || null,
+                externalIdClean: row.externalIdClean || null,
+                priorityGrowth: row.priorityGrowth
+            };
+            if (this.getDatePart(row.plannedDate)) {
+                lines.push({
+                    ...base,
+                    planItemId: row.planItemId || null,
+                    plannedDate: row.plannedDate
+                });
+            }
+            (row.additionalPlannedDates || []).forEach((extraDate, index) => {
+                if (this.getDatePart(extraDate)) {
+                    lines.push({
+                        ...base,
+                        planItemId: row.additionalPlanItemIds?.[index] || null,
+                        plannedDate: extraDate
+                    });
+                }
+            });
+            if (!this.getDatePart(row.plannedDate) && !(row.additionalPlannedDates || []).length) {
+                lines.push({
+                    ...base,
+                    planItemId: null,
+                    plannedDate: null
+                });
+            }
+        }
+        return lines;
     }
 
     buildScheduledLineInputs() {
-        return this.accountRows
-            .filter((row) => row.plannedDate)
-            .map((row) => ({
-                assignedUserVisitsId: row.assignedUserVisitsId,
-                accountId: row.accountId,
-                plannedDate: row.plannedDate,
-                priorityGrowth: row.priorityGrowth
-            }));
+        return this.buildLineInputs().filter((line) => this.getDatePart(line.plannedDate));
     }
 
     async persistDraft({ silent = true } = {}) {
@@ -1011,6 +1999,7 @@ export default class VisitMonthlyPlanning extends LightningElement {
             if (cacheKey) {
                 clearPlanCache(userId, cacheKey.planYear, cacheKey.planMonth);
             }
+            await this.reloadPlanningData({ showSpinner: false });
             window.clearTimeout(this.savedStatusTimer);
             this.savedStatusTimer = window.setTimeout(() => {
                 if (this.saveState === 'saved') {
@@ -1018,33 +2007,51 @@ export default class VisitMonthlyPlanning extends LightningElement {
                 }
             }, SAVED_STATUS_HIDE_MS);
         } catch (error) {
-            this.saveState = 'error';
-            this.cacheCurrentPlan();
-            this.showToast('Error', this.reduceError(error), 'error');
-            this.scheduleAutoSave(AUTO_SAVE_DEBOUNCE_MS * 4);
+            if (!this.canEdit || this.planStatus === 'Submitted') {
+                this.isDirty = false;
+                this.saveState = 'idle';
+                window.clearTimeout(this.autoSaveTimer);
+            } else {
+                this.saveState = 'error';
+                this.cacheCurrentPlan();
+                if (!silent) {
+                    this.showToast('Error', this.reduceError(error), 'error');
+                }
+                this.scheduleAutoSave(AUTO_SAVE_DEBOUNCE_MS * 4);
+            }
         } finally {
             this.isSaving = false;
-            if (this.saveQueued || this.isDirty) {
+            if ((this.saveQueued || this.isDirty) && this.canEdit && this.planStatus !== 'Submitted') {
                 this.saveQueued = false;
                 this.scheduleAutoSave(0);
+            } else {
+                this.saveQueued = false;
             }
         }
     }
 
     async handleSubmit() {
-        const lines = this.buildScheduledLineInputs();
-        if (lines.length === 0) {
-            this.showToast(
-                'Validation',
-                'Add at least one planned visit before submitting.',
-                'warning'
-            );
-            return;
-        }
-
         try {
-            await this.flushAutoSave({ silent: true });
-            this.isSaving = true;
+            if (this.isDirty) {
+                await this.flushAutoSave({ silent: true });
+            }
+
+            const lines = this.buildScheduledLineInputs();
+            if (lines.length === 0) {
+                this.showToast(
+                    'Validation',
+                    'Add at least one planned visit before submitting.',
+                    'warning'
+                );
+                return;
+            }
+
+            if (!this.meetsMinimumVisitRequirementForSubmit) {
+                this.showToast('Validation', this.minimumVisitRequirementMessage, 'warning');
+                return;
+            }
+
+            this.isSubmitting = true;
             this.planId = await submitPlan({
                 planId: this.planId,
                 planYear: this.context.planYear,
@@ -1057,13 +2064,35 @@ export default class VisitMonthlyPlanning extends LightningElement {
             }
             this.isDirty = false;
             this.saveState = 'idle';
-            this.showToast('Success', 'Visit plan submitted to your manager.', 'success');
-            await refreshApex(this.wiredResult);
+            const successMessage = this.isAdditionSubmit
+                ? 'Visit plan additions submitted to your manager.'
+                : 'Visit plan submitted to your manager.';
+            this.showToast('Success', successMessage, 'success');
+            this.applySubmittedPlanState();
+            await this.reloadPlanningData({ showSpinner: false });
         } catch (error) {
             this.showToast('Error', this.reduceError(error), 'error');
         } finally {
-            this.isSaving = false;
+            this.isSubmitting = false;
         }
+    }
+
+    applySubmittedPlanState() {
+        this.planStatus = 'Submitted';
+        this.isDirty = false;
+        this.saveState = 'idle';
+        this.selectedScheduleAuvId = null;
+        this.pendingMoveAuvId = null;
+        this.pendingMoveAccountName = '';
+        this.closeDayDetail();
+        if (this.context) {
+            this.context = {
+                ...this.context,
+                canEdit: false,
+                addOnly: false
+            };
+        }
+        this.refreshCalendarVisits();
     }
 
     showToast(title, message, variant) {

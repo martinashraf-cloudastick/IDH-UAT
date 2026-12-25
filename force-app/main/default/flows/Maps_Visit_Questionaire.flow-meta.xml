@@ -1,7 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-    <apiVersion>63.0</apiVersion>
+    <apiVersion>66.0</apiVersion>
     <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <actionCalls>
+        <name>Save_Visit_Contact_Persons</name>
+        <label>Save Visit Contact Persons</label>
+        <locationX>50</locationX>
+        <locationY>1190</locationY>
+        <actionName>VisitContactPersonInvocable</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>Contact_Person_Save_Succeeded</targetReference>
+        </connector>
+        <flowTransactionModel>Automatic</flowTransactionModel>
+        <inputParameters>
+            <name>visitId</name>
+            <value>
+                <elementReference>get_Visit.Id</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>selectedContacts</name>
+            <value>
+                <elementReference>SelectedContactPersons</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>VisitContactPersonInvocable</nameSegment>
+        <offset>0</offset>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
     <assignments>
         <name>Add_The_NewsLetter_Id_to_it_s_collection</name>
         <label>Add The NewsLetter Id to it&apos;s collection</label>
@@ -32,6 +59,38 @@
         </assignmentItems>
         <connector>
             <targetReference>Loop_in_Visit_NewsLetter</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_Has_Contact_Persons_False</name>
+        <label>Set Has Contact Persons False</label>
+        <locationX>314</locationX>
+        <locationY>1082</locationY>
+        <assignmentItems>
+            <assignToReference>HasContactPersons</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Visit_Questionnaire</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_Has_Contact_Persons_True</name>
+        <label>Set Has Contact Persons True</label>
+        <locationX>50</locationX>
+        <locationY>1082</locationY>
+        <assignmentItems>
+            <assignToReference>HasContactPersons</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Contact_Person_Pick_Screen</targetReference>
         </connector>
     </assignments>
     <assignments>
@@ -198,6 +257,56 @@
         </connector>
     </assignments>
     <decisions>
+        <name>Contact_Person_List_Empty</name>
+        <label>Contact Person List Empty</label>
+        <locationX>182</locationX>
+        <locationY>974</locationY>
+        <defaultConnector>
+            <targetReference>Set_Has_Contact_Persons_False</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Empty</defaultConnectorLabel>
+        <rules>
+            <name>Has_Contact_Persons</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Account_Contact_Persons</leftValueReference>
+                <operator>IsEmpty</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Has_Contact_Persons_True</targetReference>
+            </connector>
+            <label>Has Contact Persons</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Contact_Person_Save_Succeeded</name>
+        <label>Contact Person Save Succeeded</label>
+        <locationX>50</locationX>
+        <locationY>1298</locationY>
+        <defaultConnector>
+            <targetReference>Contact_Person_Error</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Failed</defaultConnectorLabel>
+        <rules>
+            <name>Succeeded</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Save_Visit_Contact_Persons.success</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Questionnaire_Visit_record_Assignment</targetReference>
+            </connector>
+            <label>Succeeded</label>
+        </rules>
+    </decisions>
+    <decisions>
         <name>Check_If_the_user_selected_a_NewsLetter</name>
         <label>Check If the user selected a NewsLetter</label>
         <locationX>50</locationX>
@@ -267,7 +376,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Visit_Questionnaire</targetReference>
+                <targetReference>Get_Account_Contact_Persons</targetReference>
             </connector>
             <label>Yes</label>
         </rules>
@@ -379,6 +488,40 @@
         </value>
     </processMetadataValues>
     <processType>Flow</processType>
+    <recordLookups>
+        <name>Get_Account_Contact_Persons</name>
+        <label>Get Account Contact Persons</label>
+        <locationX>182</locationX>
+        <locationY>866</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Contact_Person_List_Empty</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Account__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>get_Visit.Account__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Active__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Contact_Person_Detail__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>Name</queriedFields>
+        <queriedFields>Contact_Person_Title__c</queriedFields>
+        <queriedFields>Contact_Person_Mobile__c</queriedFields>
+        <sortField>Name</sortField>
+        <sortOrder>Asc</sortOrder>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <recordLookups>
         <name>Get_Related_NewsLetter</name>
         <label>Get Related NewsLetter</label>
@@ -517,6 +660,99 @@
     </recordUpdates>
     <runInMode>SystemModeWithoutSharing</runInMode>
     <screens>
+        <name>Contact_Person_Pick_Screen</name>
+        <label>Contact Person</label>
+        <locationX>50</locationX>
+        <locationY>1190</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>true</allowPause>
+        <connector>
+            <targetReference>Visit_Questionnaire</targetReference>
+        </connector>
+        <fields>
+            <name>Contact_Person_Selection</name>
+            <dataTypeMappings>
+                <typeName>T</typeName>
+                <typeValue>Contact_Person_Detail__c</typeValue>
+            </dataTypeMappings>
+            <extensionName>flowruntime:datatable</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>label</name>
+                <value>
+                    <stringValue>Contact Person</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>selectionMode</name>
+                <value>
+                    <stringValue>MULTI_SELECT</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>minRowSelection</name>
+                <value>
+                    <numberValue>1.0</numberValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>maxRowSelection</name>
+                <value>
+                    <numberValue>20.0</numberValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>tableData</name>
+                <value>
+                    <elementReference>Get_Account_Contact_Persons</elementReference>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>shouldDisplayLabel</name>
+                <value>
+                    <booleanValue>true</booleanValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>isShowSearchBar</name>
+                <value>
+                    <booleanValue>true</booleanValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>columns</name>
+                <value>
+                    <stringValue>[{&quot;apiName&quot;:&quot;Name&quot;,&quot;guid&quot;:&quot;column-cp-name&quot;,&quot;editable&quot;:false,&quot;hasCustomHeaderLabel&quot;:true,&quot;customHeaderLabel&quot;:&quot;Contact Person&quot;,&quot;wrapText&quot;:true,&quot;order&quot;:0,&quot;label&quot;:&quot;Contact Person&quot;,&quot;type&quot;:&quot;text&quot;},{&quot;apiName&quot;:&quot;Contact_Person_Mobile__c&quot;,&quot;guid&quot;:&quot;column-cp-mobile&quot;,&quot;editable&quot;:false,&quot;hasCustomHeaderLabel&quot;:true,&quot;customHeaderLabel&quot;:&quot;Mobile&quot;,&quot;wrapText&quot;:true,&quot;order&quot;:1,&quot;label&quot;:&quot;Contact Person Mobile&quot;,&quot;type&quot;:&quot;phone&quot;},{&quot;apiName&quot;:&quot;Contact_Person_Title__c&quot;,&quot;guid&quot;:&quot;column-cp-title&quot;,&quot;editable&quot;:false,&quot;hasCustomHeaderLabel&quot;:true,&quot;customHeaderLabel&quot;:&quot;Title&quot;,&quot;wrapText&quot;:true,&quot;order&quot;:2,&quot;label&quot;:&quot;Contact Person Title&quot;,&quot;type&quot;:&quot;text&quot;}]</stringValue>
+                </value>
+            </inputParameters>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <outputParameters>
+                <assignToReference>SelectedContactPersons</assignToReference>
+                <name>selectedRows</name>
+            </outputParameters>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Contact_Person_Error</name>
+        <label>Contact Person Error</label>
+        <locationX>314</locationX>
+        <locationY>1406</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Contact_Person_Error_Message</name>
+            <fieldText>&lt;p&gt;&lt;span style=&quot;font-size: 16px; color: rgb(221, 0, 0);&quot;&gt;{!Save_Visit_Contact_Persons.message}&lt;/span&gt;&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
         <name>ErrorScreen</name>
         <label>ErrorScreen</label>
         <locationX>710</locationX>
@@ -556,7 +792,7 @@
         <allowFinish>true</allowFinish>
         <allowPause>true</allowPause>
         <connector>
-            <targetReference>Questionnaire_Visit_record_Assignment</targetReference>
+            <targetReference>Save_Visit_Contact_Persons</targetReference>
         </connector>
         <fields>
             <name>Visit_Questionnaire_Section1</name>
@@ -1134,6 +1370,24 @@
         </connector>
     </start>
     <status>Active</status>
+    <variables>
+        <name>HasContactPersons</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
+    </variables>
+    <variables>
+        <name>SelectedContactPersons</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Contact_Person_Detail__c</objectType>
+    </variables>
     <variables>
         <name>NewsletterIdsCollection</name>
         <dataType>String</dataType>

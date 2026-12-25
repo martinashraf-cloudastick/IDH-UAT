@@ -124,6 +124,10 @@
 
         <members>companyBranding</members>
 
+        <members>employeePaceAccountRows</members>
+
+        <members>employeePaceAccountsChart</members>
+
         <members>employeePaceAccountsTable</members>
 
         <members>employeePaceDashboard</members>

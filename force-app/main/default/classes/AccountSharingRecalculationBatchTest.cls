@@ -12,7 +12,8 @@ private class AccountSharingRecalculationBatchTest {
      */
     @testSetup
     static void setup() {
-        
+        String token = String.valueOf(System.currentTimeMillis());
+
         Testdatafactory.createCustomSettings(True);
         // --- Create Account Hierarchy ---
         Account parentAccount = new Account(Name = 'Test Parent Account', AccountType__c = 'Corporate Lead');
@@ -27,12 +28,13 @@ private class AccountSharingRecalculationBatchTest {
             ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User'].Id,
             LastName = 'Manager',
             Email = 'testmanager@example.com',
-            Username = 'testmanager' + System.currentTimeMillis() + '@example.com',
+            Username = 'testmanager' + token + '@example.com',
             Alias = 'tman',
             TimeZoneSidKey = 'America/Los_Angeles',
             LocaleSidKey = 'en_US',
             EmailEncodingKey = 'UTF-8',
-            LanguageLocaleKey = 'en_US'
+            LanguageLocaleKey = 'en_US',
+            External_Id__c = 'ASRB_MGR_' + token
         );
         insert managerUser;
 
@@ -40,15 +42,15 @@ private class AccountSharingRecalculationBatchTest {
             ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User'].Id,
             LastName = 'CHR',
             Email = 'chruser@example.com',
-            Username = 'chruser' + System.currentTimeMillis() + '@example.com',
+            Username = 'chruser' + token + '@example.com',
             Alias = 'chr',
             TimeZoneSidKey = 'America/Los_Angeles',
             LocaleSidKey = 'en_US',
             EmailEncodingKey = 'UTF-8',
             LanguageLocaleKey = 'en_US',
             PM_Manager__c = managerUser.Id, // Assign manager
-            Full_Time__c = true
-            
+            Full_Time__c = true,
+            External_Id__c = 'ASRB_CHR_' + token
         );
         insert chrUser;
 
@@ -56,15 +58,15 @@ private class AccountSharingRecalculationBatchTest {
             ProfileId = [SELECT Id FROM Profile WHERE Name = 'Standard User'].Id,
             LastName = 'AM',
             Email = 'amuser@example.com',
-            Username = 'amuser' + System.currentTimeMillis() + '@example.com',
+            Username = 'amuser' + token + '@example.com',
             Alias = 'am',
             TimeZoneSidKey = 'America/Los_Angeles',
             LocaleSidKey = 'en_US',
             EmailEncodingKey = 'UTF-8',
             LanguageLocaleKey = 'en_US',
             AM_Manager__c = managerUser.Id, // Assign manager
-            Full_Time__c = true
-            
+            Full_Time__c = true,
+            External_Id__c = 'ASRB_AM_' + token
         );
         insert amUser;
 
@@ -192,5 +194,116 @@ private class AccountSharingRecalculationBatchTest {
             WHERE AccountId = :orphanedAccount.Id AND RowCause = 'Manual'
         ];
         System.assertEquals(0, sharesAfter.size(), 'Residual manual share should be deleted after orphaned cleanup');
+    }
+
+    @isTest
+    static void visitAssignmentInsert_grantsAccountShareImmediately() {
+        User chrUser = [SELECT Id FROM User WHERE LastName = 'CHR' LIMIT 1];
+        Account visitOnly = new Account(Name = 'Visit Only Immediate', AccountType__c = 'Dr Lead');
+        insert visitOnly;
+
+        Test.startTest();
+        insert new Assigned_User_Visits__c(
+            User__c = chrUser.Id,
+            Account__c = visitOnly.Id,
+            Status__c = 'Active'
+        );
+        Test.stopTest();
+
+        List<AccountShare> shares = [
+            SELECT Id
+            FROM AccountShare
+            WHERE AccountId = :visitOnly.Id
+            AND UserOrGroupId = :chrUser.Id
+            AND RowCause = :Schema.AccountShare.RowCause.Manual
+        ];
+        System.assertEquals(
+            1,
+            shares.size(),
+            'AUV insert should grant Account Read without waiting for sharing batch.'
+        );
+    }
+
+    @isTest
+    static void testVisitAssignmentsBatch() {
+        User chrUser = [SELECT Id FROM User WHERE LastName = 'CHR' LIMIT 1];
+        Account visitOnly = new Account(Name = 'Visit Only Account', AccountType__c = 'Dr Lead');
+        insert visitOnly;
+
+        AssignedUserVisitsSyncService.enterBulkSync();
+        try {
+            insert new Assigned_User_Visits__c(
+                User__c = chrUser.Id,
+                Account__c = visitOnly.Id,
+                Status__c = 'Active'
+            );
+        } finally {
+            AssignedUserVisitsSyncService.exitBulkSync();
+        }
+
+        Test.startTest();
+        Database.executeBatch(new AccountSharingFromVisitAssignmentsBatch(chrUser.Id), 50);
+        Test.stopTest();
+
+        List<AccountShare> shares = [
+            SELECT Id
+            FROM AccountShare
+            WHERE AccountId = :visitOnly.Id
+            AND UserOrGroupId = :chrUser.Id
+            AND RowCause = :Schema.AccountShare.RowCause.Manual
+        ];
+        System.assertEquals(1, shares.size(), 'Visit assignment should grant Account Read.');
+    }
+
+    @isTest
+    static void testOrphanCleanupKeepsVisitAssignmentShares() {
+        User chrUser = [SELECT Id FROM User WHERE LastName = 'CHR' LIMIT 1];
+        Account visitOnly = new Account(Name = 'Visit Orphan Guard', AccountType__c = 'Dr Lead');
+        insert visitOnly;
+
+        insert new Assigned_User_Visits__c(
+            User__c = chrUser.Id,
+            Account__c = visitOnly.Id,
+            Status__c = 'Active'
+        );
+
+        Test.startTest();
+        Database.executeBatch(new AccountSharingFromVisitAssignmentsBatch(), 50);
+        Database.executeBatch(new OrphanedAccountShareCleanupBatch(new Set<Id>()), 50);
+        Test.stopTest();
+
+        List<AccountShare> shares = [
+            SELECT Id
+            FROM AccountShare
+            WHERE AccountId = :visitOnly.Id
+            AND UserOrGroupId = :chrUser.Id
+            AND RowCause = :Schema.AccountShare.RowCause.Manual
+        ];
+        System.assertEquals(1, shares.size(), 'Visit-only account share should survive orphan cleanup.');
+    }
+
+    @isTest
+    static void testAssignedUserVisitsSharingBatchForUser() {
+        User chrUser = [SELECT Id FROM User WHERE LastName = 'CHR' LIMIT 1];
+        Account visitOnly = new Account(Name = 'AUV Share Batch', AccountType__c = 'Dr Lead');
+        insert visitOnly;
+
+        insert new Assigned_User_Visits__c(
+            User__c = chrUser.Id,
+            Account__c = visitOnly.Id,
+            Status__c = 'Active'
+        );
+
+        Test.startTest();
+        Database.executeBatch(new AssignedUserVisitsSharingBatch(chrUser.Id), 50);
+        Test.stopTest();
+
+        List<Assigned_User_Visits__Share> shares = [
+            SELECT Id
+            FROM Assigned_User_Visits__Share
+            WHERE UserOrGroupId = :chrUser.Id
+            AND RowCause = :Schema.Assigned_User_Visits__Share.RowCause.Manual
+        ];
+        System.assert(shares.size() >= 1, 'AUV batch should grant manual read to assigned rep.');
     }
 }

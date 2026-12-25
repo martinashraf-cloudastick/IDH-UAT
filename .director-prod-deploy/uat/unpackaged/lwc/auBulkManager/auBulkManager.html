@@ -1,0 +1,637 @@
+<template>
+  <div class="au-root" data-theme={theme} data-record-mode={recordMode}>
+    <header class="au-header">
+      <div>
+        <p class="au-eyebrow">Administration</p>
+        <h1 class="au-title">AU Bulk Manager</h1>
+        <p class="au-subtitle">Transfer, assign, and deactivate Assigned User or Assigned User Visit records</p>
+      </div>
+      <div class="au-header-actions">
+        <div class="au-mode-toggle" role="group" aria-label="Record type">
+          <button type="button" class={auModeChipClass} data-mode="AU" onclick={handleRecordModeChange}>AU - Commission</button>
+          <button type="button" class={auvModeChipClass} data-mode="AUV" onclick={handleRecordModeChange}>AU-Visit</button>
+        </div>
+        <button
+          type="button"
+          class={themeToggleClass}
+          role="switch"
+          aria-checked={themeToggleAriaChecked}
+          title={themeToggleTitle}
+          aria-label={themeToggleTitle}
+          onclick={handleThemeToggle}
+        >
+        <span class="au-theme-toggle__track" aria-hidden="true">
+          <span class="au-theme-toggle__thumb"></span>
+        </span>
+        <span class="au-theme-toggle__label">{themeToggleLabel}</span>
+      </button>
+      </div>
+    </header>
+
+    <template if:true={errorMessage}>
+      <div class="au-alert au-alert_error" role="alert">{errorMessage}</div>
+    </template>
+
+    <nav class="au-tab-bar" role="tablist">
+      <button type="button" class={transferTabClass} data-tab="transfer" onclick={handleTabChange} role="tab" aria-selected={isTransferTab}>Transfer</button>
+      <button type="button" class={assignTabClass} data-tab="assign" onclick={handleTabChange} role="tab" aria-selected={isAssignTab}>{assignTabLabel}</button>
+      <button type="button" class={deactivateTabClass} data-tab="deactivate" onclick={handleTabChange} role="tab" aria-selected={isDeactivateTab}>Deactivate</button>
+      <template if:true={showDirectorTab}>
+        <button type="button" class={directorTabClass} data-tab="director" onclick={handleTabChange} role="tab" aria-selected={isDirectorTab}>Director Categories</button>
+      </template>
+    </nav>
+
+    <!-- DIRECTOR CATEGORIES TAB -->
+    <template if:true={isDirectorTab}>
+      <c-au-director-categories></c-au-director-categories>
+    </template>
+
+    <!-- TRANSFER TAB -->
+    <template if:true={isTransferTab}>
+      <section class="au-card">
+        <h2 class="au-card__title">Transfer accounts between users</h2>
+        <p class="au-card__hint">{transferCardHint}</p>
+        <div class="au-filters">
+          <div class="au-field-wrap">
+            <span class="au-field-label">From User</span>
+            <div class="au-search-combobox" onclick={stopDropdownClick}>
+              <input type="search" class="au-search-input" placeholder="Search by name or external ID..." value={fromUserSearchTerm} oninput={handleFromUserSearch} />
+              <template if:true={showFromUserDropdown}>
+                <div class="au-search-dropdown" onclick={stopDropdownClick}>
+                  <template for:each={fromUserOptions} for:item="opt">
+                    <div key={opt.value} class={opt.itemClass} data-value={opt.value} onclick={handleFromUserSelect}>
+                      <span class="au-search-option__label">{opt.label}</span>
+                      <span class="au-search-option__sub">{opt.companyName}</span>
+                    </div>
+                  </template>
+                  <template if:true={fromUserNoResults}>
+                    <div class="au-search-empty">No users found</div>
+                  </template>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div class="au-field-wrap">
+            <span class="au-field-label">To User</span>
+            <div class="au-search-combobox" onclick={stopDropdownClick}>
+              <input type="search" class="au-search-input" placeholder="Search by name or external ID..." value={toUserSearchTerm} oninput={handleToUserSearch} />
+              <template if:true={showToUserDropdown}>
+                <div class="au-search-dropdown" onclick={stopDropdownClick}>
+                  <template for:each={toUserOptions} for:item="opt">
+                    <div key={opt.value} class={opt.itemClass} data-value={opt.value} onclick={handleToUserSelect}>
+                      <span class="au-search-option__label">{opt.label}</span>
+                      <span class="au-search-option__sub">{opt.companyName}</span>
+                    </div>
+                  </template>
+                  <template if:true={toUserNoResults}>
+                    <div class="au-search-empty">No users found</div>
+                  </template>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <template if:true={hasTransferAUs}>
+          <div class="au-filters">
+            <div class="au-field-wrap au-field-wrap_full">
+              <span class="au-field-label">{searchRecordsLabel}</span>
+              <input type="search" class="au-search-input" placeholder="Search by account name or clean region..." value={transferAuSearchTerm} oninput={handleTransferAuSearch} />
+            </div>
+          </div>
+          <div class="au-preview-header">
+            <span class="au-chip">{selectedTransferCount} selected</span>
+            <span class="au-chip">{visibleTransferCount} shown of {transferUserAUList.length}</span>
+          </div>
+          <div class="au-table-wrap">
+            <table class="au-table">
+              <thead>
+                <tr>
+                  <th class="au-th_check">
+                    <lightning-input type="checkbox" checked={isTransferSelectAllChecked} onchange={handleTransferSelectAll} class="au-checkbox" variant="label-hidden" label="Select all visible"></lightning-input>
+                  </th>
+                  <th>Account</th>
+                  <th>Clean Region</th>
+                  <th>External ID</th>
+                  <template if:true={showTypeColumn}>
+                    <th>Type</th>
+                  </template>
+                  <th>Company</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template for:each={filteredTransferAUs} for:item="au">
+                  <tr key={au.id}>
+                    <td class="au-td_check">
+                      <lightning-input type="checkbox" checked={au.selected} data-id={au.id} onchange={handleTransferAuToggle} class="au-checkbox"></lightning-input>
+                    </td>
+                    <td>{au.accountName}</td>
+                    <td>{au.cleanRegion}</td>
+                    <td>{au.accountExtId}</td>
+                    <template if:true={showTypeColumn}>
+                      <td>{au.type}</td>
+                    </template>
+                    <td>{au.company}</td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </template>
+
+        <template if:true={transferPreviewRows}>
+          <div class="au-preview-header">
+            <span class="au-chip">{transferPreviewCount} {recordNoun}s to transfer</span>
+          </div>
+          <div class="au-table-wrap">
+            <table class="au-table">
+              <thead>
+                <tr>
+                  <th>Account</th>
+                  <th>External ID</th>
+                  <template if:true={showTypeColumn}>
+                    <th>Type</th>
+                  </template>
+                  <th>Company</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template for:each={transferPreviewRows} for:item="row">
+                  <tr key={row.id}>
+                    <td>{row.accountName}</td>
+                    <td>{row.accountExtId}</td>
+                    <template if:true={showTypeColumn}>
+                      <td>{row.type}</td>
+                    </template>
+                    <td>{row.company}</td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </template>
+
+        <div class="au-actions">
+          <lightning-button label="Preview" variant="neutral" onclick={handleTransferPreview} disabled={isTransferPreviewDisabled} class="au-action-btn"></lightning-button>
+          <lightning-button label="Confirm Transfer" variant="brand" onclick={handleTransferConfirm} disabled={isTransferConfirmDisabled} class="au-action-btn"></lightning-button>
+        </div>
+      </section>
+    </template>
+
+    <!-- ASSIGN TAB -->
+    <template if:true={isAssignTab}>
+      <section class="au-card">
+        <h2 class="au-card__title">Assign accounts to a user</h2>
+        <p class="au-card__hint">{assignCardHint}</p>
+
+        <div class="au-mode-toggle" role="group" aria-label="Input mode">
+          <button type="button" class={assignManualChipClass} onclick={handleAssignManualMode}>Manual</button>
+          <button type="button" class={assignExcelChipClass} onclick={handleAssignExcelMode}>Excel Upload</button>
+        </div>
+
+        <template if:true={isAssignManualMode}>
+          <div class="au-filters">
+            <div class="au-field-wrap">
+              <span class="au-field-label">Target User</span>
+              <div class="au-search-combobox" onclick={stopDropdownClick}>
+                <input type="search" class="au-search-input" placeholder="Search by name or external ID..." value={assignUserSearchTerm} oninput={handleAssignUserSearch} />
+                <template if:true={showAssignUserDropdown}>
+                  <div class="au-search-dropdown" onclick={stopDropdownClick}>
+                    <template for:each={assignUserOptions} for:item="opt">
+                      <div key={opt.value} class={opt.itemClass} data-value={opt.value} onclick={handleAssignUserSelect}>
+                        <span class="au-search-option__label">{opt.label}</span>
+                        <span class="au-search-option__sub">{opt.companyName}</span>
+                      </div>
+                    </template>
+                    <template if:true={assignUserNoResults}>
+                      <div class="au-search-empty">No users found</div>
+                    </template>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <template if:true={hasAssignExistingRows}>
+          <div class="au-preview-header">
+            <span class="au-chip">Current {recordNoun}s for user</span>
+            <lightning-button label="Export Excel" variant="neutral" onclick={handleExportAssignExisting} class="au-action-btn"></lightning-button>
+          </div>
+          <div class="au-table-wrap">
+            <table class="au-table">
+              <thead>
+                <tr>
+                  <th>Account</th>
+                  <th>Clean Region</th>
+                  <th>External ID</th>
+                  <template if:true={showTypeColumn}>
+                    <th>Type</th>
+                  </template>
+                  <th>Company</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template for:each={assignExistingRows} for:item="row">
+                  <tr key={row.id}>
+                    <td>{row.accountName}</td>
+                    <td>{row.cleanRegion}</td>
+                    <td>{row.accountExtId}</td>
+                    <template if:true={showTypeColumn}>
+                      <td>{row.type}</td>
+                    </template>
+                    <td>{row.company}</td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </template>
+
+        <!-- Manual mode -->
+        <template if:true={isAssignManualMode}>
+          <div class="au-filters">
+            <div class="au-field-wrap au-field-wrap_full">
+              <span class="au-field-label">Search Accounts</span>
+              <div class="au-search-combobox" onclick={stopDropdownClick}>
+                <input type="search" class="au-search-input" placeholder="Search by name, region, or external ID..." value={assignAccountSearchTerm} oninput={handleAssignAccountSearch} />
+                <template if:true={showAssignAccountDropdown}>
+                  <div class="au-search-dropdown au-search-dropdown_multi" onclick={stopDropdownClick}>
+                    <template for:each={assignAccountOptions} for:item="opt">
+                      <div key={opt.value} class={opt.itemClass} data-value={opt.value} onclick={handleAssignAccountToggle}>
+                        <lightning-input type="checkbox" checked={opt.selected} data-value={opt.value} class="au-checkbox au-checkbox_display"></lightning-input>
+                        <div>
+                          <span class="au-search-option__label">{opt.label}</span>
+                          <span class="au-search-option__sub">{opt.cleanRegion}</span>
+                        </div>
+                      </div>
+                    </template>
+                    <template if:true={assignAccountNoResults}>
+                      <div class="au-search-empty">No accounts found</div>
+                    </template>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+          <template if:true={hasSelectedAssignAccounts}>
+            <div class="au-preview-header">
+              <span class="au-chip">{selectedAssignAccountRows.length} accounts selected</span>
+            </div>
+            <div class="au-table-wrap">
+              <table class="au-table">
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Clean Region</th>
+                    <th>External ID</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template for:each={selectedAssignAccountRows} for:item="row">
+                    <tr key={row.value}>
+                      <td>{row.label}</td>
+                      <td>{row.cleanRegion}</td>
+                      <td>{row.externalId}</td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </template>
+        </template>
+
+        <!-- Excel mode -->
+        <template if:true={isAssignExcelMode}>
+          <div class="au-excel-area">
+            <p class="au-excel-hint">Upload an .xlsx file. First sheet columns: <code>External_Id_Clean_Region__c</code> and <code>User External ID</code> (one row per user/account; multiple users supported). Only one active user per account per commission Title is allowed—that appears as skipped rows in Preview with the reason.</p>
+            <label class="au-excel-picker">
+              <input type="file" class="au-excel-input" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-id="assign-excel" onchange={handleAssignExcelFile} />
+              <span class="au-excel-picker__btn">Choose Excel file</span>
+            </label>
+            <template if:true={hasAssignExcelFile}>
+              <p class="au-excel-meta">{assignExcelFileName} — {assignExcelRowCount} rows loaded</p>
+            </template>
+          </div>
+        </template>
+
+        <!-- Preview results -->
+        <template if:true={assignPreview}>
+          <div class="au-preview-header">
+            <lightning-button label="Export Excel" variant="neutral" onclick={handleExportAssignPreview} class="au-action-btn"></lightning-button>
+            <span class="au-chip au-chip_accent">{assignPreview.newCount} to create</span>
+            <template if:true={assignPreviewReactivateCount}>
+              <span class="au-chip au-chip_accent">{assignPreviewReactivateCount} to reactivate</span>
+            </template>
+            <template if:true={assignPreviewSkipCount}>
+              <button
+                type="button"
+                class={assignPreviewSkippedTabClass}
+                onclick={handleAssignPreviewShowSkipped}
+                title="View skipped rows"
+              >
+                {assignPreview.skipCount} skipped
+              </button>
+            </template>
+            <template if:true={isAssignPreviewSkippedPanel}>
+              <button type="button" class={assignPreviewAssignTabClass} onclick={handleAssignPreviewShowAssign}>
+                Back to assign preview
+              </button>
+            </template>
+          </div>
+          <template if:true={assignPreviewErrors}>
+            <div class="au-preview-errors">
+              <template for:each={assignPreviewErrors} for:item="err">
+                <p key={err} class="au-error-text">{err}</p>
+              </template>
+            </div>
+          </template>
+          <template if:true={showAssignPreviewTable}>
+            <div class="au-table-wrap">
+              <table class="au-table au-table_assign-preview">
+                <colgroup>
+                  <col class="au-col-account" />
+                  <col class="au-col-region" />
+                  <template if:true={showTypeColumn}>
+                    <col class="au-col-type" />
+                  </template>
+                  <col class="au-col-company" />
+                  <col class="au-col-status" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Clean Region</th>
+                    <template if:true={showTypeColumn}>
+                      <th>Type</th>
+                    </template>
+                    <th>Company</th>
+                    <th>{assignPreviewStatusColumnLabel}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template for:each={assignPreviewTableEntries} for:item="entry">
+                    <template if:true={entry.isGroup}>
+                      <tr key={entry.key} class="au-group-row">
+                        <td colspan={assignPreviewTableColspan}>
+                          <span class="au-group-row__label">{entry.groupLabel}</span>
+                          <span class="au-chip">{entry.groupCount} accounts</span>
+                        </td>
+                      </tr>
+                    </template>
+                    <template if:false={entry.isGroup}>
+                      <tr key={entry.key}>
+                        <td class="au-cell-account">{entry.row.accountName}</td>
+                        <td>{entry.row.cleanRegion}</td>
+                        <template if:true={showTypeColumn}>
+                          <td>{entry.row.type}</td>
+                        </template>
+                        <td>{entry.row.company}</td>
+                        <td>{entry.row.status}</td>
+                      </tr>
+                    </template>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </template>
+        </template>
+
+        <div class="au-actions">
+          <template if:false={isAssignExcelMode}>
+            <lightning-button label="Preview" variant="neutral" onclick={handleAssignPreview} disabled={isAssignPreviewDisabled} class="au-action-btn"></lightning-button>
+          </template>
+          <lightning-button label="Confirm Assign" variant="brand" onclick={handleAssignConfirm} disabled={isAssignConfirmDisabled} class="au-action-btn"></lightning-button>
+        </div>
+      </section>
+    </template>
+
+    <!-- DEACTIVATE TAB -->
+    <template if:true={isDeactivateTab}>
+      <section class="au-card">
+        <h2 class="au-card__title">{deactivateCardTitle}</h2>
+        <p class="au-card__hint">{deactivateCardHint}</p>
+
+        <div class="au-mode-toggle" role="group" aria-label="Input mode">
+          <button type="button" class={deactivateManualChipClass} onclick={handleDeactivateManualMode}>Manual</button>
+          <button type="button" class={deactivateExcelChipClass} onclick={handleDeactivateExcelMode}>Excel Upload</button>
+        </div>
+
+        <template if:true={isDeactivateManualMode}>
+          <div class="au-filters">
+            <div class="au-field-wrap">
+              <span class="au-field-label">Target User</span>
+              <div class="au-search-combobox" onclick={stopDropdownClick}>
+                <input type="search" class="au-search-input" placeholder="Search by name or external ID..." value={deactivateUserSearchTerm} oninput={handleDeactivateUserSearch} />
+                <template if:true={showDeactivateUserDropdown}>
+                  <div class="au-search-dropdown" onclick={stopDropdownClick}>
+                    <template for:each={deactivateUserOptions} for:item="opt">
+                      <div key={opt.value} class={opt.itemClass} data-value={opt.value} onclick={handleDeactivateUserSelect}>
+                        <span class="au-search-option__label">{opt.label}</span>
+                        <span class="au-search-option__sub">{opt.companyName}</span>
+                      </div>
+                    </template>
+                    <template if:true={deactivateUserNoResults}>
+                      <div class="au-search-empty">No users found</div>
+                    </template>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <!-- Manual mode -->
+        <template if:true={isDeactivateManualMode}>
+          <div class="au-filters">
+            <div class="au-field-wrap au-field-wrap_full">
+              <span class="au-field-label">Search Accounts</span>
+              <div class="au-search-combobox" onclick={stopDropdownClick}>
+                <input type="search" class="au-search-input" placeholder="Search by name, region, or external ID..." value={deactivateAccountSearchTerm} oninput={handleDeactivateAccountSearch} />
+                <template if:true={showDeactivateAccountDropdown}>
+                  <div class="au-search-dropdown au-search-dropdown_multi" onclick={stopDropdownClick}>
+                    <template for:each={deactivateAccountOptions} for:item="opt">
+                      <div key={opt.value} class={opt.itemClass} data-value={opt.value} onclick={handleDeactivateAccountToggle}>
+                        <lightning-input type="checkbox" checked={opt.selected} data-value={opt.value} class="au-checkbox au-checkbox_display"></lightning-input>
+                        <div>
+                          <span class="au-search-option__label">{opt.label}</span>
+                          <span class="au-search-option__sub">{opt.cleanRegion}</span>
+                        </div>
+                      </div>
+                    </template>
+                    <template if:true={deactivateAccountNoResults}>
+                      <div class="au-search-empty">No accounts found</div>
+                    </template>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+          <template if:true={hasSelectedDeactivateAccounts}>
+            <div class="au-preview-header">
+              <span class="au-chip">{selectedDeactivateAccountRows.length} accounts selected</span>
+            </div>
+            <div class="au-table-wrap">
+              <table class="au-table">
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Clean Region</th>
+                    <th>External ID</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template for:each={selectedDeactivateAccountRows} for:item="row">
+                    <tr key={row.value}>
+                      <td>{row.label}</td>
+                      <td>{row.cleanRegion}</td>
+                      <td>{row.externalId}</td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </template>
+          <template if:true={deactivateUserId}>
+            <template if:true={hasDeactivateAUs}>
+              <div class="au-preview-header">
+                <span class="au-chip">Active {recordNoun}s for user</span>
+                <lightning-button label="Export Excel" variant="neutral" onclick={handleExportDeactivateExisting} class="au-action-btn"></lightning-button>
+              </div>
+            </template>
+          </template>
+          <template if:true={hasDeactivateAUs}>
+            <div class="au-filters">
+              <div class="au-field-wrap au-field-wrap_full">
+                <span class="au-field-label">{searchRecordsLabel}</span>
+                <input type="search" class="au-search-input" placeholder="Search by account name or clean region..." value={deactivateAuSearchTerm} oninput={handleDeactivateAuSearch} />
+              </div>
+            </div>
+            <div class="au-preview-header">
+              <span class="au-chip">{selectedDeactivateCount} selected</span>
+              <span class="au-chip">{visibleDeactivateCount} shown of {deactivateUserAUList.length}</span>
+            </div>
+            <div class="au-table-wrap">
+              <table class="au-table">
+                <thead>
+                  <tr>
+                    <th class="au-th_check">
+                      <lightning-input type="checkbox" checked={isDeactivateSelectAllChecked} onchange={handleDeactivateSelectAll} class="au-checkbox" variant="label-hidden" label="Select all visible"></lightning-input>
+                    </th>
+                    <th>Account</th>
+                    <th>Clean Region</th>
+                    <th>External ID</th>
+                    <template if:true={showTypeColumn}>
+                      <th>Type</th>
+                    </template>
+                    <th>Company</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template for:each={filteredDeactivateAUs} for:item="au">
+                    <tr key={au.id}>
+                      <td class="au-td_check">
+                        <lightning-input type="checkbox" checked={au.selected} data-id={au.id} onchange={handleDeactivateAuToggle} class="au-checkbox"></lightning-input>
+                      </td>
+                      <td>{au.accountName}</td>
+                      <td>{au.cleanRegion}</td>
+                      <td>{au.accountExtId}</td>
+                      <template if:true={showTypeColumn}>
+                        <td>{au.type}</td>
+                      </template>
+                      <td>{au.company}</td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </template>
+        </template>
+
+        <!-- Excel mode -->
+        <template if:true={isDeactivateExcelMode}>
+          <div class="au-excel-area">
+            <p class="au-excel-hint">Upload an .xlsx file. First sheet columns: <code>External_Id_Clean_Region__c</code> and <code>User External ID</code> (multiple users supported).</p>
+            <label class="au-excel-picker">
+              <input type="file" class="au-excel-input" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-id="deactivate-excel" onchange={handleDeactivateExcelFile} />
+              <span class="au-excel-picker__btn">Choose Excel file</span>
+            </label>
+            <template if:true={hasDeactivateExcelFile}>
+              <p class="au-excel-meta">{deactivateExcelFileName} — {deactivateExcelRowCount} rows loaded</p>
+            </template>
+          </div>
+        </template>
+
+        <!-- Preview results -->
+        <template if:true={deactivatePreview}>
+          <div class="au-preview-header">
+            <lightning-button label="Export Excel" variant="neutral" onclick={handleExportDeactivatePreview} class="au-action-btn"></lightning-button>
+            <span class="au-chip au-chip_warn">{deactivatePreview.count} {recordNoun}s to deactivate</span>
+          </div>
+          <template if:true={showDeactivatePreviewTable}>
+            <div class="au-table-wrap">
+              <table class="au-table au-table_assign-preview">
+                <colgroup>
+                  <col class="au-col-account" />
+                  <col class="au-col-ext-id" />
+                  <template if:true={showTypeColumn}>
+                    <col class="au-col-type" />
+                  </template>
+                  <col class="au-col-company-wide" />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>External ID</th>
+                    <template if:true={showTypeColumn}>
+                      <th>Type</th>
+                    </template>
+                    <th>Company</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template for:each={deactivatePreviewTableEntries} for:item="entry">
+                    <template if:true={entry.isGroup}>
+                      <tr key={entry.key} class="au-group-row">
+                        <td colspan={deactivatePreviewTableColspan}>
+                          <span class="au-group-row__label">{entry.groupLabel}</span>
+                          <span class="au-chip">{entry.groupCount} accounts</span>
+                        </td>
+                      </tr>
+                    </template>
+                    <template if:false={entry.isGroup}>
+                      <tr key={entry.key}>
+                        <td class="au-cell-account">{entry.row.accountName}</td>
+                        <td>{entry.row.accountExtId}</td>
+                        <template if:true={showTypeColumn}>
+                          <td>{entry.row.type}</td>
+                        </template>
+                        <td>{entry.row.company}</td>
+                      </tr>
+                    </template>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </template>
+        </template>
+
+        <div class="au-actions">
+          <template if:false={isDeactivateExcelMode}>
+            <lightning-button label="Preview" variant="neutral" onclick={handleDeactivatePreview} disabled={isDeactivatePreviewDisabled} class="au-action-btn"></lightning-button>
+          </template>
+          <lightning-button label="Confirm Deactivate" variant="destructive" onclick={handleDeactivateConfirm} disabled={isDeactivateConfirmDisabled} class="au-action-btn"></lightning-button>
+        </div>
+      </section>
+    </template>
+
+    <template if:true={isLoading}>
+      <div class="au-loading">
+        <lightning-spinner alternative-text="Processing" size="medium"></lightning-spinner>
+      </div>
+    </template>
+
+    <a class="au-csv-download" aria-hidden="true" tabindex="-1"></a>
+  </div>
+</template>

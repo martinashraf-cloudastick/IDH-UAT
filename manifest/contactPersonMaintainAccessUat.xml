@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>ContactPersonMaintainAccessInvocable</members>
+        <members>ContactPersonMaintainAccessInvocableTest</members>
+        <members>ContactPersonDetailTriggerHandler</members>
+        <members>ContactPersonDetailTriggerHandlerTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>ContactPersonDetailTrigger</members>
+        <name>ApexTrigger</name>
+    </types>
+    <types>
+        <members>Account_New_Contact_Person_Detail</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Account</members>
+        <members>Account_Mobile</members>
+        <members>Account_Record_Page_Three_Column</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>Account-Account Layout</members>
+        <members>Account-Account Layout - Commercial Planning</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>IDH_Sales</members>
+        <members>IDH_Sales_Field</members>
+        <name>CustomApplication</name>
+    </types>
+    <types>
+        <members>Contact_Person_Details</members>
+        <members>Contact_Person_Details_Maintain</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>Commercial Planning</members>
+        <name>Profile</name>
+    </types>
+    <version>66.0</version>
+</Package>

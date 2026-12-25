@@ -10,7 +10,7 @@ import rejectPlan from '@salesforce/apex/VisitPlanApprovalController.rejectPlan'
 const DRAG_TYPE_ACCOUNT = 'account';
 const MAGO_SORT_ASC = 'asc';
 const MAGO_SORT_DESC = 'desc';
-const DEFAULT_PLANNED_TIME = '09:00';
+const AUTO_SAVE_DEBOUNCE_MS = 800;
 
 export default class VisitPlanManagerReview extends LightningElement {
     pendingPlans = [];
@@ -25,17 +25,20 @@ export default class VisitPlanManagerReview extends LightningElement {
     isListLoading = true;
     isDetailLoading = false;
     isProcessing = false;
+    isSavingDraft = false;
     hasUnsavedChanges = false;
+    autoSaveTimer;
+    saveQueued = false;
     wiredPendingResult;
     dragPayload;
     expandedByAuvId = {};
-    pendingSchedule = null;
     suppressVisitClick = false;
     offDateSet = new Set();
-
-    get showScheduleModal() {
-        return !!this.pendingSchedule;
-    }
+    selectedViewYear = null;
+    selectedViewMonth = null;
+    anchorPlanYear = null;
+    anchorPlanMonth = null;
+    materializedVisitKeys = new Set();
 
     @wire(getPendingPlans)
     wiredPendingPlans(result) {
@@ -153,8 +156,73 @@ export default class VisitPlanManagerReview extends LightningElement {
         return this.planContext && this.planContext.minDate && this.planContext.maxDate;
     }
 
+    get navigablePlanMonths() {
+        const browseable = this.planContext?.browseablePlanMonths;
+        if (browseable && browseable.length > 0) {
+            return browseable;
+        }
+        return this.planContext?.allowedPlanMonths || [];
+    }
+
+    get currentPlanMonthIndex() {
+        const year = this.planContext?.planYear;
+        const month = this.planContext?.planMonth;
+        if (!year || !month) {
+            return -1;
+        }
+        return this.navigablePlanMonths.findIndex(
+            (entry) => Number(entry.year) === Number(year) && Number(entry.month) === Number(month)
+        );
+    }
+
+    get canGoPreviousMonth() {
+        return this.currentPlanMonthIndex > 0;
+    }
+
+    get canGoNextMonth() {
+        const index = this.currentPlanMonthIndex;
+        return index >= 0 && index < this.navigablePlanMonths.length - 1;
+    }
+
+    get cannotGoPreviousMonth() {
+        return !this.canGoPreviousMonth;
+    }
+
+    get cannotGoNextMonth() {
+        return !this.canGoNextMonth;
+    }
+
+    get showMonthNavigation() {
+        return this.navigablePlanMonths.length > 1;
+    }
+
+    get isViewingAnchorPlanMonth() {
+        if (!this.planContext || this.anchorPlanYear == null || this.anchorPlanMonth == null) {
+            return true;
+        }
+        return (
+            Number(this.planContext.planYear) === Number(this.anchorPlanYear) &&
+            Number(this.planContext.planMonth) === Number(this.anchorPlanMonth)
+        );
+    }
+
+    get isViewingEditablePlanMonth() {
+        const year = this.planContext?.planYear;
+        const month = this.planContext?.planMonth;
+        if (year == null || month == null) {
+            return false;
+        }
+        return this.navigablePlanMonths.some(
+            (entry) => Number(entry.year) === Number(year) && Number(entry.month) === Number(month)
+        );
+    }
+
     get canEditPlan() {
-        return this.showDetail && this.planDetail.status === 'Submitted';
+        return (
+            this.showDetail &&
+            this.planDetail.status === 'Submitted' &&
+            this.isViewingEditablePlanMonth
+        );
     }
 
     get calendarTitle() {
@@ -162,7 +230,83 @@ export default class VisitPlanManagerReview extends LightningElement {
     }
 
     get calendarToolbarHint() {
-        return 'Blue accounts are already scheduled. Drag white accounts onto working days. Grayed-out days are the rep\'s days off. Drag visits back here to remove them, or drag visits to reschedule.';
+        if (!this.isViewingAnchorPlanMonth) {
+            return 'You can edit visits in this calendar month. Approve or reject applies to the submitted plan month shown above.';
+        }
+        return 'Green visits are manager-approved and cannot be changed. Blue visits are scheduled pending approval. Drag white accounts onto working days. Grayed-out days are the rep\'s days off.';
+    }
+
+    isMaterializedKeyInPlanMonth(key) {
+        if (!key) {
+            return false;
+        }
+        const min = this.planContext?.minDate;
+        const max = this.planContext?.maxDate;
+        if (!min || !max) {
+            return true;
+        }
+        const datePart = String(key).split('|')[1];
+        return !!datePart && datePart >= min && datePart <= max;
+    }
+
+    normalizeAccountIdKey(accountId) {
+        if (!accountId) {
+            return '';
+        }
+        return String(accountId).substring(0, 15).toLowerCase();
+    }
+
+    visitKeyMatchesAccount(accountId, key) {
+        if (!accountId || !key) {
+            return false;
+        }
+        const parts = String(key).split('|');
+        if (parts.length < 2 || !parts[0]) {
+            return false;
+        }
+        return this.normalizeAccountIdKey(accountId) === this.normalizeAccountIdKey(parts[0]);
+    }
+
+    isApprovedVisit(accountId, plannedDate) {
+        if (!accountId) {
+            return false;
+        }
+        const datePart = this.getDatePart(plannedDate);
+        if (!datePart) {
+            return false;
+        }
+        for (const key of this.materializedVisitKeys || []) {
+            if (!this.visitKeyMatchesAccount(accountId, key)) {
+                continue;
+            }
+            if (!this.isMaterializedKeyInPlanMonth(key)) {
+                continue;
+            }
+            const keyDate = String(key).split('|')[1];
+            if (keyDate === datePart) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    hasMaterializedVisitForAccount(accountId) {
+        if (!accountId) {
+            return false;
+        }
+        for (const key of this.materializedVisitKeys || []) {
+            if (
+                this.visitKeyMatchesAccount(accountId, key) &&
+                this.isMaterializedKeyInPlanMonth(key)
+            ) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    get reviewActionsDisabled() {
+        return this.isProcessing || this.planDetail?.status !== 'Submitted';
     }
 
     get detailSubtitle() {
@@ -171,12 +315,15 @@ export default class VisitPlanManagerReview extends LightningElement {
         }
         const visitCount = this.accountRows.filter((row) => row.plannedDate).length;
         const visitLabel = visitCount === 1 ? '1 planned visit' : `${visitCount} planned visits`;
-        const unsaved = this.hasUnsavedChanges ? ' · Unsaved changes' : '';
-        return `${this.planDetail.planMonthLabel} · ${visitLabel} · Status: ${this.planDetail.status}${unsaved}`;
-    }
-
-    get saveDisabled() {
-        return this.isProcessing || !this.hasUnsavedChanges;
+        const windowLabel =
+            this.planContext?.planMonthLabel || this.planDetail?.planMonthLabel || '';
+        let saveState = '';
+        if (this.isSavingDraft) {
+            saveState = ' · Saving…';
+        } else if (this.hasUnsavedChanges) {
+            saveState = ' · Pending save';
+        }
+        return `${windowLabel} · ${visitLabel} · Status: ${this.planDetail.status}${saveState}`;
     }
 
     buildRowClass(planId) {
@@ -213,17 +360,12 @@ export default class VisitPlanManagerReview extends LightningElement {
         if (!value) {
             return '';
         }
-        const date = this.parsePlannedDateTime(value);
-        const dateText = date.toLocaleDateString(undefined, {
+        const date = this.parsePlannedDate(value);
+        return date.toLocaleDateString(undefined, {
             month: 'short',
             day: 'numeric',
             year: 'numeric'
         });
-        const timeText = date.toLocaleTimeString(undefined, {
-            hour: 'numeric',
-            minute: '2-digit'
-        });
-        return `${dateText} at ${timeText}`;
     }
 
     formatGrowth(value) {
@@ -288,8 +430,14 @@ export default class VisitPlanManagerReview extends LightningElement {
 
     buildChipClass(row) {
         const classes = ['account-chip'];
-        if (row.plannedDate) {
+        if (row.plannedDate || this.hasMaterializedVisitForAccount(row.accountId)) {
             classes.push('is-scheduled');
+        }
+        if (
+            (row.plannedDate && this.isApprovedVisit(row.accountId, row.plannedDate)) ||
+            this.hasMaterializedVisitForAccount(row.accountId)
+        ) {
+            classes.push('is-approved-lock');
         }
         return classes.join(' ');
     }
@@ -301,43 +449,13 @@ export default class VisitPlanManagerReview extends LightningElement {
         return value.trim().split(/[T ]/)[0];
     }
 
-    extractTimeFromPlannedDate(value) {
-        if (!value) {
-            return DEFAULT_PLANNED_TIME;
-        }
-        const parts = value.trim().split(/[T ]/);
-        if (parts.length < 2) {
-            return DEFAULT_PLANNED_TIME;
-        }
-        const timeParts = parts[1].split(':');
-        return `${timeParts[0].padStart(2, '0')}:${(timeParts[1] || '00').padStart(2, '0')}`;
-    }
-
-    parsePlannedDateTime(value) {
-        const normalized = value.trim().replace('T', ' ');
-        const [datePart, timePart = `${DEFAULT_PLANNED_TIME}:00`] = normalized.split(' ');
-        const [year, month, day] = datePart.split('-').map(Number);
-        const [hour, minute] = timePart.split(':').map(Number);
-        return new Date(year, month - 1, day, hour || 0, minute || 0, 0);
-    }
-
-    buildPlannedDateTimeValue(isoDate, plannedTime) {
-        const time = plannedTime || DEFAULT_PLANNED_TIME;
-        const [hour, minute] = time.split(':');
-        return `${isoDate} ${hour.padStart(2, '0')}:${(minute || '00').padStart(2, '0')}:00`;
-    }
-
-    formatScheduleDateLabel(isoDate) {
+    parsePlannedDate(value) {
+        const isoDate = this.getDatePart(value);
         if (!isoDate) {
-            return '';
+            return null;
         }
-        const date = this.parseIsoDate(isoDate);
-        return date.toLocaleDateString(undefined, {
-            weekday: 'long',
-            month: 'long',
-            day: 'numeric',
-            year: 'numeric'
-        });
+        const [year, month, day] = isoDate.split('-').map(Number);
+        return new Date(year, month - 1, day);
     }
 
     buildCalendar() {
@@ -389,14 +507,25 @@ export default class VisitPlanManagerReview extends LightningElement {
     getVisitsForDate(isoDate) {
         return (this.accountRows || [])
             .filter((row) => this.getDatePart(row.plannedDate) === isoDate)
-            .map((row) => ({
-                key: `${row.assignedUserVisitsId}-${isoDate}`,
-                accountName: row.accountName,
-                assignedUserVisitsId: row.assignedUserVisitsId,
-                visitTitle: row.plannedDate
-                    ? `${row.accountName} — ${this.formatPlannedDate(row.plannedDate)}`
-                    : row.accountName
-            }));
+            .map((row) => {
+                const approved = this.isApprovedVisit(row.accountId, row.plannedDate);
+                const classes = ['calendar-visit-chip'];
+                if (approved) {
+                    classes.push('calendar-visit-chip_locked');
+                }
+                return {
+                    key: `${row.assignedUserVisitsId}-${isoDate}`,
+                    accountName: row.accountName,
+                    assignedUserVisitsId: row.assignedUserVisitsId,
+                    chipClass: classes.join(' '),
+                    isDraggable: this.canEditPlan && !approved,
+                    visitTitle: row.plannedDate
+                        ? `${row.accountName} — ${this.formatPlannedDate(row.plannedDate)}${
+                              approved ? ' (approved)' : ' (pending approval)'
+                          }`
+                        : row.accountName
+                };
+            });
     }
 
     refreshCalendarVisits() {
@@ -422,6 +551,13 @@ export default class VisitPlanManagerReview extends LightningElement {
     parseIsoDate(iso) {
         const [year, month, day] = iso.split('-').map(Number);
         return new Date(year, month - 1, day);
+    }
+
+    /** Compare YYYY-MM-DD strings (calendar days); avoids TZ bugs from Date object comparison. */
+    compareIsoCalendarDates(isoA, isoB) {
+        const a = (isoA && String(isoA).split(/[T ]/)[0]) || '';
+        const b = (isoB && String(isoB).split(/[T ]/)[0]) || '';
+        return a.localeCompare(b);
     }
 
     toIsoDate(year, monthIndex, day) {
@@ -454,54 +590,30 @@ export default class VisitPlanManagerReview extends LightningElement {
         if (!this.planContext?.earliestPlanDate) {
             return true;
         }
-        const target = this.parseIsoDate(isoDate);
-        const earliest = this.parseIsoDate(this.planContext.earliestPlanDate);
-        return target >= earliest;
+        return this.compareIsoCalendarDates(isoDate, this.planContext.earliestPlanDate) >= 0;
     }
 
-    normalizePlannedDateTime(value) {
-        if (!value) {
-            return '';
+    setPlannedDate(auvId, isoDate) {
+        if (!isoDate) {
+            return false;
         }
-        const normalized = value.trim().replace('T', ' ');
-        const [datePart, timePart = '09:00:00'] = normalized.split(' ');
-        const [hour, minute, second = '00'] = timePart.split(':');
-        return `${datePart} ${hour.padStart(2, '0')}:${(minute || '00').padStart(2, '0')}:${(second || '00').padStart(2, '0')}`;
-    }
-
-    hasPlannedSlotConflict(auvId, plannedDateTime) {
-        const slotKey = this.normalizePlannedDateTime(plannedDateTime);
-        return (this.accountRows || []).some(
-            (row) =>
-                row.assignedUserVisitsId !== auvId &&
-                row.plannedDate &&
-                this.normalizePlannedDateTime(row.plannedDate) === slotKey
-        );
-    }
-
-    setPlannedDateTime(auvId, plannedDateTime) {
-        const isoDate = this.getDatePart(plannedDateTime);
         if (this.isRepOffDate(isoDate)) {
             this.showToast('Validation', 'Visits cannot be planned on the rep\'s days off.', 'warning');
             return false;
         }
         if (!this.isPlanableDate(isoDate)) {
-            this.showToast('Validation', 'Visits can only be planned for future dates.', 'warning');
-            return false;
-        }
-        if (this.hasPlannedSlotConflict(auvId, plannedDateTime)) {
             this.showToast(
                 'Validation',
-                'Two accounts cannot be scheduled for the same day and time. Please choose a different time.',
+                'That date can’t be used. Schedule within the plan month and not on the rep’s days off.',
                 'warning'
             );
             return false;
         }
         this.accountRows = this.accountRows.map((row) =>
-            row.assignedUserVisitsId === auvId ? { ...row, plannedDate: plannedDateTime } : row
+            row.assignedUserVisitsId === auvId ? { ...row, plannedDate: isoDate } : row
         );
-        this.hasUnsavedChanges = true;
         this.refreshCalendarVisits();
+        this.markPlanChanged();
         return true;
     }
 
@@ -513,8 +625,86 @@ export default class VisitPlanManagerReview extends LightningElement {
         this.accountRows = this.accountRows.map((row) =>
             row.assignedUserVisitsId === auvId ? { ...row, plannedDate: '' } : row
         );
-        this.hasUnsavedChanges = true;
         this.refreshCalendarVisits();
+        this.markPlanChanged();
+    }
+
+    markPlanChanged() {
+        this.hasUnsavedChanges = true;
+        this.scheduleAutoSave();
+    }
+
+    scheduleAutoSave(delayMs = AUTO_SAVE_DEBOUNCE_MS) {
+        if (!this.canEditPlan || !this.selectedPlanId) {
+            return;
+        }
+        window.clearTimeout(this.autoSaveTimer);
+        this.autoSaveTimer = window.setTimeout(() => {
+            this.persistDraft({ silent: true });
+        }, delayMs);
+    }
+
+    async flushAutoSave({ silent = true } = {}) {
+        window.clearTimeout(this.autoSaveTimer);
+        if (!this.hasUnsavedChanges) {
+            return;
+        }
+        await this.persistDraft({ silent });
+    }
+
+    async persistDraft({ silent = true } = {}) {
+        if (!this.canEditPlan || !this.selectedPlanId) {
+            return;
+        }
+        if (this.isSavingDraft) {
+            this.saveQueued = true;
+            return;
+        }
+        this.isSavingDraft = true;
+        try {
+            await updatePlanItems({
+                planId: this.selectedPlanId,
+                viewYear: this.planContext?.planYear ?? this.selectedViewYear,
+                viewMonth: this.planContext?.planMonth ?? this.selectedViewMonth,
+                lines: this.buildLineInputs()
+            });
+            this.hasUnsavedChanges = false;
+            await this.refreshPlanTotals();
+        } catch (error) {
+            if (!silent) {
+                this.showToast('Error', this.reduceError(error), 'error');
+            }
+        } finally {
+            this.isSavingDraft = false;
+            if (this.saveQueued) {
+                this.saveQueued = false;
+                if (this.hasUnsavedChanges) {
+                    this.scheduleAutoSave(0);
+                }
+            }
+        }
+    }
+
+    async refreshPlanTotals() {
+        if (!this.selectedPlanId) {
+            return;
+        }
+        try {
+            const detail = await getPlanDetail({
+                planId: this.selectedPlanId,
+                viewYear: this.selectedViewYear,
+                viewMonth: this.selectedViewMonth
+            });
+            if (this.planDetail) {
+                this.planDetail = {
+                    ...this.planDetail,
+                    totalPlannedVisits: detail.totalPlannedVisits,
+                    qualifyingWindowLabel: detail.qualifyingWindowLabel
+                };
+            }
+        } catch (error) {
+            // Totals refresh is best-effort after save.
+        }
     }
 
     isCalendarVisitDrag() {
@@ -522,54 +712,6 @@ export default class VisitPlanManagerReview extends LightningElement {
             this.dragPayload?.dragSource === 'calendar' &&
             !!this.getDatePart(this.dragPayload?.account?.plannedDate)
         );
-    }
-
-    openScheduleModal(auvId, isoDate) {
-        const account = this.accountRows.find((row) => row.assignedUserVisitsId === auvId);
-        const isEditing = this.getDatePart(account?.plannedDate) === isoDate;
-        this.pendingSchedule = {
-            auvId,
-            isoDate,
-            accountName: account?.accountName || 'Account',
-            dateLabel: this.formatScheduleDateLabel(isoDate),
-            plannedTime: this.extractTimeFromPlannedDate(account?.plannedDate),
-            modalTitle: isEditing ? 'Edit visit time' : 'Schedule visit'
-        };
-    }
-
-    closeScheduleModal() {
-        this.pendingSchedule = null;
-    }
-
-    handleScheduleTimeChange(event) {
-        if (!this.pendingSchedule) {
-            return;
-        }
-        this.pendingSchedule = {
-            ...this.pendingSchedule,
-            plannedTime: event.detail.value || DEFAULT_PLANNED_TIME
-        };
-    }
-
-    handleScheduleCancel() {
-        this.closeScheduleModal();
-    }
-
-    handleModalClick(event) {
-        event.stopPropagation();
-    }
-
-    handleScheduleConfirm() {
-        if (!this.pendingSchedule) {
-            return;
-        }
-        const plannedDateTime = this.buildPlannedDateTimeValue(
-            this.pendingSchedule.isoDate,
-            this.pendingSchedule.plannedTime
-        );
-        if (this.setPlannedDateTime(this.pendingSchedule.auvId, plannedDateTime)) {
-            this.closeScheduleModal();
-        }
     }
 
     handleAccountSearch(event) {
@@ -618,19 +760,6 @@ export default class VisitPlanManagerReview extends LightningElement {
         this.handleAccountDragStart(event, 'calendar');
     }
 
-    handleVisitClick(event) {
-        event.stopPropagation();
-        if (!this.canEditPlan || this.suppressVisitClick) {
-            return;
-        }
-        const auvId = event.currentTarget.dataset.auvId;
-        const isoDate = event.currentTarget.dataset.date;
-        if (!auvId || !isoDate) {
-            return;
-        }
-        this.openScheduleModal(auvId, isoDate);
-    }
-
     handleDragOver(event) {
         if (!this.canEditPlan || this.dragPayload?.kind !== DRAG_TYPE_ACCOUNT) {
             return;
@@ -661,7 +790,7 @@ export default class VisitPlanManagerReview extends LightningElement {
         if (!isoDate || !auvId) {
             return;
         }
-        this.openScheduleModal(auvId, isoDate);
+        this.setPlannedDate(auvId, isoDate);
         this.dragPayload = null;
     }
 
@@ -705,18 +834,29 @@ export default class VisitPlanManagerReview extends LightningElement {
     }
 
     buildLineInputs() {
-        return this.accountRows.map((row) => ({
-            assignedUserVisitsId: row.assignedUserVisitsId,
-            accountId: row.accountId,
-            plannedDate: row.plannedDate || null,
-            priorityGrowth: row.priorityGrowth
-        }));
+        return this.accountRows
+            .filter((row) => row.plannedDate || row.planItemId)
+            .map((row) => ({
+                assignedUserVisitsId: row.assignedUserVisitsId,
+                accountId: row.accountId,
+                plannedDate: row.plannedDate || null,
+                priorityGrowth: row.priorityGrowth
+            }));
     }
 
     applyPlanDetail(data) {
         this.planDetail = data;
         this.planContext = data.context;
+        if (data.anchorPlanYear != null && data.anchorPlanMonth != null) {
+            this.anchorPlanYear = data.anchorPlanYear;
+            this.anchorPlanMonth = data.anchorPlanMonth;
+        }
+        if (data.context?.planYear != null && data.context?.planMonth != null) {
+            this.selectedViewYear = data.context.planYear;
+            this.selectedViewMonth = data.context.planMonth;
+        }
         this.offDateSet = new Set(data.context?.repOffDates || []);
+        this.materializedVisitKeys = new Set(data.context?.materializedVisitKeys || []);
         this.accountRows = (data.items || []).map((row) => ({
             ...row,
             plannedDate: row.plannedDate || ''
@@ -727,53 +867,81 @@ export default class VisitPlanManagerReview extends LightningElement {
         this.buildCalendar();
     }
 
+    async loadPlanDetail({ showSpinner = true } = {}) {
+        if (!this.selectedPlanId) {
+            return;
+        }
+        if (showSpinner) {
+            this.isDetailLoading = true;
+        }
+        try {
+            const detail = await getPlanDetail({
+                planId: this.selectedPlanId,
+                viewYear: this.selectedViewYear,
+                viewMonth: this.selectedViewMonth
+            });
+            this.applyPlanDetail(detail);
+        } catch (error) {
+            this.showToast('Error', this.reduceError(error), 'error');
+            if (showSpinner) {
+                this.planDetail = null;
+                this.selectedPlanId = null;
+            }
+        } finally {
+            if (showSpinner) {
+                this.isDetailLoading = false;
+            }
+        }
+    }
+
     async handlePlanSelect(event) {
         const planId = event.currentTarget.dataset.planId;
         if (!planId || planId === this.selectedPlanId) {
             return;
         }
 
+        await this.flushAutoSave({ silent: true });
+
         this.selectedPlanId = planId;
+        this.selectedViewYear = null;
+        this.selectedViewMonth = null;
+        this.anchorPlanYear = null;
+        this.anchorPlanMonth = null;
         this.rejectionReason = '';
-        this.isDetailLoading = true;
         this.planDetail = null;
         this.planContext = null;
         this.accountRows = [];
         this.calendarWeeks = [];
 
-        try {
-            const detail = await getPlanDetail({ planId: this.selectedPlanId });
-            this.applyPlanDetail(detail);
-        } catch (error) {
-            this.showToast('Error', this.reduceError(error), 'error');
-            this.planDetail = null;
-            this.selectedPlanId = null;
-        } finally {
-            this.isDetailLoading = false;
+        await this.loadPlanDetail({ showSpinner: true });
+    }
+
+    async handlePreviousMonth() {
+        await this.shiftSelectedMonth(-1);
+    }
+
+    async handleNextMonth() {
+        await this.shiftSelectedMonth(1);
+    }
+
+    async shiftSelectedMonth(delta) {
+        const currentIndex = this.currentPlanMonthIndex;
+        if (currentIndex < 0) {
+            return;
         }
+        const nextIndex = currentIndex + delta;
+        if (nextIndex < 0 || nextIndex >= this.navigablePlanMonths.length) {
+            return;
+        }
+        await this.flushAutoSave({ silent: true });
+        const targetMonth = this.navigablePlanMonths[nextIndex];
+        this.selectedViewYear = targetMonth.year;
+        this.selectedViewMonth = targetMonth.month;
+        await this.loadPlanDetail({ showSpinner: false });
     }
 
     handleReasonChange(event) {
         this.rejectionReason = event.detail.value;
-    }
-
-    async handleSaveChanges() {
-        if (!this.selectedPlanId) {
-            return;
-        }
-        this.isProcessing = true;
-        try {
-            await updatePlanItems({
-                planId: this.selectedPlanId,
-                lines: this.buildLineInputs()
-            });
-            this.hasUnsavedChanges = false;
-            this.showToast('Success', 'Plan changes saved.', 'success');
-        } catch (error) {
-            this.showToast('Error', this.reduceError(error), 'error');
-        } finally {
-            this.isProcessing = false;
-        }
     }
 
     async handleApprove() {
@@ -789,14 +957,13 @@ export default class VisitPlanManagerReview extends LightningElement {
         this.isProcessing = true;
         try {
             if (this.hasUnsavedChanges) {
-                await updatePlanItems({
-                    planId: this.selectedPlanId,
-                    lines: this.buildLineInputs()
-                });
-                this.hasUnsavedChanges = false;
+                await this.flushAutoSave({ silent: true });
             }
-            await approvePlan({ planId: this.selectedPlanId });
-            this.showToast('Success', 'Visit plan approved and visits created.', 'success');
+            const result = await approvePlan({ planId: this.selectedPlanId });
+            const message = result?.visitsCreatedAsync
+                ? 'Visit plan approved. Visits are being created on the rep calendar (this may take a minute).'
+                : 'Visit plan approved and visits created.';
+            this.showToast('Success', message, 'success');
             this.resetSelection();
             await refreshApex(this.wiredPendingResult);
         } catch (error) {
@@ -844,13 +1011,17 @@ export default class VisitPlanManagerReview extends LightningElement {
 
     resetSelection() {
         this.selectedPlanId = null;
+        this.selectedViewYear = null;
+        this.selectedViewMonth = null;
+        this.anchorPlanYear = null;
+        this.anchorPlanMonth = null;
         this.planDetail = null;
         this.planContext = null;
         this.accountRows = [];
         this.calendarWeeks = [];
         this.rejectionReason = '';
         this.hasUnsavedChanges = false;
-        this.pendingSchedule = null;
+        window.clearTimeout(this.autoSaveTimer);
     }
 
     showToast(title, message, variant) {
@@ -858,9 +1029,55 @@ export default class VisitPlanManagerReview extends LightningElement {
     }
 
     reduceError(error) {
+        const messages = [];
+        const push = (value) => {
+            if (value && !messages.includes(value)) {
+                messages.push(String(value));
+            }
+        };
+
         if (Array.isArray(error?.body)) {
-            return error.body.map((e) => e.message).join(', ');
+            error.body.forEach((entry) => push(entry?.message));
         }
-        return error?.body?.message || error?.message || 'Unknown error';
+
+        let body = error?.body;
+        if (typeof body === 'string') {
+            try {
+                body = JSON.parse(body);
+            } catch (parseError) {
+                push(body);
+                body = null;
+            }
+        }
+
+        if (body?.pageErrors?.length) {
+            body.pageErrors.forEach((entry) => push(entry?.message));
+        }
+        if (body?.fieldErrors) {
+            Object.values(body.fieldErrors).forEach((entries) => {
+                (entries || []).forEach((entry) => push(entry?.message));
+            });
+        }
+        if (body?.output?.errors?.length) {
+            body.output.errors.forEach((entry) => push(entry?.message));
+        }
+
+        push(body?.output?.message);
+        push(body?.exceptionMessage);
+        if (body?.message && body.message !== 'Script-thrown exception') {
+            push(body.message);
+        }
+        push(error?.statusText);
+        push(error?.message);
+        if (error?.status === 500 || String(error?.body)?.includes('Server Error')) {
+            push(
+                'The server could not complete this action. If you were approving, wait a minute and refresh—the plan may still process.'
+            );
+        }
+
+        if (messages.length) {
+            return messages.join(' ');
+        }
+        return 'Unknown error';
     }
 }

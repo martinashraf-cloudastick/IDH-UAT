@@ -5,8 +5,10 @@ import {
     sumMetricLeaves,
     mergeDistinctText,
     achClass,
-    visitAchClass
-} from './employeePaceAccountRows';
+    visitAchClass,
+    computeMagoGrowthPercent,
+    daysInCalendarMonth
+} from 'c/employeePaceAccountRows';
 
 const CURRENCY_CODE = 'EGP';
 const CURRENCY_LOCALE = 'en-EG';
@@ -28,14 +30,20 @@ export default class EmployeePaceAccountsTable extends LightningElement {
     @api showEmployeeColumns = false;
     @api expandRegionsDefault = false;
     @api compact = false;
+    @api year;
+    @api month;
 
     accountSortKey = 'achPercent';
-    accountSortDir = 'desc';
+    accountSortDir = 'asc';
     expandedAccounts = {};
     _expansionSignature;
 
     get colSpan() {
-        return this.showEmployeeColumns ? 13 : 11;
+        return this.showEmployeeColumns ? 15 : 13;
+    }
+
+    get daysInMonth() {
+        return daysInCalendarMonth(Number(this.year), Number(this.month));
     }
 
     get hasRows() {
@@ -83,7 +91,8 @@ export default class EmployeePaceAccountsTable extends LightningElement {
             this._accountRows,
             this.activeBrandKey,
             this.paceRatio,
-            this.isMtdMode
+            this.isMtdMode,
+            this.daysInMonth
         );
         const grouped = groupLeavesByAccountName(leaves);
         return grouped.map((group) => {
@@ -102,6 +111,12 @@ export default class EmployeePaceAccountsTable extends LightningElement {
             const sums = sumMetricLeaves(group.leaves);
             const parentMetrics = {
                 ...sums,
+                revenuePerTest: sums.revenuePerTest,
+                magoGrowthPercent: computeMagoGrowthPercent(
+                    sums.revenue,
+                    sums.priorMonthRevenue,
+                    this.daysInMonth
+                ),
                 achPercent: sums.target ? (sums.revenue / sums.target) * 100 : 0,
                 visitAchPercent: sums.visitTarget ? (sums.visits / sums.visitTarget) * 100 : 0
             };
@@ -120,6 +135,7 @@ export default class EmployeePaceAccountsTable extends LightningElement {
                 accountExtId: mergeDistinctText(...group.leaves.map((l) => l.accountExtId)),
                 specialty: mergeDistinctText(...group.leaves.map((l) => l.specialty)),
                 category: mergeDistinctText(...group.leaves.map((l) => l.category)),
+                accountClass: mergeDistinctText(...group.leaves.map((l) => l.accountClass)),
                 ...this.formatDisplayRow(parentMetrics, group.leaves[0]),
                 rowClass: 'autr-tr autr-tr_account',
                 leafRows,
@@ -214,7 +230,13 @@ export default class EmployeePaceAccountsTable extends LightningElement {
             visitAchPercentLabel: this.formatPercent(metrics.visitAchPercent),
             visitAchClass: visitAchClass(metrics.visitAchPercent),
             testPerVisitLabel:
-                metrics.testPerVisit != null ? this.formatDecimal(metrics.testPerVisit) : '—'
+                metrics.testPerVisit != null ? this.formatDecimal(metrics.testPerVisit) : '—',
+            revenuePerTestLabel:
+                metrics.revenuePerTest != null ? this.formatCurrency(metrics.revenuePerTest) : '—',
+            magoGrowthPercentLabel:
+                metrics.magoGrowthPercent != null
+                    ? this.formatPercent(metrics.magoGrowthPercent)
+                    : '—'
         };
     }
 

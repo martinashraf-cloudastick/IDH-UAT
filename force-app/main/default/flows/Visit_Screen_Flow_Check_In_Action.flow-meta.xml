@@ -68,6 +68,13 @@
             </value>
         </assignmentItems>
         <assignmentItems>
+            <assignToReference>TaskRecord.Distance_From_Record_km__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Evaluate_Geofence.distanceKm</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
             <assignToReference>TaskRecord.Distance_From_Record_mi__c</assignToReference>
             <operator>Assign</operator>
             <value>
@@ -127,6 +134,50 @@
             <targetReference>Get_Existing_Check_In_Task</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>Copy_Location_Onto_Existing_Task</name>
+        <label>Copy Location Onto Existing Task</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>ExistingCheckInTask.Created_Latitude__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>TaskRecord.Created_Latitude__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>ExistingCheckInTask.Created_Location_Accuracy_m__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>TaskRecord.Created_Location_Accuracy_m__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>ExistingCheckInTask.Created_Longitude__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>TaskRecord.Created_Longitude__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>ExistingCheckInTask.Distance_From_Record_km__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>TaskRecord.Distance_From_Record_km__c</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>ExistingCheckInTask.Distance_From_Record_mi__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>TaskRecord.Distance_From_Record_mi__c</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Update_Existing_Check_In_Task</targetReference>
+        </connector>
+    </assignments>
     <customProperties>
         <name>ScreenProgressIndicator</name>
         <value>
@@ -153,7 +204,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>Sync_Visit_Checked_In</targetReference>
+                <targetReference>Copy_Location_Onto_Existing_Task</targetReference>
             </connector>
             <label>Task Already Exists</label>
         </rules>
@@ -187,19 +238,19 @@
     <formulas>
         <name>UserAccuracym</name>
         <dataType>Number</dataType>
-        <expression>IF(ISNULL({!geofenceGate.userAccuracy}), 0, VALUE({!geofenceGate.userAccuracy}))</expression>
+        <expression>IF(OR(ISNULL({!geofenceGate.userAccuracy}), ISBLANK({!geofenceGate.userAccuracy})), 0, VALUE({!geofenceGate.userAccuracy}))</expression>
         <scale>4</scale>
     </formulas>
     <formulas>
         <name>Userlatitude</name>
         <dataType>Number</dataType>
-        <expression>VALUE({!geofenceGate.userLatitude})</expression>
+        <expression>IF(OR(ISNULL({!geofenceGate.userLatitude}), ISBLANK({!geofenceGate.userLatitude})), NULL, VALUE({!geofenceGate.userLatitude}))</expression>
         <scale>15</scale>
     </formulas>
     <formulas>
         <name>Userlongitude</name>
         <dataType>Number</dataType>
-        <expression>VALUE({!geofenceGate.userLongitude})</expression>
+        <expression>IF(OR(ISNULL({!geofenceGate.userLongitude}), ISBLANK({!geofenceGate.userLongitude})), NULL, VALUE({!geofenceGate.userLongitude}))</expression>
         <scale>15</scale>
     </formulas>
     <interviewLabel>Visit - Screen Flow - Check In Action {!$Flow.CurrentDateTime}</interviewLabel>
@@ -229,7 +280,7 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <connector>
-            <targetReference>Check_In_Message</targetReference>
+            <targetReference>Sync_Visit_Checked_In</targetReference>
         </connector>
         <faultConnector>
             <targetReference>Rollback</targetReference>
@@ -253,11 +304,23 @@
                 <elementReference>recordId.Id</elementReference>
             </value>
         </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>StartsWith</operator>
+            <value>
+                <stringValue>Check In</stringValue>
+            </value>
+        </filters>
         <object>Task</object>
         <outputReference>ExistingCheckInTask</outputReference>
         <queriedFields>Id</queriedFields>
         <queriedFields>Status</queriedFields>
         <queriedFields>Subject</queriedFields>
+        <queriedFields>Created_Latitude__c</queriedFields>
+        <queriedFields>Created_Longitude__c</queriedFields>
+        <queriedFields>Created_Location_Accuracy_m__c</queriedFields>
+        <queriedFields>Distance_From_Record_km__c</queriedFields>
+        <queriedFields>Distance_From_Record_mi__c</queriedFields>
     </recordLookups>
     <recordRollbacks>
         <name>Rollback</name>
@@ -268,6 +331,19 @@
             <targetReference>Error_screen</targetReference>
         </connector>
     </recordRollbacks>
+    <recordUpdates>
+        <name>Update_Existing_Check_In_Task</name>
+        <label>Update Existing Check In Task</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Sync_Visit_Checked_In</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Rollback</targetReference>
+        </faultConnector>
+        <inputReference>ExistingCheckInTask</inputReference>
+    </recordUpdates>
     <recordUpdates>
         <name>Sync_Visit_Checked_In</name>
         <label>Sync Visit Checked In</label>
@@ -288,6 +364,12 @@
             <field>Checked_In__c</field>
             <value>
                 <booleanValue>true</booleanValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Check_In_Distance_km__c</field>
+            <value>
+                <elementReference>Evaluate_Geofence.distanceKm</elementReference>
             </value>
         </inputAssignments>
         <object>Visit__c</object>
